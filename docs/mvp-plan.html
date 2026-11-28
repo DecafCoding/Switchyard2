@@ -96,12 +96,12 @@
 <p>These come from the "Ruled out" table in <code>docs/robot-hub-network.html</code>.</p>
 <ul class="checklist">
   <li data-checked="false">Robots that walk.</li>
-  <li data-checked="false">A town map with free placement.</li>
+  <li data-checked="false">Free placement of buildings on the map. The town has a street grid, and each line follows a street.</li>
   <li data-checked="false">A robot for plain computer work.</li>
   <li data-checked="false">A backup model that goes because of a long wait.</li>
   <li data-checked="false">A results shelf on each station.</li>
   <li data-checked="false">A digest update that an item count starts.</li>
-  <li data-checked="false">A fantasy theme or a plain transit theme.</li>
+  <li data-checked="false">A fantasy theme, a plain transit theme, or the circuit board theme.</li>
   <li data-checked="false">Flat interface art for stations.</li>
 </ul>
 
@@ -171,7 +171,7 @@
 <h3>Configuration page</h3>
 <p>The page has one section for each station, one for the model providers, and one for the transcripts. A change is saved only when the user selects "Check and save". The app checks all values first, and it saves nothing when the check fails. The page keeps the comments in the configuration file.</p>
 <h3>Map</h3>
-<p>The map follows <code>docs/robot-hub-network.html</code>: stations, lines, light types, signs, stacks, countdowns, source chips, robots, and the backup badge. Code draws all lights and all things that change.</p>
+<p>The map follows <code>docs/robot-hub-network.html</code>: stations, lines, light types, signs, stacks, countdowns, source kiosks, robots, and the backup badge. The map is a high-tech town, and each station is a building on its own lot. Code draws all lights and all things that change.</p>
 
 <h2>6. Architecture</h2>
 <p>This section records only what the interview settled. The interview <code>/dev-architecture</code> decides all other technical design.</p>
@@ -195,7 +195,7 @@
 <h2>7. State and failure</h2>
 <table>
   <tr><th>Event</th><th>What the app does</th></tr>
-  <tr><td>One source fails, and others work</td><td>The source chip shows red. The robot runs on the data that arrived.</td></tr>
+  <tr><td>One source fails, and others work</td><td>The source kiosk shows red. The robot runs on the data that arrived.</td></tr>
   <tr><td>All sources of a station fail</td><td>The station shows red. The Briefing page shows the notice.</td></tr>
   <tr><td>The main model has an error</td><td>The backup model does the run. The station shows the backup badge.</td></tr>
   <tr><td>The main model and the backup model fail</td><td>The station shows red and the line from the hub blinks red. The items stay in the queue.</td></tr>
@@ -258,7 +258,7 @@
 <h2>11. Open risks and assumptions</h2>
 <h3>Risks</h3>
 <ul>
-  <li><b>The look of the map.</b> Image tools can give art that does not fit together. Milestone 1 tests this first.</li>
+  <li><b>The look of the map.</b> Models can fail to fit together. Two reference models, Paradox Pictures and Galaxy News, now set the look. Milestone 1 tests the other models against them.</li>
   <li><b>Video transcripts.</b> The scan shows that transcript pulls break when YouTube changes. The fallback keeps the station in operation.</li>
   <li><b>The local model as the last backup.</b> The scan shows that local models fail on hard tasks. Summaries can be worse after a dollar limit.</li>
   <li><b>One local robot.</b> When several providers reach their limits, all their stations wait for one robot.</li>
@@ -278,7 +278,7 @@
   <li>Any person on the home network can change the configuration, because the pages have no login.</li>
 </ul>
 <h3>The map design</h3>
-<p><code>docs/robot-hub-network.html</code> was updated on November 23, 2026. It now shows the low top-down view, the Blender models, the Briefing page name, the digest sections, the failure notice, and the dollar limit rule.</p>
+<p><code>docs/robot-hub-network.html</code> was updated on November 27, 2026. It now shows the high-tech town, the view from the front left, the two reference models, and the descriptions of the other Blender models. It lists proposals that the user has not decided, under "Open items". The earlier update of November 23, 2026 stays in force for the Briefing page name, the digest sections, the failure notice, and the dollar limit rule.</p>
 
 <h2>Amendments</h2>
 <p class="meta">November 22, 2026. First version. Written from the requirements interview.</p>
@@ -291,6 +291,7 @@
 <p class="meta">November 23, 2026. The architecture amendment changed one constraint in section 8. The keys are in a root-owned file outside the project, so a build agent cannot read them. A saved change on the Configuration page takes effect at once. See <code>docs/architecture.html</code>.</p>
 
 <p class="meta">November 23, 2026. The map view is low top-down, settled in <code>docs/architecture.html</code>. The map design <code>docs/robot-hub-network.html</code> was updated to match the plan, so the list of its missing changes was removed from section 11.</p>
+<p class="meta">November 27, 2026. The map theme changed from a circuit board to a high-tech town. The user decided this and made the first two models in Blender: Paradox Pictures for the video station and Galaxy News for the news room. <code>docs/robot-hub-network.html</code> was written again to match them. In section 3, "A town map with free placement" became "Free placement of buildings", and the circuit board theme joined the "Never" list. A source chip is now a source kiosk. The map behavior, the scope, and the milestones did not change. The view angle and the choice between renders and a live 3D scene are open for the next architecture interview. No <code>docs/architecture.html</code> is in this repository. The copy in <code>docs/design-handoff/reference/</code> is from the first attempt, and its map view and map tool are out of date.</p>
 
 </body>
 </html>

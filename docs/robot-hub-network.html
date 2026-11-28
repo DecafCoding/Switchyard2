@@ -65,11 +65,14 @@
   <a href="#open">Open items</a>
   <strong>Models</strong>
   <a href="#howto">How to use</a>
+  <a href="#reference">Reference models</a>
   <a href="#assets">Asset list</a>
   <a href="#style">Shared look</a>
-  <a href="#p-ground">Ground tiles</a>
+  <a href="#lot">Standard lot</a>
+  <a href="#build">Build rules</a>
   <a href="#p-stations">Stations</a>
-  <a href="#p-sources">Source chips</a>
+  <a href="#p-ground">Streets and ground</a>
+  <a href="#p-sources">Source kiosk</a>
   <a href="#p-robots">Robots</a>
   <a href="#p-objects">Objects</a>
   <a href="#p-effects">Light effects</a>
@@ -78,9 +81,10 @@
 <main>
 
 <h1>Robot Hub Network</h1>
-<p>Map design and model descriptions for Blender. Status on November 23, 2026.</p>
-<p class="note"><b>Changed on November 23, 2026.</b> The view is low top-down, in place of 2:1 isometric. Blender makes all art, in place of an image tool. The page names, the digest layout, and the dollar limit rule now agree with <code>docs/mvp-plan.html</code>. The technical decisions are in <code>docs/architecture.html</code>, under <code>map-view-angle</code> and <code>art-tool</code>.</p>
-<p class="note"><b>Changed on November 23, 2026, after the first review of the map.</b> Station lights take the place of the work ring. The ground is one circuit board with parts and connected traces. A source is a chip with an icon. A sign has a name and a label for each number. A robot dissolves at one pad before the pulse travels, and the pulse is two times as fast. A countdown bar on the sign takes the place of the countdown ring.</p>
+<p>Map design and model descriptions for Blender. Status on November 27, 2026.</p>
+
+<p class="note"><b>Changed on November 27, 2026.</b> The theme is a high-tech town, in place of the circuit board. Each station is a town building on its own lot. The first two models are made: Paradox Pictures for the video station and Galaxy News for the news room. They set the look of all other models. Part 2 was written again to match them. The view is from the front left. The sign of a station is the terminal on its lot. A line marked <b>Proposed</b> is a proposal of this update, and the user has not decided it. The list is in <a href="#open">Open items</a>.</p>
+<p class="note"><b>Earlier changes.</b> November 23, 2026: the view became low top-down, Blender became the art tool, and station lights, the sign rows, and the countdown bar were added. The view and the circuit board of that day are now out of date. The behavior rules of that day stay.</p>
 
 <p class="part">Part 1: Design</p>
 
@@ -91,339 +95,443 @@
 <p><b>Display only.</b> In the first version, the map is a display. It takes no clicks and opens no panels. The server has three web pages next to the map: Briefing, Status, and Configuration. The Status page lists each station with its last run time, the error text if the run failed, and the items that wait. Their design is in <code>docs/design-system.html</code>.</p>
 
 <h2 id="map">Map and theme</h2>
-<p><b>Names.</b> The <i>network</i> is everything together: the stations, the robot hub, the robots, and the lines. The <i>map</i> is the screen that shows the network.</p>
-<p>The map is a network of stations joined by lines, like a subway map. Each location is called a station.</p>
-<p>The theme is a science fiction circuit. The lines are power channels in the ground, and each station is a small structure that a robot can go to.</p>
-<p><b>View.</b> The view is low top-down. The camera faces straight north and looks down at about 49 degrees, with no perspective. You see the roof and the front wall of each station. Channels run left to right and top to bottom on the screen. Each sprite has the same size at every place on the grid.</p>
-<p>The ground is a grid of square tiles, all the same size. On the screen, each tile is a rectangle of 128 by 96 pixels. Channels and pads are tiles. A station stands on a platform that covers 2 by 2 tiles, and the robot hub covers 3 by 3 tiles. Source chips, board parts, crates, beacons, and signs are objects placed on the tiles.</p>
-<p><b>Circuit board.</b> The ground looks like one real circuit board. Chips, resistors, capacitors, transistors, capacitor cans, and crystals stand on it. Each trace joins two things: a pin of a part, the edge of a platform, or a via. A via is a small solder point where a trace goes to the other side of the board. Traces run in groups, turn at 45 degrees, and do not cross a channel. Blender makes the parts, and code draws the traces. The design is the same on each load.</p>
-<p>There are two widths of channel. A thin channel is a data line. It joins a source to a station, or a station to the digest station. A wide channel is a robot line. It joins the robot hub to a station. Each station has its own robot line, and robot lines do not join or share a channel, so a pulse or a lit line always shows one station. Data lines can join into one channel on the way to the digest station, because all results go to the same place.</p>
+<p><b>Names.</b> The network is everything together: the stations, the robot hub, the robots, and the lines. The map is the screen that shows the network.</p>
+<p>The map is a small town. Each station is one building on its own lot, and streets join the lots. The network stays a network: each line follows a street, so the flow between stations stays easy to see.</p>
+<p><b>Theme.</b> The theme is a high-tech town in the style of old science fiction: rounded buildings of riveted metal plates, large signs with raised letters, rows of bulbs, satellite dishes, and antenna masts. Each building is a business with its own name and one paint color. A station must look like a place that a robot can go to. The town is a city where robots, cars, and people live together. The user decided this on November 28, 2026. So the streets are asphalt roads with painted lines and crosswalks, the parking bays are for cars, and the town has lawns and trees.</p>
+<p><b>View.</b> The camera is in front of each building and above it, and the lot runs from the front left of the picture to the back right. You see the front wall, the right side wall, and the roof. Put the details of a building on these three faces. Each model has the same angle, scale, and light. <b>Proposed:</b> one camera for all models, 30 degrees to the left of the front and 30 degrees down, with no perspective. The two first renders use 26 and 33 degrees to the left, 28 and 29 degrees down, and a 70 mm lens with perspective. The architecture interview settles the final camera and decides if the map shows renders or a live 3D scene. The models serve both.</p>
+<p><b>Lots and streets.</b> Every station stands on a lot of the same size. The building is at the back of the lot, and the front of the lot has a transport pad, a terminal, and two parking bays. The front edge of the lot meets a street. Streets run in a grid. Lots with no station hold plain buildings, a small park, or a parking area, so the town looks complete and the stations stand out.</p>
+<p><b>Lines.</b> A line is a strip of light set into the street. There are two widths. A thin strip is a data line. It joins a source to a station, or a station to the digest station. A wide strip is a robot line. It joins the robot hub to a station. Each station has its own robot line. Robot lines share the one wide strip of a street. The user decided this on November 28, 2026. Code lights only the part between the robot hub and the station, so a pulse or a lit line always ends at one station. When two stations on one street have a robot at work at the same time, the part that they share is lit for both. Data lines can join into one strip on the way to the digest station, because all results go to the same place. Each lot has two conduit slots in its deck, from the front edge to the sidewalk. The left slot takes the robot line and the right slot takes the data lines. <b>Proposed.</b></p>
 
 <h2 id="rule">Main rule</h2>
-<p>Lights mean plain computer work. A robot means AI work.</p>
+<p><b>Lights mean plain computer work. A robot means AI work.</b></p>
 <p>A computer can schedule tasks, run them, and pull data with no AI. A robot goes to a station only for work that needs a model, such as to filter and summarize.</p>
 
 <h2 id="lights">Light types</h2>
 <p>Each light type has one meaning and one motion.</p>
 <table>
-  <thead><tr><th scope="col">Light</th><th scope="col">Motion</th><th scope="col">Meaning</th></tr></thead>
-  <tr><td>Moving strip</td><td>Light flows along a line in the direction of the data</td><td>Data moves between a source and a station, or from a station to the digest station</td></tr>
-  <tr><td>Station lights</td><td>Small lights on the station building blink in no order</td><td>The station receives data</td></tr>
-  <tr><td>Pulse</td><td>One fast light travels along a robot line, away from the hub or back to it</td><td>A robot is in transport</td></tr>
-  <tr><td>Solid line</td><td>A line from the robot hub stays lit</td><td>A robot is at work at that station</td></tr>
-  <tr><td>Red blinking line</td><td>A line from the robot hub blinks red</td><td>The main model and the backup model failed at that station</td></tr>
+<tr><th>Light</th><th>Motion</th><th>Meaning</th></tr>
+<tr><td>Moving strip</td><td>Light flows along a thin strip in the direction of the data</td><td>Data moves between a source and a station, or from a station to the digest station</td></tr>
+<tr><td>Station lights</td><td>The windows, the bulbs, and the screens of the building blink in no order</td><td>The station receives data</td></tr>
+<tr><td>Pulse</td><td>One fast light travels along a robot line, away from the hub or back to it</td><td>A robot is in transport</td></tr>
+<tr><td>Solid line</td><td>A robot line from the robot hub stays lit</td><td>A robot is at work at that station</td></tr>
+<tr><td>Red blinking line</td><td>A robot line from the robot hub blinks red</td><td>The main model and the backup model failed at that station</td></tr>
 </table>
+<p>On a part of a street that two robot lines share, a solid line wins over a red blinking line, and the red line still blinks on the part that only its station uses. <b>Proposed.</b></p>
 
 <h2 id="stations">Stations</h2>
 <p>A station is one task or one scheduled task. Each station shows four things.</p>
 <ul>
-  <li><b>Sign.</b> The top row shows the name of the station. Each of the 3 rows below has a label at the left and a number at the right. It shows 3 numbers at most. The video station shows channels tracked, videos sorted, and videos that wait. While the amber light is on, the wait time takes the place of the first number, so you see how long the station has waited for a robot. The first label is then "Waited".</li>
-  <li><b>Status light.</b> <span class="dot g"></span>Green means the last run worked. <span class="dot a"></span>Amber means the station waits for a robot. <span class="dot r"></span>Red means the run failed. Red blinks, and green and amber stay steady, so you can tell red from green without color.</li>
-  <li><b>Stack.</b> Items that wait are stacked outside the station. A tall stack shows a queue before you read a number. There are four stack sizes. 1 item shows one crate. 2 or 3 items show the short stack. 4 to 9 items show the medium stack. 10 or more items show the tall stack. No stack shows when nothing waits.</li>
-  <li><b>Countdown.</b> A straight bar of light on the sign shows the time until the next run. The bar is full after a run, and it becomes shorter from the right end. It does not blink, so it looks different from the station lights.</li>
+<li><b>Sign.</b> The terminal on the lot is the sign. It is the wide screen that stands behind the transport pad. The top row shows the name of the station. Each of the 3 rows below has a label at the left and a number at the right. It shows 3 numbers at most. The video station shows channels tracked, videos sorted, and videos that wait. While the amber light is on, the wait time takes the place of the first number, so you see how long the station has waited for a robot. The first label is then "Waited".</li>
+<li><b>Status light.</b> <span class="dot g"></span>Green means the last run worked. <span class="dot a"></span>Amber means the station waits for a robot. <span class="dot r"></span>Red means the run failed. Red blinks, and green and amber stay steady, so you can tell red from green without color. The status light is the lamp at the top of the tallest mast of the building, and the light bar on top of the terminal shows the same color. <b>Proposed.</b></li>
+<li><b>Stack.</b> Items that wait are stacked in the parking bays of the lot. A tall stack shows a queue before you read a number. There are four stack sizes. 1 item shows one crate. 2 or 3 items show the short stack. 4 to 9 items show the medium stack. 10 or more items show the tall stack. No stack shows when nothing waits. Bay 01 holds the stack. Bay 02 is kept for a later use.</li>
+<li><b>Countdown.</b> A straight bar of light at the bottom of the terminal shows the time until the next run. The bar is full after a run, and it becomes shorter from the right end. It does not blink, so it looks different from the station lights.</li>
 </ul>
+<p><b>Business sign.</b> The large sign on a building shows the name of the business, not the name of the station. Some buildings also have a marquee board made of small lights, or poster frames. Code can write a short text on a marquee board and can change a poster picture. <b>Proposed:</b> the marquee board of a station shows the title of its newest item.</p>
 <p>The first set has five stations.</p>
+<table>
+<tr><th>Station</th><th>Building</th><th>Paint color</th><th>State</th></tr>
+<tr><td>Video station</td><td>Paradox Pictures, a movie theater</td><td>Red</td><td>Model made</td></tr>
+<tr><td>News room</td><td>Galaxy News, a broadcast news office</td><td>Blue</td><td>Model made</td></tr>
+<tr><td>GitHub station</td><td>Comet Cargo, a parcel depot. <b>Proposed.</b></td><td>Teal. <b>Proposed.</b></td><td>Model made</td></tr>
+<tr><td>Weather station</td><td>Nimbus Weather Bureau, a small observatory. <b>Proposed.</b></td><td>Ivory white. <b>Proposed.</b></td><td>Model made</td></tr>
+<tr><td>Digest station</td><td>Intelligence Agency, the headquarters of an intelligence service</td><td>Plum. <b>Proposed.</b></td><td>Model made</td></tr>
+</table>
 <ul>
-  <li><b>Video station.</b> It tracks YouTube channels. Its sign shows channels tracked, videos sorted, and videos that wait.</li>
-  <li><b>News room.</b> It tracks technology news. Its sign shows sources tracked, stories sorted, and stories that wait.</li>
-  <li><b>GitHub station.</b> It tracks new releases of the GitHub repositories that you follow. A robot summarizes what changed in each release. Its sign shows repositories tracked, new releases, and releases that wait.</li>
-  <li><b>Weather station.</b> It pulls the forecast from a weather service. This is plain work, so no robot goes to it. The forecast goes to the digest station on a results strip. Its sign shows the high, the low, and the chance of rain.</li>
-  <li><b>Digest station.</b> It collects the results from the other stations.</li>
+<li><b>Video station.</b> It tracks YouTube channels. Its sign shows channels tracked, videos sorted, and videos that wait.</li>
+<li><b>News room.</b> It tracks technology news. Its sign shows sources tracked, stories sorted, and stories that wait.</li>
+<li><b>GitHub station.</b> It tracks new releases of the GitHub repositories that you follow. A robot summarizes what changed in each release. Its sign shows repositories tracked, new releases, and releases that wait. A release is a parcel, so the building is a parcel depot. It does not use the GitHub logo.</li>
+<li><b>Weather station.</b> It pulls the forecast from a weather service. This is plain work, so no robot goes to it. The forecast goes to the digest station on a results strip. Its sign shows the high, the low, and the chance of rain.</li>
+<li><b>Digest station.</b> It collects the results from the other stations. The digest is an intelligence briefing, so the building is an intelligence agency. The user decided this on November 27, 2026.</li>
 </ul>
-<p>The design also names the robot hub. The robot hub is a building with a row of pad tiles next to it. The free robots wait on the pads. It has no scheduled task of its own, so it is not a station in this sense. It has a sign with three numbers: robots that are free, robots at work, and stations that wait for a robot. The pads show which robots are free. It has no status light, stack, or countdown.</p>
+<p>The design also names the <b>robot hub</b>. The robot hub is Atomic Robot Works, a robot garage. <b>Proposed.</b> Its paint color is charcoal with white. Ten pads are on its lot: five in front of the work bays and five inside them. The free robots wait on the pads. It has no scheduled task of its own, so it is not a station in this sense. Its terminal shows three numbers: robots that are free, robots at work, and stations that wait for a robot. The pads show which robots are free. It has no status light, stack, or countdown.</p>
 
 <h2 id="sources">Source nodes</h2>
 <p>A source is any place that data comes from or goes to. Examples are an API, a web search, an RSS feed, an MCP server, and a weather service.</p>
 <ul>
-  <li><b>Node.</b> Each source is a chip on the board, joined to its station by a thin channel.</li>
-  <li><b>Icon.</b> The top of the chip shows an icon for its source. Code draws the icon, so a logo can take its place later.</li>
-  <li><b>Light.</b> The chip keeps a green or red light from its last pull. The light is off before the first pull. During a pull, the moving strip shows the work.</li>
-  <li><b>Direction.</b> The strip moves toward the station for incoming data. It moves away from the station for outgoing data.</li>
-  <li><b>Searches.</b> Plain code runs web searches from a query list that you write. No AI is used for the pull.</li>
-  <li><b>First version.</b> The news room pulls RSS feeds only. Web search and MCP sources come later. Code can draw their icons on the same chip.</li>
+<li><b>Node.</b> Each source is a small kiosk at the side of the street, near its station. A thin strip in the street joins it to the lot of the station. <b>Proposed.</b></li>
+<li><b>Icon.</b> The screen of the kiosk shows an icon for its source. Code draws the icon, so a logo can take its place later.</li>
+<li><b>Light.</b> The kiosk keeps a green or red lamp from its last pull. The lamp is off before the first pull. During a pull, the moving strip shows the work.</li>
+<li><b>Direction.</b> The strip moves toward the station for incoming data. It moves away from the station for outgoing data.</li>
+<li><b>Searches.</b> Plain code runs web searches from a query list that you write. No AI is used for the pull.</li>
+<li><b>First version.</b> The news room pulls RSS feeds only. Web search and MCP sources come later. Code can draw their icons on the same kiosk.</li>
+<li><b>Large lists.</b> A station can have up to 100 sources. The number of kiosks that the map shows for one station is open.</li>
 </ul>
 
 <h2 id="robots">Robots and models</h2>
-<p>A robot is one AI job. It appears at a station only during a run, so an empty station has no AI work in progress.</p>
+<p>A robot is one AI job. It appears at a station only during a run, so an empty pad means that no AI work is in progress.</p>
 <p>There are five model providers: Anthropic, OpenAI, OpenRouter, DeepSeek, and llama.cpp for local models. The first four are cloud APIs. Each provider has one robot, and each station picks the provider for its work in the configuration. More providers can be added.</p>
 <ul>
-  <li><b>Trigger.</b> A robot comes to a station after each pull that returns new items. No robot comes when a pull returns no new items.</li>
-  <li><b>Offset schedules.</b> The stations start their pulls at different minutes, so they do not all request robots at the same time.</li>
-  <li><b>Capacity.</b> Each robot has one pad tile next to the hub, so there are five pad tiles. All the pad tiles are the same. Each provider keeps the same tile, in a fixed order, and code draws a faint provider symbol on the floor of its tile. An empty pad shows a robot at work. To add a provider, or to let a provider run more jobs at one time, add another pad tile.</li>
-  <li><b>Request light.</b> A station that waits for a robot shows an amber light.</li>
-  <li><b>Robot look.</b> Each provider has its own robot. Robots can differ by body shape, color, a symbol, or a mix of these. A robot keeps the same look at every station.</li>
-  <li><b>Fixed model.</b> Each station has one provider and model, set in the configuration.</li>
-  <li><b>Backup model.</b> A backup model goes only when the main model has an error. There are three error cases: no answer, an answer that takes more than 5 minutes, and an answer in the wrong format. The backup model can be from another provider. The robot of that provider goes to the station, so you see which robot did the work. If that robot is busy, the station shows the amber light and waits for it.</li>
-  <li><b>Backup badge.</b> A station shows a small mark when the backup model did the last run.</li>
-  <li><b>Dollar limit.</b> Each cloud provider has a dollar limit for each calendar month. At the limit, the robot of the local model does the work of that provider. Stations wait with the amber light when that robot is busy.</li>
-  <li><b>Motion.</b> A robot does not walk. It has three animations: a transport effect when it appears, a loop while it works, and a transport effect when it leaves.</li>
-  <li><b>Transport order.</b> The robot dissolves on its pad tile at the hub. Then the pulse travels along the robot line. Then the robot forms on the pad of the station. The way back is the same order in reverse: the robot dissolves at the station, the pulse travels to the hub, and the robot forms on its pad tile.</li>
+<li><b>Trigger.</b> A robot comes to a station after each pull that returns new items. No robot comes when a pull returns no new items.</li>
+<li><b>Offset schedules.</b> The stations start their pulls at different minutes, so they do not all request robots at the same time.</li>
+<li><b>Capacity.</b> The lot of the robot hub has ten pads: five in front of the work bays and five inside them. All the pads are the same. Each provider has one robot, and each robot keeps the same pad, in a fixed order. Code draws a faint provider symbol on the deck in front of its pad. An empty pad shows a robot at work. Five providers use five pads, so five pads are free for more providers, or for a provider that runs more jobs at one time. Which five pads the first robots use is open.</li>
+<li><b>Request light.</b> A station that waits for a robot shows an amber light.</li>
+<li><b>Robot look.</b> Each provider has its own robot. Robots can differ by body shape, color, a symbol, or a mix of these. A robot keeps the same look at every station.</li>
+<li><b>Fixed model.</b> Each station has one provider and model, set in the configuration.</li>
+<li><b>Backup model.</b> A backup model goes only when the main model has an error. There are three error cases: no answer, an answer that takes more than 5 minutes, and an answer in the wrong format. The backup model can be from another provider. The robot of that provider goes to the station, so you see which robot did the work. If that robot is busy, the station shows the amber light and waits for it.</li>
+<li><b>Backup badge.</b> A station shows a small mark on its terminal when the backup model did the last run.</li>
+<li><b>Dollar limit.</b> Each cloud provider has a dollar limit for each calendar month. At the limit, the robot of the local model does the work of that provider. Stations wait with the amber light when that robot is busy.</li>
+<li><b>Motion.</b> A robot does not walk. It has three animations: a transport effect when it appears, a loop while it works, and a transport effect when it leaves.</li>
+<li><b>Transport order.</b> The robot dissolves on its pad at the hub. Then the pulse travels along the robot line. Then the robot forms on the transport pad of the station lot, in front of the terminal. The way back is the same order in reverse: the robot dissolves at the station, the pulse travels to the hub, and the robot forms on its pad.</li>
 </ul>
 
 <h2 id="digest">Digest station</h2>
 <p>All results go to one digest station. The digest itself shows on the Briefing page, which the server hosts. You read it in a browser on another computer on the local network. The digest station on the map shows the state of the digest, not its text.</p>
 <ul>
-  <li><b>Results strip.</b> A strip moves from a station to the digest station when a robot finishes.</li>
-  <li><b>No item limit.</b> The digest shows every item. Each station has its own section, ranked inside the section. Items with a low score go to a "filtered out" list.</li>
-  <li><b>Origin.</b> Each item names its station and its source.</li>
-  <li><b>Morning build.</b> A robot goes to the digest station at 7 AM each day. It ranks the summaries and writes a short report.</li>
-  <li><b>Cutoff time.</b> Items that arrive after the 7 AM robot starts go into the 11 AM update.</li>
-  <li><b>Later updates.</b> A robot goes again at 11 AM and 3 PM. It skips the visit when fewer than 2 new items wait. The items that wait stay for the next update.</li>
-  <li><b>Late items.</b> Items that arrive after the 3 PM robot starts go into the 7 AM build of the next morning.</li>
-  <li><b>Update section.</b> Each update rewrites one "since this morning" section. The morning report stays the same.</li>
-  <li><b>Sign.</b> The display board on the tower is the sign. It shows items in the digest of today, new items that wait for the next update, and updates done today.</li>
-  <li><b>Status light, stack, and countdown.</b> These work as they do on every station. The stack shows the new items that wait for the next update. The countdown runs to the next build at 7 AM, 11 AM, or 3 PM.</li>
+<li><b>Results strip.</b> A strip moves from a station to the digest station when a robot finishes.</li>
+<li><b>No item limit.</b> The digest shows every item. Each station has its own section, ranked inside the section. Items with a low score go to a "filtered out" list.</li>
+<li><b>Origin.</b> Each item names its station and its source.</li>
+<li><b>Morning build.</b> A robot goes to the digest station at 7 AM each day. It ranks the summaries and writes a short report.</li>
+<li><b>Cutoff time.</b> Items that arrive after the 7 AM robot starts go into the 11 AM update.</li>
+<li><b>Later updates.</b> A robot goes again at 11 AM and 3 PM. It skips the visit when fewer than 2 new items wait. The items that wait stay for the next update.</li>
+<li><b>Late items.</b> Items that arrive after the 3 PM robot starts go into the 7 AM build of the next morning.</li>
+<li><b>Update section.</b> Each update rewrites one "since this morning" section. The morning report stays the same.</li>
+<li><b>Sign.</b> The terminal on the lot is the sign, as on every station. It shows items in the digest of today, new items that wait for the next update, and updates done today.</li>
+<li><b>Status light, stack, and countdown.</b> These work as they do on every station. The stack shows the new items that wait for the next update. The countdown runs to the next build at 7 AM, 11 AM, or 3 PM.</li>
 </ul>
 
 <h2 id="failures">Failures</h2>
 <p>Each problem has its own sign on the map.</p>
 <table>
-  <thead><tr><th scope="col">Sign on the map</th><th scope="col">Meaning</th></tr></thead>
-  <tr><td>Red status light on a station</td><td>The last run of that station failed. Every source failed, or the main model and the backup model failed</td></tr>
-  <tr><td>Amber light on a station</td><td>The station waits for a robot</td></tr>
-  <tr><td>Red light on a source node</td><td>The last pull from that source failed. If other sources of the station worked, the robot still runs on the data that arrived, and the station light stays green when that run works</td></tr>
-  <tr><td>Backup badge on a station</td><td>The main model had an error, and the backup model did the run</td></tr>
-  <tr><td>Red blinking line to a station</td><td>The main model and the backup model failed. It shows with the red status light and tells you that the models failed, not the pull. It blinks, so it differs from the solid line, which means a robot is at work. The items stay in the stack. The line clears when the next run at that station works</td></tr>
-  <tr><td>Morning list with no report text on the Briefing page</td><td>Both models failed at the digest station. Plain code built the digest. The station sections keep their summaries</td></tr>
-  <tr><td>Notice at the top of the Briefing page</td><td>A station is red. The notice links to the Status page</td></tr>
+<tr><th>Sign on the map</th><th>Meaning</th></tr>
+<tr><td><span class="dot r"></span>Red status light on a station</td><td>The last run of that station failed. Every source failed, or the main model and the backup model failed</td></tr>
+<tr><td><span class="dot a"></span>Amber light on a station</td><td>The station waits for a robot</td></tr>
+<tr><td><span class="dot r"></span>Red lamp on a source kiosk</td><td>The last pull from that source failed. If other sources of the station worked, the robot still runs on the data that arrived, and the station light stays green when that run works</td></tr>
+<tr><td>Backup badge on a terminal</td><td>The main model had an error, and the backup model did the run</td></tr>
+<tr><td><span class="dot r"></span>Red blinking line to a station</td><td>The main model and the backup model failed. It shows with the red status light and tells you that the models failed, not the pull. It blinks, so it differs from the solid line, which means a robot is at work. The items stay in the stack. The line clears when the next run at that station works</td></tr>
+<tr><td>Morning list with no report text on the Briefing page</td><td>Both models failed at the digest station. Plain code built the digest. The station sections keep their summaries</td></tr>
+<tr><td>Notice at the top of the Briefing page</td><td>A station is red. The notice links to the Status page</td></tr>
 </table>
+<p><b>Red paint and red light.</b> Paradox Pictures has red paint, and red is also a status color. A status color shows only as a light in three fixed places: the status lamp, the terminal, and a line. The red status lamp blinks. Status colors are never a paint color on new models, and the small red lamps on the first two models become white or blue. See <a href="#reference">Reference models</a>.</p>
 
 <h2 id="sequence">Run sequence</h2>
 <p>One run of the news room has six steps. The news room has three sources.</p>
 <ol>
-  <li>The schedule starts the pull. Strips flow from the three source nodes to the news room, and the lights on the news room blink.</li>
-  <li>The pull ends with new items, and the news room requests a robot. With no new items, the run ends here. The amber light is on while the robot of its provider is busy at another station.</li>
-  <li>The robot dissolves at the robot hub. A pulse travels from the robot hub to the news room. The robot forms in the news room.</li>
-  <li>The line stays lit while the robot filters and summarizes.</li>
-  <li>The robot finishes and dissolves. The solid line goes off. A pulse travels back to the robot hub, and the robot forms on its pad tile.</li>
-  <li>A results strip moves from the news room to the digest station.</li>
+<li>The schedule starts the pull. Strips flow from the three source kiosks to Galaxy News, and the lights of the building blink.</li>
+<li>The pull ends with new items, and the news room requests a robot. With no new items, the run ends here. The amber light is on while the robot of its provider is busy at another station.</li>
+<li>The robot dissolves at the robot hub. A pulse travels along the street from the robot hub to the news room. The robot forms on the transport pad of the lot.</li>
+<li>The line stays lit while the robot filters and summarizes.</li>
+<li>The robot finishes and dissolves. The solid line goes off. A pulse travels back to the robot hub, and the robot forms on its pad.</li>
+<li>A results strip moves from the news room to the digest station.</li>
 </ol>
 
 <h2 id="ruledout">Ruled out</h2>
 <table>
-  <thead><tr><th scope="col">Option</th><th scope="col">Reason</th></tr></thead>
-  <tr><td>Robots that walk</td><td>Walking is a human trait, and it is slow</td></tr>
-  <tr><td>Town map with free placement</td><td>The flow between stations is harder to see</td></tr>
-  <tr><td>A robot for all computer activity</td><td>Plain work needs no AI</td></tr>
-  <tr><td>Backup model on a long wait</td><td>Scheduled work can wait, and the amber light shows the delay</td></tr>
-  <tr><td>Results shelf on each station</td><td>One digest station gives one place to read</td></tr>
-  <tr><td>Digest update on an amount limit</td><td>Fixed times are easier to predict</td></tr>
-  <tr><td>Fantasy theme and plain transit theme</td><td>The science fiction circuit was chosen</td></tr>
-  <tr><td>Flat interface art for stations</td><td>A station must look like a place that a robot can go to</td></tr>
-  <tr><td>2:1 isometric view</td><td>Low top-down was chosen. Lines run straight on the screen, like a subway map</td></tr>
-  <tr><td>Art from an image tool</td><td>Blender was chosen. One camera gives every sprite the same angle, scale, and light</td></tr>
+<tr><th>Option</th><th>Reason</th></tr>
+<tr><td>Robots that walk</td><td>Walking is a human trait, and it is slow</td></tr>
+<tr><td>Free placement of buildings</td><td>The flow between stations is harder to see. The town has a street grid, and each line follows a street</td></tr>
+<tr><td>A robot for all computer activity</td><td>Plain work needs no AI</td></tr>
+<tr><td>Backup model on a long wait</td><td>Scheduled work can wait, and the amber light shows the delay</td></tr>
+<tr><td>Results shelf on each station</td><td>One digest station gives one place to read</td></tr>
+<tr><td>Digest update on an amount limit</td><td>Fixed times are easier to predict</td></tr>
+<tr><td>Fantasy theme and plain transit theme</td><td>A science fiction theme was chosen</td></tr>
+<tr><td>Circuit board theme</td><td>The user replaced it with the high-tech town on November 27, 2026</td></tr>
+<tr><td>Low top-down view</td><td>The models are made for the 2:1 isometric view, which shows more of each building</td></tr>
+<tr><td>Flat interface art for stations</td><td>A station must look like a place that a robot can go to</td></tr>
+<tr><td>Art from an image tool as the final art</td><td>Blender was chosen. One camera gives every model the same angle, scale, and light. An image from an image tool is the reference for a model</td></tr>
 </table>
+<p>"A town map with free placement" was in this table until November 27, 2026. The user chose a town on that date. The reason of that line stays in force as the street grid rule.</p>
 
 <h2 id="open">Open items</h2>
-<ul>
-  <li>More stations after the first set are not chosen.</li>
-  <li>Clicks or touch on the map are not decided. The first version is display only.</li>
-</ul>
+<p>This update proposed the first eight items. The user decides each one.</p>
+<ol>
+<li>The building, the name, and the paint color of the GitHub station, the weather station, the digest station, and the robot hub.</li>
+<li>The one camera. The proposal: 30 degrees to the left of the front, 30 degrees down, no perspective.</li>
+<li>The place of the status light. The proposal: the lamp at the top of the tallest mast, and the light bar of the terminal.</li>
+<li>Lines as strips of light in the street, with the left conduit slot of a lot for the robot line and the right slot for data lines.</li>
+<li>A source as a street kiosk, and the number of kiosks for a station with many sources.</li>
+<li>The text on a marquee board and the pictures in poster frames.</li>
+<li>Cars and people. The town is made for them, but no car and no person is modeled. Open: what they look like, where they stand, and if they move. A robot still does not walk.</li>
+<li>Day or night. The first two renders have neutral studio light. The proposal: dusk, so that lamps, signs, and lines show well.</li>
+<li>Renders or a live 3D scene on the map. The architecture interview decides this, with the map tool. <code>docs/design-handoff/reference/architecture.html</code> holds the architecture of the first attempt, which used renders on a 2D canvas.</li>
+<li>More stations after the first set are not chosen.</li>
+<li>Clicks or touch on the map are not decided. The first version is display only.</li>
+</ol>
 
 <p class="part">Part 2: Model descriptions</p>
 
 <h2 id="howto">How to use</h2>
-<p>This part holds 25 model descriptions and 4 scene checks. A build agent makes each model in Blender and renders it. Follow five rules so that the art fits together.</p>
+<p>This part holds 20 model descriptions and 4 scene checks. The six buildings of B1 to B6 are made. A build agent makes each model in Blender with a build script. Follow six rules so that the art fits together.</p>
 <ol>
-  <li><b>One camera and one light.</b> Render every model from the same camera and with the same light. The camera faces straight north, looks down at about 49 degrees, and has no perspective.</li>
-  <li><b>One scale.</b> One ground tile is one grid unit on each side. On the screen it is 128 by 96 pixels. Every model uses the same scale.</li>
-  <li><b>Let code draw the lights.</b> The pulse, the moving strip, the solid line, and the status colors change all the time. Code draws them on top of the art, so each object needs one unlit render.</li>
-  <li><b>A transparent background.</b> Render each sprite with a transparent background and no ground shadow. Code adds the glow.</li>
-  <li><b>The render script writes the anchor points.</b> For each building, it writes the pixel position of the pad recess, the beacon mount, the sign bracket, and the front left corner of the platform. Code uses these positions to place the building on the grid and to draw the pad, the robot, the beacon, and the sign.</li>
+<li><b>Start from the template.</b> Copy <code>/mnt/storage/Blender/shared/template/</code> as the start of each new model. Its script imports the shared kit and makes the standard lot, the camera, and the light. Add only the paint color, the building, its signs, and its roof. Read the build scripts of the two reference models for the way to make each kind of part.</li>
+<li><b>One lot.</b> Each station building stands on the <a href="#lot">standard lot</a>. Do not move the pad, the terminal, the bays, or the conduit slots.</li>
+<li><b>One scale.</b> One Blender unit is one meter. A robot is 1.8 m high. A door is 2.4 m high.</li>
+<li><b>One camera and one light.</b> Every model uses the same camera and the same light, so each render has the same angle, scale, and shadow direction.</li>
+<li><b>Let code draw what changes.</b> The status colors, the terminal text, the marquee text, the lines, and the blinking of the station lights change all the time. Each of these has a named object or a texture file that code controls. See <a href="#build">Build rules</a>.</li>
+<li><b>Compare with the reference.</b> Each new model has a reference image from an image tool, in the same folder. After each build, the script <code>compare.py</code> puts the reference and the render side by side. Then put the render next to the renders of the two reference models. The new model is done when it looks like part of the same town.</li>
 </ol>
-<p class="note">The Copy button on each description adds the shared look in place of the line <code>[STYLE BLOCK]</code>. Each description says what the model looks like. It does not say how to build it in Blender.</p>
+<p>The Copy button on each description adds the shared look in place of the line [STYLE BLOCK]. The copied text is the prompt for the reference image and the brief for the build agent. Each description says what the model looks like. It does not say how to build it in Blender.</p>
+
+<h2 id="reference">Reference models</h2>
+<p>Two models are made. They are the authority for the look. When a description in this document and a reference model do not agree, the reference model wins.</p>
+<table>
+<tr><th>Model</th><th>Station</th><th>Folder</th><th>Files</th></tr>
+<tr><td>Paradox Pictures</td><td>Video station</td><td><code>/mnt/storage/Blender/theater/</code></td><td><code>paradox-pictures.blend</code>, <code>scripts/build.py</code>, <code>renders/paradox-pictures.png</code>, <code>textures/</code></td></tr>
+<tr><td>Galaxy News</td><td>News room</td><td><code>/mnt/storage/Blender/news-outlet/</code></td><td><code>galaxy-news.blend</code>, <code>scripts/build.py</code>, <code>renders/galaxy-news.png</code></td></tr>
+</table>
+<p><b>Models made from the reference models.</b> Four more models were made on November 27, 2026, each from a mockup image in its folder and from the shared kit. The picture <code>/mnt/storage/Blender/shared/town-overview.jpg</code> shows all six.</p>
+<table>
+<tr><th>Model</th><th>Station</th><th>Folder</th><th>Parts for code</th></tr>
+<tr><td>Comet Cargo</td><td>GitHub station</td><td><code>/mnt/storage/Blender/comet-cargo/</code></td><td><code>SM_Beacon</code>, <code>SM_StationLight_Hatch0</code> to <code>4</code>, <code>RIG_Crane_Pan</code></td></tr>
+<tr><td>Nimbus Weather Bureau</td><td>Weather station</td><td><code>/mnt/storage/Blender/nimbus-weather/</code></td><td><code>SM_Beacon</code>, <code>SM_StationLight_Gauge0</code> to <code>4</code>, <code>RIG_Anemometer</code>, <code>RIG_Vane</code></td></tr>
+<tr><td>Intelligence Agency</td><td>Digest station</td><td><code>/mnt/storage/Blender/intelligence-agency/</code></td><td><code>SM_Beacon</code>, <code>SM_StationLight_Slit0</code> to <code>13</code>, the panel lights <code>SM_StationLight_Panel*</code>, <code>RIG_DishA_Pan</code>, <code>RIG_DishA_Tilt</code></td></tr>
+<tr><td>Atomic Robot Works</td><td>Robot hub</td><td><code>/mnt/storage/Blender/atomic-robot-works/</code></td><td><code>SM_Pad0</code> to <code>4</code> outside and <code>SM_Pad5</code> to <code>9</code> inside, from left to right. <code>RIG_Fan0</code>, <code>RIG_Fan1</code>. No status lamp</td></tr>
+</table>
+<p><b>Other models.</b> The streets, the filler lots, the small objects, and the robots were made on November 28, 2026, from the shared kit. Each piece is in its own collection, and its objects hang on one empty with a name that starts with <code>PIECE_</code> or <code>RIG_</code>, so code can place it as one unit.</p>
+<table>
+<tr><th>Models</th><th>Folder</th><th>Pieces and parts for code</th></tr>
+<tr><td>Street pieces, T1</td><td><code>/mnt/storage/Blender/streets/</code></td><td>15 pieces of 6 by 6 m: 2 straight, 4 corner, 4 T junction, 1 cross, 4 end. <code>LotFront</code>, 18 by 6 m, and <code>HubFront</code>, 36 by 6 m, have branches to the conduit slots of a lot. Four verge pieces of 6 by 2 m have a sidewalk band and a grass band: <code>Verge_EW</code>, <code>Verge_NS</code>, and the same two with a street tree. The road top is 0.9 m above the ground, the same as a lot deck. <code>LotFront</code> and <code>HubFront</code> have no curb on the lot side. Their edge line on the lot side is dashed, because cars cross it. Each filler lot has the same flush asphalt front as a station lot. The road lines of a piece are <code>SM_&lt;Piece&gt;_Marks</code>. The glass strips are <code>SM_&lt;Piece&gt;_GlassWide</code> and <code>SM_&lt;Piece&gt;_GlassThin</code></td></tr>
+<tr><td>Filler lots, T2</td><td><code>/mnt/storage/Blender/filler-lots/</code></td><td><code>Park</code>, <code>LowBuilding</code>, <code>TwoBuildings</code>, <code>Yard</code>, and <code>GrassLot</code>, a lot with a lawn, trees, and a path. <code>GrassTile</code> is a flat lawn of 6 by 6 m at street height</td></tr>
+<tr><td>Source kiosk, crates, transport effect, backup badge: P1, O1, O2, O3</td><td><code>/mnt/storage/Blender/props/</code></td><td><code>PIECE_Kiosk</code> with <code>SM_Kiosk_Display</code> and <code>SM_Kiosk_Lamp</code>. <code>PIECE_Crate1</code>, <code>PIECE_Stack3</code>, <code>PIECE_Stack6</code>, <code>PIECE_Stack10</code>. <code>PIECE_TransportEffect</code>, 24 frames. <code>PIECE_BackupBadge</code></td></tr>
+<tr><td>Robots, R1 to R5</td><td><code>/mnt/storage/Blender/robots/</code></td><td>Collections <code>COL_R1_Ready</code>, <code>COL_R1_Work</code>, <code>COL_R1_Off</code>, and the same for R2 to R5. The loop of the "at work" pose is 48 frames. These robots had no mockup image</td></tr>
+</table>
+<p><b>Street slots.</b> On a street that runs left to right, the wide slot is 0.9 m behind the center line and the thin slot is 0.9 m in front of it. On a street that runs front to back, the wide slot is 0.9 m left of the center line and the thin slot is 0.9 m right of it. A street piece is not turned when it is placed, so each direction has its own piece. A lot is at the back side of its street.</p>
+<p>The terminal of each lot has the display <code>SM_Terminal_Display</code> and the light bar <code>SM_Terminal_LightBar</code>. None of the four new buildings has a marquee board or a poster.</p>
+<p>Each folder also holds the reference image from the image tool, the script <code>scripts/compare.py</code>, and older script versions. The user edited both models by hand, and the script <code>build.py</code> holds the result of those edits. A file with <code>user-edit-backup</code> in its name is a copy of the model at one hand edit.</p>
+<p><b>What the two models have in common.</b></p>
+<ul>
+<li>A lot with a dark base, a paved deck with rivets along the rim, a sidewalk, one transport pad with four blue arcs, one terminal with a blank blue screen, two parking bays with the numbers 01 and 02, three street lamps, and planters with bushes.</li>
+<li>A building of warm gray-beige metal plates with seams, rounded corners, and a thick rounded roof edge.</li>
+<li>One paint color for each building: red for Paradox Pictures, blue for Galaxy News.</li>
+<li>A large business sign with raised cream letters and a dark shadow behind each letter.</li>
+<li>A satellite dish on the roof that turns in a loop of 240 frames at 24 frames each second, and a mast with a small lamp at its top.</li>
+<li>Glass doors and windows with warm light and simple shapes inside.</li>
+<li>Small machines at the side: cabinets, vents, pipes.</li>
+</ul>
+<p><b>Lot size.</b> Both models got the standard square lot of 18 by 18 m on November 27, 2026. The user decided this. In each folder, a file with <code>pre-square-lot</code> in its name is a copy from before the change.</p>
+<p><b>Changes to the two models.</b> These make them agree with this document. Each one depends on an open item.</p>
+<ul>
+<li>Name one lamp <code>SM_Beacon</code> on each building and give it a white glass material, so that code can set the status color. On Paradox Pictures it is <code>SM_Spire_Beacon</code>.</li>
+<li>Change the other red lamps to white or blue: the dish feed and the cabinet lamps.</li>
+<li>Give Galaxy News a board for code text. Its marquee has a strip for a "motion sign" with a fixed pattern. Paradox Pictures has the board <code>SM_Marquee_Board</code> with the texture <code>marquee_led.png</code>.</li>
+<li>Give both models one camera and one render size.</li>
+</ul>
 
 <h2 id="assets">Asset list</h2>
-<p>Blender renders the objects, and code draws everything that changes.</p>
+<p>Blender makes the models, and code draws everything that changes.</p>
 <table>
-  <thead><tr><th scope="col">Asset</th><th scope="col">Made by</th><th scope="col">Description</th></tr></thead>
-  <tr><td>Plain board tiles</td><td>Blender render</td><td>G1</td></tr>
-  <tr><td>Component tiles</td><td>Blender render</td><td>G2</td></tr>
-  <tr><td>Channel pieces, thin</td><td>Blender render</td><td>G3</td></tr>
-  <tr><td>Channel pieces, wide</td><td>Blender render</td><td>G4</td></tr>
-  <tr><td>Crossing pieces, thin over wide</td><td>Blender render</td><td>G5</td></tr>
-  <tr><td>News room</td><td>Blender render</td><td>S1</td></tr>
-  <tr><td>Video station</td><td>Blender render</td><td>S2</td></tr>
-  <tr><td>Robot hub</td><td>Blender render</td><td>S3</td></tr>
-  <tr><td>Digest station</td><td>Blender render</td><td>S4</td></tr>
-  <tr><td>GitHub station</td><td>Blender render</td><td>S5</td></tr>
-  <tr><td>Weather station</td><td>Blender render</td><td>S6</td></tr>
-  <tr><td>Generic station</td><td>Blender render</td><td>S7</td></tr>
-  <tr><td>Source chips</td><td>Blender render, and code draws the icon</td><td>P1</td></tr>
-  <tr><td>Robot for llama.cpp</td><td>Blender render</td><td>R1</td></tr>
-  <tr><td>Robot for OpenRouter</td><td>Blender render</td><td>R2</td></tr>
-  <tr><td>Robot for Anthropic</td><td>Blender render</td><td>R3</td></tr>
-  <tr><td>Robot for OpenAI</td><td>Blender render</td><td>R4</td></tr>
-  <tr><td>Robot for DeepSeek</td><td>Blender render</td><td>R5</td></tr>
-  <tr><td>Robot for another provider</td><td>Blender render</td><td>R6</td></tr>
-  <tr><td>Robot at work, as a loop</td><td>Blender sprite sheet</td><td>R1 to R6</td></tr>
-  <tr><td>Transport effect, in and out</td><td>Blender sprite sheet</td><td>O2</td></tr>
-  <tr><td>Moving machines on stations, such as the anemometer</td><td>Blender sprite sheet</td><td>S1 to S7</td></tr>
-  <tr><td>Data crates and stacks</td><td>Blender render</td><td>O1</td></tr>
-  <tr><td>Transport pad</td><td>Blender render</td><td>O2</td></tr>
-  <tr><td>Pad tile for the robot hub</td><td>Blender render, and code draws the provider symbol</td><td>O5</td></tr>
-  <tr><td>Beacon</td><td>Blender render, and code sets the color</td><td>O3</td></tr>
-  <tr><td>Sign frame and backup badge</td><td>Blender render, and code draws the numbers</td><td>O4</td></tr>
-  <tr><td>Pulse, moving strip, solid line</td><td>Code</td><td>None</td></tr>
-  <tr><td>Station lights and countdown bar</td><td>Code</td><td>None</td></tr>
-  <tr><td>Board traces and vias</td><td>Code</td><td>None</td></tr>
+<tr><th>Asset</th><th>Made by</th><th>Description</th></tr>
+<tr><td>Video station: Paradox Pictures</td><td>Blender. Made</td><td>B1</td></tr>
+<tr><td>News room: Galaxy News</td><td>Blender. Made</td><td>B2</td></tr>
+<tr><td>GitHub station: Comet Cargo</td><td>Blender. Made</td><td>B3</td></tr>
+<tr><td>Weather station: Nimbus Weather Bureau</td><td>Blender. Made</td><td>B4</td></tr>
+<tr><td>Digest station: Intelligence Agency</td><td>Blender. Made</td><td>B5</td></tr>
+<tr><td>Robot hub: Atomic Robot Works</td><td>Blender. Made</td><td>B6</td></tr>
+<tr><td>Generic station</td><td>Blender</td><td>B7</td></tr>
+<tr><td>Street pieces</td><td>Blender. Made</td><td>T1</td></tr>
+<tr><td>Filler lots</td><td>Blender. Made</td><td>T2</td></tr>
+<tr><td>Street objects</td><td>Blender</td><td>T3</td></tr>
+<tr><td>Source kiosk</td><td>Blender. Made, and code draws the icon</td><td>P1</td></tr>
+<tr><td>Robot for llama.cpp</td><td>Blender. Made</td><td>R1</td></tr>
+<tr><td>Robot for OpenRouter</td><td>Blender. Made</td><td>R2</td></tr>
+<tr><td>Robot for Anthropic</td><td>Blender. Made</td><td>R3</td></tr>
+<tr><td>Robot for OpenAI</td><td>Blender. Made</td><td>R4</td></tr>
+<tr><td>Robot for DeepSeek</td><td>Blender. Made</td><td>R5</td></tr>
+<tr><td>Robot for another provider</td><td>Blender</td><td>R6</td></tr>
+<tr><td>Robot at work, as a loop</td><td>Blender animation</td><td>R1 to R6</td></tr>
+<tr><td>Moving machines on buildings, such as the dish</td><td>Blender animation, 240 frames</td><td>B1 to B7</td></tr>
+<tr><td>Data crates and stacks</td><td>Blender. Made</td><td>O1</td></tr>
+<tr><td>Transport effect, in and out</td><td>Blender. Made animation</td><td>O2</td></tr>
+<tr><td>Backup badge</td><td>Blender. Made</td><td>O3</td></tr>
+<tr><td>Transport pad, terminal, parking bays, status lamp</td><td>Part of each lot and building. See <a href="#lot">Standard lot</a></td><td>None</td></tr>
+<tr><td>Terminal text, countdown bar, marquee text, source icons, provider symbols</td><td>Code</td><td>None</td></tr>
+<tr><td>Pulse, moving strip, solid line, status colors, station lights</td><td>Code</td><td>None</td></tr>
 </table>
 
 <h2 id="style">Shared look</h2>
-<p>The Copy button on each description adds this text for you.</p>
-<div class="prompt"><pre id="styleblock">Low top-down 3D game asset. The camera faces straight north and looks down at about 49 degrees, with no perspective. The front of each object faces the viewer. Science fiction outpost on a circuit board world. Dark gunmetal and navy metal surfaces, clean hard-surface shapes, bright cyan and teal trim with sharp edges and no glow. Night lighting, with light from the top left. Detailed miniature diorama style. Transparent background, no ground shadow, no text, no letters, no people.</pre></div>
+<p>The Copy button on each description adds this text for you. The first sentence is the start of the prompt that made the reference image of Galaxy News, so a new image has the same angle.</p>
+<div class="prompt"><pre id="styleblock">Isometric 3D game asset, 2:1 isometric angle, viewed from the front left. Science fiction town building with a 1960 sci fi look, in the style of a detailed miniature diorama. Walls of warm gray-beige riveted metal plates with visible seams, rounded corners, and a thick rounded roof edge. Dark steel and gunmetal details. One strong paint color for the building, on wide bands, the sign, and the corner parts. Raised cream letters on signs, rows of small warm bulbs, warm light behind glass doors and windows, and blue light on screens and transport parts. Surfaces are a little worn and not shiny. Neutral soft light from the top left, plain gray background. No people, no cars.</pre></div>
+<p><b>Materials.</b> The shared kit holds these materials. Use them by name and do not make a near copy. Add a new material only for the paint color of a new building. The values are linear RGB.</p>
+<table>
+<tr><th>Material</th><th>Use</th><th>Color</th><th>Metal, roughness</th></tr>
+<tr><td><code>MAT_Hull</code></td><td>Wall plates with seams each 1.3 m</td><td>0.36, 0.30, 0.225</td><td>0.25, 0.5</td></tr>
+<tr><td><code>MAT_HullTrim</code></td><td>Roof edges, columns, frames</td><td>0.40, 0.335, 0.25</td><td>0.25, 0.45</td></tr>
+<tr><td><code>MAT_DarkMetal</code></td><td>Lot base, posts, masts, door frames</td><td>0.11, 0.105, 0.10</td><td>0.7, 0.45</td></tr>
+<tr><td><code>MAT_Steel</code></td><td>Rivets, pad rim, cabinets, pipes</td><td>0.25, 0.24, 0.23</td><td>0.8, 0.4</td></tr>
+<tr><td><code>MAT_Asphalt</code></td><td>Streets, parking bays, and the front of each lot. No seams</td><td>Dark gray with fine light grains</td><td>0, 0.88</td></tr>
+<tr><td><code>MAT_Grass</code></td><td>Lawns and verges</td><td>Green with soft patches</td><td>0, 0.9</td></tr>
+<tr><td><code>MAT_Paving</code></td><td>Rim of the lot deck and the deck around a building</td><td>0.17, 0.155, 0.14</td><td>0.3, 0.6</td></tr>
+<tr><td><code>MAT_PavingLight</code></td><td>Sidewalk</td><td>0.30, 0.25, 0.19</td><td>0.2, 0.6</td></tr>
+<tr><td><code>MAT_RoofDeck</code></td><td>Roof surface, bay surface</td><td>0.15, 0.14, 0.13</td><td>0.3, 0.6</td></tr>
+<tr><td><code>MAT_CreamPanel</code></td><td>Bay lines, road lines, wheel stops, curb, pad marks</td><td>0.72, 0.66, 0.52</td><td>0, 0.6</td></tr>
+<tr><td><code>MAT_SignLettersLit</code></td><td>Sign letters</td><td>0.95, 0.82, 0.55, with a weak glow</td><td>0, 0.35</td></tr>
+<tr><td><code>MAT_GlowWarm</code>, <code>MAT_GlowYellow</code></td><td>Bulbs, lamps, light bars</td><td>Warm orange and yellow light</td><td>Light</td></tr>
+<tr><td><code>MAT_GlowBlue</code>, <code>MAT_Screen</code>, <code>MAT_TerminalScreen</code></td><td>Pad arcs, bay post lamps, screens, the terminal</td><td>Blue light</td><td>Light</td></tr>
+<tr><td><code>MAT_Glass</code></td><td>Windows and doors</td><td>Clear</td><td>0, 0.03</td></tr>
+<tr><td>Paint color</td><td>The one color of the building</td><td>Red: 0.45, 0.04, 0.025. Blue: 0.03, 0.12, 0.45</td><td>0.1, 0.4</td></tr>
+</table>
+<p><b>Wear.</b> The large materials have soft dirt from a noise texture, darker corners, and a light bump. Keep the wear values of the shared kit. A new building must not look more clean or more dirty than the first two.</p>
+<p><b>Paint colors.</b> Do not use green, amber, or red for a new building, and do not use colors close to them, such as orange or yellow. They are status colors.</p>
+<p><b>Shapes.</b> Corners are rounded with a radius of about 0.8 m on a building and 1.0 m on a lot. Each large shape has a small bevel. Each building has three levels of detail: large rounded masses, then plates, frames, and signs, then rivets, lamps, and bolts.</p>
 
-<h2 id="p-ground">Ground tiles</h2>
-<p>Five descriptions make the ground: plain board, components, the two channel widths, and the crossing of a thin channel and a wide channel. Follow two rules so that the tiles fit together.</p>
+<h2 id="lot">Standard lot</h2>
+<p>Each station building stands on this lot. The lot is square, 18 by 18 m, so it fills 3 by 3 squares of the street grid and can face any street. Both reference models have it. The front of the lot is the side with the pad. The sizes are in meters. In each build script, the front left corner of the base is at x -0.5 and y -1.4, and the center of the lot is at x 8.5 and y 7.6. The parts at the front of the lot have the same place in each script.</p>
+<table>
+<tr><th>Part</th><th>Size and place</th><th>Object names</th></tr>
+<tr><td>Base</td><td>18.0 by 18.0, 0.45 high, corner radius 1.0. Dark metal</td><td><code>SM_Platform_Base</code></td></tr>
+<tr><td>Deck</td><td>17.2 by 17.2, top at 0.9 above the ground, corner radius 0.8. Paving with a steel lip and a row of rivets along the rim. The front of the lot, from the front edge of the base to the sidewalk, has an asphalt surface with no rim and no rivets. It is at the same height as the street, so a car drives from the road into a bay with no step. The pad and the bays are on it</td><td><code>SM_Platform_Deck</code>, <code>SM_Platform_Lip</code>, <code>SM_Platform_Rivets</code>, <code>SM_Platform_Asphalt</code>, <code>SM_Platform_Driveway</code></td></tr>
+<tr><td>Transport pad</td><td>Front left, with its center 3.6 from the left edge of the base and 2.7 from the front edge. A steel disc with a radius of 1.7, four blue arcs, a dark hub, and bolts around the rim. A robot forms here</td><td><code>SM_Pad0</code> and its parts</td></tr>
+<tr><td>Terminal</td><td>Behind the pad, as wide as the pad, 3.4 wide. A dark screen on two legs, leaned back by 10 degrees, with a light bar on top. Its display is blank. Code draws the sign on it</td><td><code>SM_Terminal_Display</code>, <code>SM_Terminal_LightBar</code></td></tr>
+<tr><td>Parking bays</td><td>Two bays to the right of the pad, each 3.1 wide and 4.5 deep, with cream lines, a wheel stop, a post with a blue lamp, and the numbers 01 and 02 on the ground</td><td><code>SM_Bay0_*</code>, <code>SM_Bay1_*</code>, <code>TXT_Bay0</code>, <code>TXT_Bay1</code></td></tr>
+<tr><td>Conduit slots</td><td>Two dark slots with steel bars, 0.4 wide, from the front edge to the sidewalk. One is between the pad and bay 01, and one is between the bays. Lines enter the lot here</td><td><code>SM_Platform_Channel0</code>, <code>SM_Platform_Channel1</code></td></tr>
+<tr><td>Sidewalk</td><td>A band of light paving, 3.5 deep, between the bays and the building, with a cream curb at its front and three street lamps of 2.5 high</td><td><code>SM_Sidewalk</code>, <code>SM_StreetLamp0</code> to <code>2</code></td></tr>
+<tr><td>Building area</td><td>Behind the sidewalk, from 9.4 behind the front edge of the base. The area is 8 deep. The building of Paradox Pictures is 13.8 wide, 5.6 deep, and 5.6 high to the roof. The deck behind a building is a plain service strip. A sign, a tower, or a mast can go higher, to about 12</td><td>Collection <code>COL_Building</code></td></tr>
+<tr><td>Planters and side machines</td><td>Four planters with bushes along the front wall. Cabinets and pipes at the two sides of the building</td><td>Collection <code>COL_Props</code></td></tr>
+</table>
+<p>The robot hub has a wider lot. See B6.</p>
+
+<h2 id="build">Build rules</h2>
+<p>These rules come from the two reference scripts and the shared kit. They keep the models the same for code.</p>
 <ul>
-  <li><b>One tile size.</b> Every ground tile is a flat square of one grid unit. The render of each tile is 128 by 96 pixels.</li>
-  <li><b>A plain edge strip.</b> Each tile has a thin plain strip of board along all four edges, and the traces and parts stay inside it. Any tile then joins any other tile with no seam to match. The grid may show a little. If it does, you can add tiles with traces that match across the edges later.</li>
+<li><b>Script.</b> One script builds the whole model from an empty file: <code>blender -b -P scripts/build.py -- --render</code>. It writes the <code>.blend</code> file and the render. A hand edit in Blender is copied back into the script, so the script is always the source.</li>
+<li><b>Folder.</b> Each model has its own folder with the <code>.blend</code> file, the reference image, <code>scripts/</code>, <code>renders/</code>, and <code>textures/</code>.</li>
+<li><b>Shared code.</b> The file <code>/mnt/storage/Blender/shared/town_kit.py</code> holds the shared materials, the shape functions, the materials for surfaces that code changes, the standard lot, the camera, the light, and the last steps of a build. Each build script imports it, so a change reaches every model at its next build. A build script names its one paint color with <code>paint()</code> and makes its lot with <code>standard_lot()</code>. The folder <code>shared/template/</code> is the start for a new station. The two first models still hold their own copy of the lot, the camera, and the light.</li>
+<li><b>Collections.</b> <code>COL_Platform</code>, <code>COL_Building</code>, <code>COL_Signage</code>, <code>COL_Roof</code>, <code>COL_Props</code>, <code>COL_Detail</code>, and <code>COL_Stage</code> for the camera, the lights, and the ground.</li>
+<li><b>Names.</b> <code>SM_</code> for a mesh, <code>TXT_</code> for letters, <code>RIG_</code> for an empty that moves parts, <code>MAT_</code> for a material, <code>LGT_</code> for a light, <code>CAM_</code> for a camera.</li>
+<li><b>Letters.</b> The script changes all letters into meshes at the end, so a model needs no font file.</li>
+<li><b>Surfaces for code.</b> A surface that code changes is one flat rectangle with its own material and one image texture from <code>textures/</code>. The terminal display, a marquee board, and a poster are such surfaces. A marquee board uses one pixel of the image for each small light, and a black pixel is a light that is off.</li>
+<li><b>Lights for code.</b> A lamp that code controls is its own object with its own material. The status lamp is <code>SM_Beacon</code>. Windows, bulb rows, and screens that blink as station lights are separate objects with a name that starts with <code>SM_StationLight</code>.</li>
+<li><b>Motion.</b> A moving machine is a loop of 240 frames at 24 frames each second, with linear motion, moved by <code>RIG_</code> empties. The last frame joins the first frame.</li>
+<li><b>Size.</b> Paradox Pictures and Galaxy News are the measure for the amount of detail. The script prints the triangle count. A new station building stays in the same range.</li>
+<li><b>Render.</b> Cycles, 128 samples with the denoiser, 1024 by 1024 pixels, AgX with the look "Medium High Contrast". One sun from the top left with warm color, and a weak gray world light. Small warm lamps light the door area.</li>
 </ul>
 
-<h3>G1. Plain board tile</h3>
-<p>One tile covers all open ground. Code draws the traces on top of it, so that a trace can cross from one tile to the next.</p>
-<div class="prompt"><pre>[STYLE BLOCK]
-One flat square ground tile of one grid unit. The tile is a plain dark navy circuit board surface with no traces and no parts. No glow, no objects on the tile.</pre></div>
-
-<h3>G2. Board parts</h3>
-<p>Each part is its own small object with a clear background. Each pin lies on a fixed grid of 16 steps for each tile, so that code can draw a trace to it.</p>
-<div class="prompt"><pre>[STYLE BLOCK]
-Ten separate small electronic parts, each on its own, seen at the same scale. Part one: a square black chip with five short metal legs on each of its four sides. Part two and part three: a long black chip with five metal legs on each long side, one lying left to right and one lying front to back. Part four: a small black transistor with three legs. Part five and part six: a small black resistor with two metal ends, in the two directions. Part seven and part eight: a small tan capacitor with two metal ends, in the two directions. Part nine: a blue capacitor can on a square black base. Part ten: a crystal in a flat silver metal can. No traces, no board, no glow.</pre></div>
-
-<h3>G3. Thin channel pieces</h3>
-<p>Thin channels are data lines.</p>
-<div class="prompt"><pre>[STYLE BLOCK]
-Five separate ground tiles, each a flat square of one grid unit, all the same size: straight, corner, T junction, cross junction, end cap. Each tile is a dark navy circuit board surface with a thin, shallow metal channel groove set into it, with a dark glass strip along its center. Each groove meets the tile edge at the exact middle of that edge, so the pieces join. A plain strip of dark board with no traces runs along all four edges of the tile. The glass strip is not lit. All five grooves have the same width.</pre></div>
-
-<h3>G4. Wide channel pieces</h3>
-<p>Wide channels are robot lines. Robot lines do not join, so there are no junction pieces.</p>
-<div class="prompt"><pre>[STYLE BLOCK]
-Three separate ground tiles, each a flat square of one grid unit, all the same size: straight, corner, end cap. Each tile is a dark navy circuit board surface with a wide, shallow metal channel groove set into it, three times the width of a thin data channel, with a dark glass strip along its center. Each groove meets the tile edge at the exact middle of that edge, so the pieces join. A plain strip of dark board with no traces runs along all four edges of the tile. The glass strip is not lit. All three grooves have the same width.</pre></div>
-
-<h3>G5. Crossing pieces</h3>
-<p>A data line and a robot line cross on this tile and do not join. There is one tile for each direction of the wide channel.</p>
-<div class="prompt"><pre>[STYLE BLOCK]
-Two separate ground tiles, each a flat square of one grid unit, both the same size. Each tile is a dark navy circuit board surface with two shallow metal channel grooves that cross at the center of the tile. One groove is wide, and the other groove is thin, one third of the width of the wide groove. Each groove has a dark glass strip along its center. The thin groove passes over the wide groove on a small flat metal bridge, so the two glass strips do not join. On tile one, the wide groove runs from the left edge to the right edge. On tile two, the wide groove runs from the back edge to the front edge. Each groove meets the tile edge at the exact middle of that edge, so the pieces join. A plain strip of dark board with no traces runs along all four edges of the tile. The glass strips are not lit.</pre></div>
-
 <h2 id="p-stations">Stations</h2>
-<p>Seven descriptions make the station buildings. Each building stands on its own raised square platform, which is part of the model. The open front of each building faces the viewer. A station platform covers 2 by 2 ground tiles, and the robot hub platform covers 3 by 3. Each building has an open front, so you can see a robot inside it. Channels end at the platform edge, so a channel can join a platform on any side. A channel meets a tile edge at its middle, so each side of a station platform has two ports, one for each tile, and neither port is at the center of the side. A station has eight ports. Give the robot line one port and each data line another port. The robot hub has three ports on each side.</p>
+<p>Seven descriptions make the station buildings. B1 to B6 describe models that are made. B7 is for a new station. Each building stands on the standard lot, and the lot is part of the model. The front of the building faces the pad and the street. Each new building has one status lamp at the top of its tallest mast, at least one moving machine on the roof, and windows or bulbs that can blink as station lights.</p>
 
-<h3>S1. News room</h3>
+<h3>B1. Video station: Paradox Pictures</h3>
+<p>Made. This text records the model.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small science fiction news outpost building on a raised square metal platform that covers 2 by 2 ground tiles, with dark gunmetal plates, beveled edges, and a thin teal trim line around the rim. Compact metal walls, an open front, and an empty round recess in the floor for a transport pad. Two small satellite dishes and a thin antenna mast on the roof. A band of blank display panels wraps around the top of the walls. A small empty mount on the roof for a beacon, and an empty bracket above the roof for a sign.</pre></div>
+One art deco movie theater on a square paved lot with rounded corners. A wide, low building of warm gray-beige metal plates with red paint bands and rounded corner columns that carry stacked rings of warm light. Above the entrance, a large curved red marquee with the raised cream letters PARADOX PICTURES, a border of small warm bulbs, and a wide board of small lights below the name. Behind the marquee, a stepped red and gray tower with a thin spire and one lamp at its top. Glass entrance doors with warm light inside. Two large poster frames on the front wall, one at each side of the entrance. A satellite dish on a round base on the roof, with vents and pipes. In front of the building: a sidewalk with street lamps and planters, two numbered parking bays, one round transport pad with blue arcs, and a wide blank screen on two legs behind the pad.</pre></div>
 
-<h3>S2. Video station</h3>
+<h3>B2. News room: Galaxy News</h3>
+<p>Made. This text records the model.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small science fiction video archive building on a raised square metal platform that covers 2 by 2 ground tiles, with dark gunmetal plates, beveled edges, and a thin teal trim line around the rim. Compact metal walls, an open front, and an empty round recess in the floor for a transport pad. One large blank screen on the side wall and a projector lens housing on the roof. Round reel shapes are built into the wall panels. A small empty mount on the roof for a beacon, and an empty bracket above the roof for a sign.</pre></div>
+One broadcast news office on a square paved lot with rounded corners. A building with two floors of warm gray-beige metal plates and blue paint. The top floor is a newsroom behind a long window, with desks and screens inside. The right front corner is rounded and carries a tall blue poster panel between two strips of blue light. At the left, a round pylon tower holds a large blue sign with the raised cream letters GALAXY NEWS, and has a dark sphere with a gold ring and a mast on its top. A curved canopy with a dark band is above the glass entrance doors. On the roof, a satellite dish on a round base, a second thin mast with wires, and vents. In front of the building: a sidewalk with street lamps and planters, two numbered parking bays, one round transport pad with blue arcs, and a wide blank screen on two legs behind the pad.</pre></div>
 
-<h3>S3. Robot hub</h3>
-<p>This description makes only the hub building on its platform. The pads are separate tiles, made from description O5 and placed next to the hub. Wide robot lines can join the platform on any side. The hub has 12 ports, and the pad row takes one side, so 9 ports are free for robot lines. Use a larger hub platform if you need more than 9 robot lines.</p>
+<h3>B3. GitHub station: Comet Cargo</h3>
+<p>The building uses simple shapes for code and releases, not the GitHub logo. A release is a sealed parcel. The roof pipe that splits and joins again is the shape of a branch and a merge.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One large science fiction robot hangar on a raised square metal platform that covers 3 by 3 ground tiles, with dark gunmetal plates, beveled edges, and a thin teal trim line around the rim. Heavy metal walls, a curved roof, cooling vents, and a wide door at the front. An empty bracket above the roof for a sign.</pre></div>
+One small parcel depot on a square paved lot with rounded corners. A wide, low building of warm gray-beige metal plates with teal paint bands and rounded corners. Two large roll-up doors at the front, one of them half open with warm light and shelves of sealed metal parcels inside. A short loading dock with a striped cream edge in front of the doors. Above the doors, a long rounded teal sign with the raised cream letters COMET CARGO and a small comet shape with a curved tail. A row of round parcel hatches with blue rim lights along the front wall. On the roof, a metal pipe that splits into three branches and joins again, a small crane arm on a turning base, and a thin mast with one lamp at its top. A rack of sealed parcel crates along the right side wall. In front of the building: a sidewalk with street lamps and planters, two numbered parking bays, one round transport pad with blue arcs, and a wide blank screen on two legs behind the pad.</pre></div>
+<p>Moving machine: the crane arm turns. Station lights: the rim lights of the hatches.</p>
 
-<h3>S4. Digest station</h3>
+<h3>B4. Weather station: Nimbus Weather Bureau</h3>
+<p>No robot goes to this station, but the lot keeps the pad so that all lots match and a robot can be added later.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One tall science fiction data tower on a raised square metal platform that covers 2 by 2 ground tiles, with dark gunmetal plates, beveled edges, and a thin teal trim line around the rim. A slim metal tower with one wide blank display board that faces the front. An open base with an empty round recess in the floor for a transport pad. A receiving dock at the base where several ground channels end. A small empty mount on the top for a beacon.</pre></div>
+One small weather bureau on a square paved lot with rounded corners. A compact building of warm gray-beige metal plates with ivory white paint and rounded corners. A large white radar dome on a short round tower at the right back corner. A curved front wall with a band of windows and warm light inside, where round dials and a wall map show. Above the entrance, a rounded ivory sign with the raised cream letters NIMBUS on a dark panel and the smaller letters WEATHER BUREAU, and a small cloud shape. On the roof, a spinning cup anemometer and a wind vane on a thin mast with one lamp at its top, a white box with slatted sides on four legs, and a small dish. A row of round gauge windows with blue rim lights along the front wall. In front of the building: a sidewalk with street lamps and planters, two numbered parking bays, one round transport pad with blue arcs, and a wide blank screen on two legs behind the pad.</pre></div>
+<p>Moving machine: the anemometer and the wind vane. Station lights: the rim lights of the gauges.</p>
 
-<h3>S5. GitHub station</h3>
-<p>The building uses simple shapes for code and releases, not the GitHub logo.</p>
+<h3>B5. Digest station: Intelligence Agency</h3>
+<p>The digest is an intelligence briefing. Galaxy News gathers news from outside, and the Intelligence Agency makes the briefing from the results of all stations. All data lines end here, so it is the tallest station building. It must look different from Galaxy News: Galaxy News is open, with a large newsroom window, and the Intelligence Agency is closed, with slit windows and a seal. The seal is made up and is not the seal of a real agency.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small science fiction release depot building on a raised square metal platform that covers 2 by 2 ground tiles, with dark gunmetal plates, beveled edges, and a thin teal trim line around the rim. Compact metal walls, an open front, and an empty round recess in the floor for a transport pad. A rack of small sealed package crates along one side wall. On the roof, a metal pipe that splits into three branches and joins again, like the branches of a tree. A small empty mount on the roof for a beacon, and an empty bracket above the roof for a sign.</pre></div>
+One intelligence agency headquarters on a square paved lot with rounded corners. A tall, closed block of warm gray-beige metal plates with plum paint bands and rounded corners, three floors high, the tallest building of the town, with very few windows. The upper floors have only thin vertical slit windows with blue light. In the center of the front wall, a large round plum seal with a raised cream eye inside a ring of small stars. Below the seal, a wide rounded plum sign with the raised cream letters INTELLIGENCE AGENCY. On the ground floor, one long narrow window with warm light, where a wall of switch panels with small lights and a large map board show. A heavy entrance door of dark steel with a round window, under a short rounded canopy, with a small guard booth at its side. On the roof, a group of four listening dishes of different sizes that point in different directions, a ring antenna, a row of thin whip antennas, and a tall mast with one lamp at its top. In front of the building: a sidewalk with street lamps and planters, two numbered parking bays, one round transport pad with blue arcs, and a wide blank screen on two legs behind the pad.</pre></div>
+<p>Moving machine: one listening dish turns. Station lights: the slit windows and the lights of the switch panels.</p>
 
-<h3>S6. Weather station</h3>
-<p>No robot goes to this station, but the model keeps the pad recess so that all stations match and a robot can be added later.</p>
+<h3>B6. Robot hub: Atomic Robot Works</h3>
+<p>The hub lot is two standard lots wide, 36 by 18 m, and has the same deck height and rim. It has no parking bays. It has ten transport pads, each the same as the pad of a station lot. Five pads are in a row along the front, one in front of each work bay, and five pads are inside the work bays, one in each. The user added the inside pads on November 27, 2026, so that more robots have a place. The terminal stands at the left end of the outside row. Each outside pad has its own conduit slot to the front edge, so five robot lines can leave the lot. Which pad a provider gets is open.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small science fiction weather outpost building on a raised square metal platform that covers 2 by 2 ground tiles, with dark gunmetal plates, beveled edges, and a thin teal trim line around the rim. Compact metal walls, an open front, and an empty round recess in the floor for a transport pad. A round radar dome and a spinning cup anemometer on the roof, and a small wind vane on a thin mast. A row of small sensor boxes along one wall. A small empty mount on the roof for a beacon, and an empty bracket above the roof for a sign.</pre></div>
+One large robot garage on a wide paved lot with rounded corners, two times as wide as it is deep. A long building of warm gray-beige metal plates with charcoal paint and white bands, a curved roof like a hangar, and rounded corners. Five tall open work bays with rounded tops along the front, each with warm light inside, a tool arm on the back wall, and one round transport pad with blue arcs on its floor. Above the doors, a long rounded charcoal sign with the raised cream letters ATOMIC ROBOT WORKS and a small atom shape with three rings. On the roof, large cooling fans in round housings, a row of vent stacks, and a tall mast. In front of the doors, a sidewalk with street lamps, then a row of five round transport pads with blue arcs, one in front of each door. A short charging post with a blue lamp stands behind each pad. A wide blank screen on two legs stands at the left end of the row of pads. No parking bays.</pre></div>
+<p>Moving machine: the cooling fans. The hub has no status lamp.</p>
 
-<h3>S7. Generic station</h3>
-<p>Replace <code>[THEME]</code> with the task of the new station, such as podcasts or game news.</p>
+<h3>B7. Generic station</h3>
+<p>Replace [BUSINESS] with the kind of business that fits the task of the new station, [NAME] with its name, [COLOR] with its paint color, and [ROOF] with one moving machine. Example for podcasts: "radio station", "RADIO SATURN", "violet", "a tall lattice radio tower with turning rings".</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small science fiction outpost building for [THEME] on a raised square metal platform that covers 2 by 2 ground tiles, with dark gunmetal plates, beveled edges, and a thin teal trim line around the rim. Compact metal walls, an open front, and an empty round recess in the floor for a transport pad. Roof equipment and wall details that suggest [THEME], with no text. A small empty mount on the roof for a beacon, and an empty bracket above the roof for a sign.</pre></div>
+One small [BUSINESS] on a square paved lot with rounded corners. A building of warm gray-beige metal plates with [COLOR] paint bands and rounded corners. Glass entrance doors with warm light inside. Above the entrance, a large rounded [COLOR] sign with the raised cream letters [NAME]. Wall details and window displays that show the business. On the roof, [ROOF], vents, and a thin mast with one lamp at its top. In front of the building: a sidewalk with street lamps and planters, two numbered parking bays, one round transport pad with blue arcs, and a wide blank screen on two legs behind the pad.</pre></div>
 
-<h2 id="p-sources">Source chips</h2>
-<p>One description makes the chip for every source. A source chip is the object next to a station that stands for one data source.</p>
+<h2 id="p-ground">Streets and ground</h2>
+<p>Three descriptions make the town between the lots. The pieces lie on a grid of 6 m. A standard lot takes 3 by 3 grid squares, and a street is one square wide. The street width is a proposal. The architecture interview can change the grid.</p>
 
-<h3>P1. Source chip</h3>
-<p>Code draws the icon on the blank top: a broadcast wave for an RSS feed, a play button for video, a branch for GitHub, a cloud for weather, a plug for an API, a magnifier for web search, a connector block for an MCP server, and a plain dot for other sources.</p>
+<h3>T1. Street pieces</h3>
+<p>Code draws the lines as light in the two slots of a street. The slots of a street piece meet the edge at the same places on each piece, so the pieces join.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One square black chip that is larger than the other board parts, with four short metal legs on each of its four sides. The top has a thin light metal frame around a blank dark navy square, with no icon and no text. One small unlit indicator lamp on the front left corner of the top.</pre></div>
+Five separate square street pieces, all the same size: straight, corner, T junction, cross junction, end. Each piece is a flat asphalt road with no seams, a low cream curb along each open side, a painted cream line next to each curb, and a dashed cream center line. Junction pieces have crosswalk stripes. Two shallow metal slots run along the road, side by side with a gap between them: one wide slot and one thin slot, one third as wide. Each slot holds a dark glass strip with small steel bars across it. The glass is not lit. The slots look like tram rails in a street. At a junction the slots turn and split with rounded bends. Each slot meets the edge of the piece at the same place on every piece. No cars, no people.</pre></div>
+
+<h3>T2. Filler lots</h3>
+<p>A filler lot fills a place in the grid that has no station. It has no paint color, no large sign, no pad, and no terminal, so a station is always easy to find.</p>
+<div class="prompt"><pre>[STYLE BLOCK]
+Four separate square paved lots with rounded corners, all the same size as a station lot, each with a dark base and a riveted rim. Lot one: a small park with a round fountain, four trees with round crowns in metal planters, two benches, and street lamps. Lot two: a plain low building of warm gray-beige metal plates with small dark windows, a flat roof with vents and one water tank. Lot three: two plain narrow buildings of different heights, of the same plates, with dark windows and roof pipes. Lot four: an open paved yard with numbered parking bays, a row of planters, and a small utility cabinet. No paint color, no signs with letters, no transport pad, no screens. Weak lights only.</pre></div>
+
+<h3>T3. Street objects</h3>
+<div class="prompt"><pre>[STYLE BLOCK]
+Five separate small street objects, at the same scale. Object one: a street lamp, a thin dark post 2.5 m high with a flat round shade and a warm bulb. Object two: a low metal planter with two round green bushes and a small yellow lamp on its front. Object three: a tree with a round green crown in a round metal planter. Object four: a metal bench. Object five: a steel utility cabinet with a dark door and a small blue lamp.</pre></div>
+
+<h2 id="p-sources">Source kiosk</h2>
+<p>One description makes the kiosk for every source.</p>
+
+<h3>P1. Source kiosk</h3>
+<p>Code draws the icon on the blank screen: a broadcast wave for an RSS feed, a play button for video, a branch for GitHub, a cloud for weather, a plug for an API, a magnifier for web search, a connector block for an MCP server, and a plain dot for other sources. The screen is a surface for code, and the lamp is a light for code.</p>
+<div class="prompt"><pre>[STYLE BLOCK]
+One small street kiosk, 1.6 m high. A rounded upright cabinet of warm gray-beige metal plates on a dark metal foot, with a steel rim and rivets. The front holds one blank dark blue square screen in a steel frame, leaned back a little. One small unlit round lamp on the top. A short thin antenna at the back. A small square metal plate on the ground in front of the kiosk, where a thin slot with a dark glass strip starts.</pre></div>
 
 <h2 id="p-robots">Robots</h2>
-<p>Each provider has its own robot, and each robot has three states. The robots differ in body shape, color, and the symbol on the chest, so you can tell them apart even without color. The symbols are simple shapes, not company logos. Two robots can share a color when the body and symbol differ. Render the states in the same order for every robot, so code can use the same frame for each state. The "at work" state is also rendered as a short loop.</p>
+<p>Each provider has its own robot. The robots differ in body shape, color, and the symbol on the chest, so you can tell them apart even without color. The symbols are simple shapes, not company logos. Two robots can share a color when the body and symbol differ. Each robot is 1.8 m high and stands on the transport pad. Each robot has three poses and one loop for the "at work" pose. The robots look like the robot on the poster of Paradox Pictures: enamel paint, steel joints, round shapes.</p>
 
 <h3>R1. Robot for llama.cpp</h3>
 <p>This robot is for local models. Make it first. It sets the scale and the style of the other robots.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small friendly utility robot with three states, the same size in each. The robot has a rounded body, a single wide visor eye, two short arms, and a hover base with no legs. White and gunmetal body with bright cyan visor and cyan trim. A simple white chip symbol on its chest. State one: upright and ready. State two: at work, arms raised to a small floating panel of light. State three: powered down, tilted forward, visor dark.</pre></div>
+One small friendly retro robot with three poses, the same size in each. The robot has a rounded body, a single wide visor eye, two short arms with clamp hands, and a hover base with no legs. Cream enamel body with steel joints and rivets, a bright cyan visor, and cyan trim. A simple white chip symbol on its chest. Pose one: upright and ready. Pose two: at work, arms raised to a small floating panel of light. Pose three: powered down, tilted forward, visor dark.</pre></div>
 
 <h3>R2. Robot for OpenRouter</h3>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small friendly utility robot with three states, the same size in each. The robot has a tall, slim body, a round dome head with two round eyes, two long thin arms, and a hover base with no legs. White and gunmetal body with bright violet eyes and violet trim. A simple white symbol of three branching paths on its chest. State one: upright and ready. State two: at work, arms raised to a small floating panel of light. State three: powered down, tilted forward, eyes dark.</pre></div>
+One small friendly retro robot with three poses, the same size in each. The robot has a tall, slim body, a round glass dome head with two round eyes, two long thin arms with clamp hands, and a hover base with no legs. Cream enamel body with steel joints and rivets, bright violet eyes, and violet trim. A simple white symbol of three branching paths on its chest. Pose one: upright and ready. Pose two: at work, arms raised to a small floating panel of light. Pose three: powered down, tilted forward, eyes dark.</pre></div>
 
 <h3>R3. Robot for Anthropic</h3>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small friendly utility robot with three states, the same size in each. The robot has a short, wide, boxy body with a square screen face, two short arms, and a hover base with no legs. White and gunmetal body with a bright royal blue screen and royal blue trim. A simple white spark symbol on its chest. State one: upright and ready. State two: at work, arms raised to a small floating panel of light. State three: powered down, tilted forward, screen dark.</pre></div>
+One small friendly retro robot with three poses, the same size in each. The robot has a short, wide, boxy body with rounded corners and a square screen face, two short arms with clamp hands, and a hover base with no legs. Cream enamel body with steel joints and rivets, a bright royal blue screen, and royal blue trim. A simple white spark symbol on its chest. Pose one: upright and ready. Pose two: at work, arms raised to a small floating panel of light. Pose three: powered down, tilted forward, screen dark.</pre></div>
 
 <h3>R4. Robot for OpenAI</h3>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small friendly utility robot with three states, the same size in each. The robot has a round, egg-shaped body with a ring of small lights for eyes, two short arms, and a hover base with no legs. Dark gunmetal body with bright white eyes and white trim. A simple white ring symbol on its chest. State one: upright and ready. State two: at work, arms raised to a small floating panel of light. State three: powered down, tilted forward, eyes dark.</pre></div>
+One small friendly retro robot with three poses, the same size in each. The robot has a round, egg-shaped body with a ring of small lights for eyes, two short arms with clamp hands, and a hover base with no legs. Dark gunmetal enamel body with steel joints and rivets, bright white eyes, and white trim. A simple white ring symbol on its chest. Pose one: upright and ready. Pose two: at work, arms raised to a small floating panel of light. Pose three: powered down, tilted forward, eyes dark.</pre></div>
 
 <h3>R5. Robot for DeepSeek</h3>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small friendly utility robot with three states, the same size in each. The robot has a tall, narrow, cylinder body with one round eye on a short periscope stalk, two short arms, and a hover base with no legs. White and gunmetal body with a bright pink eye and pink trim. A simple white anchor symbol on its chest. State one: upright and ready. State two: at work, arms raised to a small floating panel of light. State three: powered down, tilted forward, eye dark.</pre></div>
+One small friendly retro robot with three poses, the same size in each. The robot has a tall, narrow, cylinder body with one round eye on a short periscope stalk, two short arms with clamp hands, and a hover base with no legs. Cream enamel body with steel joints and rivets, a bright pink eye, and pink trim. A simple white anchor symbol on its chest. Pose one: upright and ready. Pose two: at work, arms raised to a small floating panel of light. Pose three: powered down, tilted forward, eye dark.</pre></div>
 
 <h3>R6. Robot for another provider</h3>
-<p>Use this description for each new provider. Replace <code>[BODY]</code>, <code>[COLOR]</code>, and <code>[SYMBOL]</code> with a look that differs from the other robots, such as "a wide, flat, disc-shaped body with a row of three small eyes", "cyan", and "a lightning bolt". Do not use green, amber, or red, because they are status colors, and do not use colors close to them, such as orange, copper, or yellow. The five robots use cyan, violet, royal blue, white, and pink, so a new robot can share one of these colors when its body and symbol differ.</p>
+<p>Use this description for each new provider. Replace [BODY], [COLOR], and [SYMBOL] with a look that differs from the other robots, such as "a wide, flat, disc-shaped body with a row of three small eyes", "cyan", and "a lightning bolt". Do not use green, amber, or red, because they are status colors, and do not use colors close to them, such as orange, copper, or yellow. The five robots use cyan, violet, royal blue, white, and pink, so a new robot can share one of these colors when its body and symbol differ.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One small friendly utility robot with three states, the same size in each. The robot has [BODY], two short arms, and a hover base with no legs. White and gunmetal body with bright [COLOR] eyes and [COLOR] trim. A simple white [SYMBOL] symbol on its chest. State one: upright and ready. State two: at work, arms raised to a small floating panel of light. State three: powered down, tilted forward, eyes dark.</pre></div>
+One small friendly retro robot with three poses, the same size in each. The robot has [BODY], two short arms with clamp hands, and a hover base with no legs. Cream enamel body with steel joints and rivets, bright [COLOR] eyes, and [COLOR] trim. A simple white [SYMBOL] symbol on its chest. Pose one: upright and ready. Pose two: at work, arms raised to a small floating panel of light. Pose three: powered down, tilted forward, eyes dark.</pre></div>
 
 <h2 id="p-objects">Objects</h2>
-<p>Five descriptions make the small objects that go on or near a station or the robot hub.</p>
+<p>Three descriptions make the small objects that show on a lot. The transport pad, the terminal, and the status lamp are parts of the lot and the building, so they have no description of their own.</p>
 
 <h3>O1. Data crates and stacks</h3>
+<p>A stack stands in a parking bay. Each stack fits inside one bay, 3.1 by 4.5 m.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-Four separate items. Item one: a single small data crate, a metal cube with a bright teal glass core. Item two: a short stack of three such crates. Item three: a medium stack of six crates. Item four: a tall stack of ten crates that leans a little. All crates are the same size.</pre></div>
+Four separate items. Item one: a single data crate, a steel cube of 0.8 m with rounded corners, rivets, and a blue glass window on each side. Item two: a short stack of three such crates. Item three: a medium stack of six crates. Item four: a tall stack of ten crates that leans a little. All crates are the same size. The glass is not lit.</pre></div>
 
-<h3>O2. Transport pad</h3>
-<p>The pad also has a transport effect: a short column of light that rises when a robot appears and when it leaves. Render the effect as a sprite sheet.</p>
+<h3>O2. Transport effect</h3>
+<p>The effect plays on a transport pad when a robot appears and when it leaves. Make it as a short animation of 24 frames. The same frames play in reverse order for "out".</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-One round science fiction transport pad, low and flat. A dark metal disc with three thin concentric rings of dark glass and small emitter nodes around the rim. The rings are not lit. Nothing stands on the pad.</pre></div>
+One column of blue-white light on a round transport pad, 2.4 m high and as wide as the ring of blue arcs. Thin bright rings rise through the column, with small sparks. The four arcs of the pad are bright. Nothing else stands on the pad.</pre></div>
 
-<h3>O3. Beacon</h3>
-<p>Code sets the color of the beacon. The render uses the white, unlit version. The three color versions show the target look.</p>
+<h3>O3. Backup badge</h3>
+<p>Code shows the badge at the top right corner of the terminal.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
-Four separate small roof beacons, the same shape and size. Each beacon is a short metal collar with a glass dome on top. Beacon one: white glass, not lit. Beacon two: bright green glass, lit. Beacon three: bright amber glass, lit. Beacon four: bright red glass, lit.</pre></div>
-
-<h3>O4. Sign frame and backup badge</h3>
-<div class="prompt"><pre>[STYLE BLOCK]
-Two separate items. Item one: an empty holographic sign frame, a thin metal bracket that holds a blank translucent teal panel with a darker name row at the top, three empty rows below it, and a thin dark slot for the countdown bar at the bottom. Item two: a small round badge with a simple white icon of two arrows in a circle, on a plain gunmetal metal disc.</pre></div>
-
-<h3>O5. Pad tile for the robot hub</h3>
-<p>The tile joins the ground tiles of G1, and its pad matches the station pad of O2. Code draws the provider symbol in the empty area in front of the pad.</p>
-<div class="prompt"><pre>[STYLE BLOCK]
-One ground tile, a flat square of one grid unit. The surface is a dark navy circuit board with fine copper and teal traces. A plain strip of dark board with no traces runs along all four edges of the tile. In the center of the tile sits one round transport pad, a dark metal disc with three thin concentric rings of dark glass and small emitter nodes around the rim. A short charging arm on a slim post stands at the back left corner of the tile and reaches over the pad. A plain flat area of the board in front of the pad has no traces. The rings are not lit. Nothing stands on the pad.</pre></div>
+One small round badge, a steel disc with rivets around its rim and a simple cream symbol of two arrows in a circle.</pre></div>
 
 <h2 id="p-effects">Light effects</h2>
-<p>Code draws every light: the pulse, the moving strip, the solid line, the red blinking line, the station lights, the countdown bar, and the status colors. No model and no image is made for them.</p>
-<p>The lights are cyan and teal with a soft glow. The pulse is a single bright point with a short fading tail. The moving strip is a row of short bright dashes, evenly spaced. The solid line is a long steady bar of glow. The pulse travels a robot line in 0.6 seconds. A station light is a small soft dot in cyan, teal, white, or amber on a wall, a screen, or a roof part of the building.</p>
+<p>Code draws every light that has a meaning: the pulse, the moving strip, the solid line, the red blinking line, the station lights, the countdown bar, and the status colors. No model is made for them.</p>
+<p>The lines are blue and cyan with a soft glow, like the arcs of the transport pad. The pulse is a single bright point with a short fading tail. The moving strip is a row of short bright dashes, evenly spaced. The solid line is a long steady bar of glow. The pulse travels a robot line in 0.6 seconds. A station light is a window, a bulb row, or a rim light of the building that goes brighter and darker.</p>
+<p>The lamps that are part of a model have no meaning: street lamps, door lamps, and sign letters. They are warm and steady.</p>
 
 <h2 id="p-scenes">Scene checks</h2>
 <p>Four descriptions of full scenes. The fake state script sets up each scene on the map, and you judge the look. These descriptions do not use the shared look.</p>
 
 <h3>M1. Full network</h3>
-<div class="prompt"><pre>Low top-down view of a miniature science fiction outpost network built on a giant dark circuit board landscape. Four small futuristic station buildings with metal walls and glowing cyan trim sit on raised platforms. Glowing power channels set into the ground join the buildings like subway lines. A larger hangar building in the center is the robot hub, with wide glowing channels that run to every station. One tower at the far edge is the digest station, where several channels end. Square chips with a white icon next to each building are data sources. Other chips, resistors, and capacitors stand on the board, joined by copper traces. Night scene, cyan and teal light, soft glow, detailed diorama style, no people, 16:9.</pre></div>
+<div class="prompt"><pre>Isometric view from the front left of a miniature retro science fiction town at dusk, detailed diorama style. Five business buildings of warm gray-beige riveted metal stand on square paved lots along a grid of dark streets: a red movie theater, a blue news office, a teal parcel depot, a white weather bureau with a radar dome, and a tall plum intelligence agency with a round seal and a group of dishes on its roof. A long charcoal robot garage with five round pads in front of it is in the center. Strips of blue light set into the streets join the garage to each building, and thinner strips run from each building to the intelligence agency. Small kiosks with a lit icon screen stand at the street side near each building. Parks and plain gray buildings fill the other lots. Warm windows and sign letters, blue transport light, no people, no cars, 16:9.</pre></div>
 
 <h3>M2. One station in detail</h3>
-<div class="prompt"><pre>Low top-down close view of one small science fiction station building on a dark circuit board landscape, diorama style. The building is a compact metal outpost with an open front and a round transport pad inside. A holographic sign above the roof shows three short glowing bars. A green beacon light sits on the roof, and a thin ring of light circles the base of the building. A stack of glowing data crates waits outside the door. Three square source chips stand near the building, each joined to it by a thin channel of moving light in the ground. Cyan and teal glow, night scene, high detail, 16:9.</pre></div>
+<div class="prompt"><pre>Isometric close view from the front left of one red art deco movie theater on a square paved lot in a miniature retro science fiction town at dusk, diorama style. A wide screen on two legs at the front of the lot shows a name and three rows with a label and a number, and a bar of light at its bottom. A green lamp is lit at the top of the spire. A stack of steel crates with blue glass windows stands in the first parking bay. Three small kiosks stand at the street side, each joined to the lot by a thin strip of moving blue light in the street. The round transport pad on the lot is empty. Warm bulbs and sign letters, high detail, 16:9.</pre></div>
 
 <h3>M3. Robot at work</h3>
-<div class="prompt"><pre>Low top-down science fiction outpost network on a dark circuit board landscape, diorama style, night scene. A small friendly utility robot stands on a round transport pad inside one station building, with a faint shimmer of transporter light around it. The wide ground channel from the central robot hangar to that station glows bright cyan along its full length. On a second channel, one bright pulse of light races toward a different station. The other channels are dim, and the other stations show empty pads. High detail, soft glow, no people, 16:9.</pre></div>
+<div class="prompt"><pre>Isometric view from the front left of a miniature retro science fiction town at dusk, diorama style. A small friendly cream enamel robot hovers on the round transport pad in front of a blue news office, with its arms raised to a floating panel of light and a faint shimmer of blue light around it. The wide strip in the street from the central robot garage to that lot glows bright blue along its full length. On a second street, one bright pulse of light races toward a different building. The other strips are dim, and the other lots show empty pads. One of the five pads at the garage is empty. High detail, soft glow, no people, no cars, 16:9.</pre></div>
 
 <h3>M4. Failure and queue states</h3>
-<div class="prompt"><pre>Low top-down science fiction outpost network on a dark circuit board landscape, diorama style, night scene. One station building has an amber beacon and a tall stack of glowing data crates outside its door. A second station has a red beacon, and the wide ground channel from the central robot hangar to it glows red. A third station has one source chip with a red lamp next to two with green lamps. All other stations have green beacons and cyan channels. Clear color contrast between green, amber, and red, high detail, soft glow, 16:9.</pre></div>
+<div class="prompt"><pre>Isometric view from the front left of a miniature retro science fiction town at dusk, diorama style. One building has an amber lamp at the top of its mast and a tall stack of steel crates in its parking bay. A second building has a red lamp, and the wide strip in the street from the central robot garage to it glows red. A third building has one street kiosk with a red lamp next to two kiosks with green lamps. All other buildings have green lamps and blue strips. Clear color contrast between green, amber, and red, also against the red paint of the movie theater. High detail, soft glow, 16:9.</pre></div>
 
 </main>
 </div>
+
 <script>
 // Adds a Copy button to each description. The copied text has the shared look in place of [STYLE BLOCK].
 const styleText = document.getElementById('styleblock').textContent.trim();
