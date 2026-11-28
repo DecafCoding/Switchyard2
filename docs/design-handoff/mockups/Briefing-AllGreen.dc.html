@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Briefing, all stations green</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#9CC2FF}a:hover{color:#C6DCFF}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #04060C; color: #E8ECF8; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; padding: 12px 32px; border-bottom: 1px solid #25325A; background: #0D1530">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round"><path d="M3 7h8l6 12h6"></path><path d="M3 19h8"></path><path d="M17 7h6"></path><circle cx="11" cy="7" r="2" fill="#0D1530"></circle><circle cx="17" cy="19" r="2" fill="#0D1530"></circle></svg>
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 20px; font-weight: 600; letter-spacing: 0.02em">Switchyard</span>
+</div>
+<nav aria-label="Pages" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: #E8ECF8; text-decoration: none; font-weight: 600; border-bottom: 2px solid {{accent}}">Briefing</a>
+<a href="Status-Blueprint.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: #A3AED0; text-decoration: none; border-bottom: 2px solid transparent">Status</a>
+<a href="Configuration.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: #A3AED0; text-decoration: none; border-bottom: 2px solid transparent">Configuration</a>
+</nav>
+<div style="display: flex; align-items: center; gap: 8px; margin-left: auto">
+<button type="button" aria-label="Previous day" style="width: 44px; height: 44px; background: #121B36; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"></path></svg></button>
+<label for="digest-date" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Digest date</label>
+<input id="digest-date" type="date" value="2026-11-23" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; background: #121B36; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; color-scheme: dark">
+<button type="button" aria-label="Next day" disabled style="width: 44px; height: 44px; background: #121B36; color: #7482A8; border: 1px solid #25325A; border-radius: 6px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"></path></svg></button>
+</div>
+</header>
+
+<main style="max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 36px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+<section aria-labelledby="report-h" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: {{accent}}">Morning report · built 7:00 AM</div>
+<h1 id="report-h" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 40px; line-height: 1.1; font-weight: 600">Monday, November 23</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #D3DAEE; max-width: 62ch; text-wrap: pretty">Sample report text. One followed repository has a release with a breaking change. Two news stories match the interest note for the news room. One long video is worth the time. The other items are routine.</p>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #25325A">
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid #25325A"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0; width: 64px">GitHub</span><a href="#github" style="flex: 1 1 300px; font-weight: 500">example-org/repo-one 3.0.0 removes the old settings format</a></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid #25325A"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0; width: 64px">News</span><a href="#news" style="flex: 1 1 300px; font-weight: 500">Sample story title about a new local model release</a></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid #25325A"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0; width: 64px">Video</span><a href="#video" style="flex: 1 1 300px; font-weight: 500">Sample video title: a full build of an agent pipeline</a></li>
+</ol>
+<div style="font-size: 13px; color: #A3AED0">9 items passed the filter. 3 items were filtered out.</div>
+</section>
+
+<aside aria-labelledby="weather-h" style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; padding: 20px; background: #121B36; border: 1px solid #25325A; border-radius: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+<h2 id="weather-h" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 600">Weather</h2>
+<span style="font-size: 12px; color: #A3AED0">[YOUR LOCATION]</span>
+</div>
+<div style="display: flex; align-items: baseline; gap: 12px">
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 56px; line-height: 1; font-weight: 500">41°</span>
+<span style="color: #D3DAEE">Cloudy</span>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 12px; border-top: 1px solid #25325A">
+<div><dt style="font-size: 12px; color: #A3AED0">High</dt><dd style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, monospace">46°</dd></div>
+<div><dt style="font-size: 12px; color: #A3AED0">Low</dt><dd style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, monospace">33°</dd></div>
+<div><dt style="font-size: 12px; color: #A3AED0">Rain</dt><dd style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, monospace">20%</dd></div>
+</dl>
+<div style="font-size: 12px; color: #A3AED0; margin-top: auto">Pulled 6:45 AM. Sample values.</div>
+</aside>
+</div>
+
+<section aria-labelledby="since-h" style="display: flex; flex-direction: column; gap: 4px; padding: 20px 24px; background: #121B36; border: 1px solid #25325A; border-radius: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-bottom: 8px">
+<h2 id="since-h" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 22px; font-weight: 600">Since this morning</h2>
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0">Updated 11:00 AM · next update 3:00 PM</span>
+</div>
+<article style="display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-top: 1px solid #25325A">
+<a href="#" style="font-size: 16px; font-weight: 600">Sample story title that arrived after the morning build</a>
+<div style="font-size: 13px; color: #A3AED0">News · Example Feed · 9:42 AM</div>
+<p style="margin: 0; color: #D3DAEE; max-width: 78ch">Sample summary. The robot writes two or three sentences here.</p>
+</article>
+<article style="display: flex; flex-direction: column; gap: 4px; padding: 14px 0 4px; border-top: 1px solid #25325A">
+<a href="#" style="font-size: 16px; font-weight: 600">example-org/repo-two 1.8.2</a>
+<div style="font-size: 13px; color: #A3AED0">GitHub · example-org/repo-two · 10:15 AM</div>
+<p style="margin: 0; color: #D3DAEE; max-width: 78ch">Sample summary. A patch release with two fixes.</p>
+</article>
+</section>
+
+<section id="github" aria-labelledby="github-h" style="display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-bottom: 12px; border-bottom: 1px solid #3A4A7A">
+<h2 id="github-h" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 600">GitHub</h2>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #A3AED0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #5BD68A"></span>Green</span>
+<span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0">2 releases · last run 6:10 AM</span>
+</div>
+<article style="display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid #25325A">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; color: #A3AED0; padding-top: 2px">01</span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="font-size: 17px; font-weight: 600">example-org/repo-one 3.0.0</a>
+<div style="font-size: 13px; color: #A3AED0">example-org/repo-one · released 2:14 AM</div>
+<p style="margin: 0; color: #D3DAEE; max-width: 78ch">Sample summary. This release removes the old settings format. The notes give a migration command.</p>
+</div>
+</article>
+<article style="display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid #25325A">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; color: #A3AED0; padding-top: 2px">02</span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><a href="#" style="font-size: 17px; font-weight: 600">example-org/repo-three 0.9.0-rc1</a><span style="font-size: 12px; padding: 2px 8px; border: 1px solid #F5B041; color: #F5B041; border-radius: 999px">Pre-release</span></div>
+<div style="font-size: 13px; color: #A3AED0">example-org/repo-three · released yesterday, 9:30 PM</div>
+<p style="margin: 0; color: #D3DAEE; max-width: 78ch">Sample summary. A release candidate with one new feature.</p>
+</div>
+</article>
+</section>
+
+<section id="news" aria-labelledby="news-h" style="display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-bottom: 12px; border-bottom: 1px solid #3A4A7A">
+<h2 id="news-h" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 600">News room</h2>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #A3AED0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #5BD68A"></span>Green</span>
+<span style="font-size: 12px; padding: 2px 8px; border: 1px solid #F5B041; color: #F5B041; border-radius: 999px">Backup model did the last run</span>
+<span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0">3 stories · last run 6:30 AM</span>
+</div>
+<article style="display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid #25325A">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; color: #A3AED0; padding-top: 2px">01</span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="font-size: 17px; font-weight: 600">Sample story title about a new local model release</a>
+<div style="font-size: 13px; color: #A3AED0">Example Feed · 5:05 AM</div>
+<p style="margin: 0; color: #D3DAEE; max-width: 78ch">Sample summary. The robot writes two or three sentences here.</p>
+</div>
+</article>
+<article style="display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid #25325A">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; color: #A3AED0; padding-top: 2px">02</span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="font-size: 17px; font-weight: 600">Sample story title about a Linux kernel change</a>
+<div style="font-size: 13px; color: #A3AED0">Second Example Feed · 3:48 AM</div>
+<p style="margin: 0; color: #D3DAEE; max-width: 78ch">Sample summary. The robot writes two or three sentences here.</p>
+</div>
+</article>
+<article style="display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid #25325A">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; color: #A3AED0; padding-top: 2px">03</span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" style="font-size: 17px; font-weight: 600">Sample story title about an agent tool</a>
+<div style="font-size: 13px; color: #A3AED0">Example Feed · yesterday, 11:20 PM</div>
+<p style="margin: 0; color: #D3DAEE; max-width: 78ch">Sample summary. The robot writes two or three sentences here.</p>
+</div>
+</article>
+</section>
+
+<section id="video" aria-labelledby="video-h" style="display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-bottom: 12px; border-bottom: 1px solid #3A4A7A">
+<h2 id="video-h" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 600">Video</h2>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #A3AED0"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #5BD68A"></span>Green</span>
+<span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0">2 videos · last run 6:20 AM</span>
+</div>
+
+<article style="display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid #25325A">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; color: #A3AED0; padding-top: 2px">01</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a href="#" style="font-size: 17px; font-weight: 600">Sample video title: a full build of an agent pipeline</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: #A3AED0"><span>Example Channel · 42 min · 4:02 AM</span><span style="padding: 2px 8px; border: 1px solid #3A4A7A; border-radius: 999px; color: #D3DAEE">From transcript</span></div>
+<p style="margin: 0; color: #D3DAEE; max-width: 78ch">Sample summary. The robot writes two or three sentences here.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding-top: 8px">
+<div role="group" aria-label="Rate this video" style="display: flex; gap: 8px">
+<button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 18px; background: {{accent}}; color: #06142E; border: 1px solid {{accent}}; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Keep</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 18px; background: transparent; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Pass</button>
+</div>
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px">
+<label for="reason-1" style="font-size: 12px; color: #A3AED0">Reason (optional)</label>
+<input id="reason-1" type="text" value="Shows real code" style="min-height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; background: #04060C; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit">
+</div>
+<div style="flex: 0 1 200px; display: flex; flex-direction: column; gap: 4px">
+<label for="chan-1" style="font-size: 12px; color: #A3AED0">Channel rating</label>
+<select id="chan-1" style="min-height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; background: #04060C; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit"><option>Exclude</option><option>Medium</option><option selected>High</option></select>
+</div>
+</div>
+</div>
+</article>
+
+<article style="display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid #25325A">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; color: #A3AED0; padding-top: 2px">02</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a href="#" style="font-size: 17px; font-weight: 600">Sample video title: a short tool review</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: #A3AED0"><span>Second Example Channel · 9 min · 1:15 AM</span><span style="padding: 2px 8px; border: 1px solid #F5B041; border-radius: 999px; color: #F5B041">From title and description</span></div>
+<p style="margin: 0; color: #D3DAEE; max-width: 78ch">Sample summary. The transcript pull failed, so this text is less exact.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding-top: 8px">
+<div role="group" aria-label="Rate this video" style="display: flex; gap: 8px">
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 18px; background: transparent; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Keep</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 18px; background: transparent; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Pass</button>
+</div>
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px">
+<label for="reason-2" style="font-size: 12px; color: #A3AED0">Reason (optional)</label>
+<input id="reason-2" type="text" style="min-height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; background: #04060C; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit">
+</div>
+<div style="flex: 0 1 200px; display: flex; flex-direction: column; gap: 4px">
+<label for="chan-2" style="font-size: 12px; color: #A3AED0">Channel rating</label>
+<select id="chan-2" style="min-height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; background: #04060C; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit"><option>Exclude</option><option selected>Medium</option><option>High</option></select>
+</div>
+</div>
+</div>
+</article>
+</section>
+
+<section aria-labelledby="filtered-h" style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px">
+<h2 id="filtered-h" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 600; color: #D3DAEE">Filtered out</h2>
+<span style="font-size: 13px; color: #A3AED0">Low score against the interest note. Titles and links only.</span>
+</div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 44px; border-top: 1px solid #25325A"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0; width: 64px">News</span><a href="#" style="color: #BCC6E0">Sample title of a filtered story</a></li>
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 44px; border-top: 1px solid #25325A"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0; width: 64px">News</span><a href="#" style="color: #BCC6E0">Sample title of a second filtered story</a></li>
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 44px; border-top: 1px solid #25325A; border-bottom: 1px solid #25325A"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0; width: 64px">Video</span><a href="#" style="color: #BCC6E0">Sample title of a filtered video</a></li>
+</ul>
+</section>
+
+<footer style="font-size: 13px; color: #A3AED0">Past digests stay for 90 days. Use the date control at the top to open one.</footer>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6FA8FF"},"$preview":{"width":1360,"height":2900}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#6FA8FF' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Switchyard configuration</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#9CC2FF}a:hover{color:#C6DCFF}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #04060C; color: #E8ECF8; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; padding: 12px 32px; border-bottom: 1px solid #25325A; background: #0D1530">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round"><path d="M3 7h8l6 12h6"></path><path d="M3 19h8"></path><path d="M17 7h6"></path><circle cx="11" cy="7" r="2" fill="#0D1530"></circle><circle cx="17" cy="19" r="2" fill="#0D1530"></circle></svg>
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 20px; font-weight: 600; letter-spacing: 0.02em">Switchyard</span>
+</div>
+<nav aria-label="Pages" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: #A3AED0; text-decoration: none; border-bottom: 2px solid transparent">Briefing</a>
+<a href="Status-Blueprint.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: #A3AED0; text-decoration: none; border-bottom: 2px solid transparent">Status</a>
+<a href="Configuration.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: #E8ECF8; text-decoration: none; font-weight: 600; border-bottom: 2px solid {{accent}}">Configuration</a>
+</nav>
+</header>
+
+<main style="max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px">
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 36px; line-height: 1.1; font-weight: 600">Configuration</h1>
+<p style="margin: 0; color: #A3AED0; max-width: 60ch">This page edits <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #D3DAEE">config.toml</span> on the server. The app checks all values before it saves.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span role="status" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #F5B041"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #F5B041"></span>2 changes not saved</span>
+<button type="button" style="min-height: 44px; padding: 0 18px; background: transparent; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Discard</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; background: {{accent}}; color: #06142E; border: 1px solid {{accent}}; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Check and save</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+<nav aria-label="Configuration sections" style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #A3AED0; padding: 8px 12px">Stations</div>
+<a href="Configuration-Weather.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: #D3DAEE; text-decoration: none; border-radius: 6px">Weather</a>
+<a href="Configuration-GitHub.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: #D3DAEE; text-decoration: none; border-radius: 6px">GitHub</a>
+<a href="Configuration-News.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: #D3DAEE; text-decoration: none; border-radius: 6px">News room</a>
+<a href="Configuration.dc.html" aria-current="true" style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; color: #E8ECF8; font-weight: 600; text-decoration: none; border-radius: 6px; background: #1A2647">Video<span aria-label="Has changes that are not saved" role="img" style="width: 8px; height: 8px; border-radius: 50%; background: #F5B041"></span></a>
+<a href="Configuration-Digest.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: #D3DAEE; text-decoration: none; border-radius: 6px">Digest</a>
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #A3AED0; padding: 20px 12px 8px">Services</div>
+<a href="Configuration-Providers.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: #D3DAEE; text-decoration: none; border-radius: 6px">Model providers</a>
+<a href="Configuration-Transcripts.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: #D3DAEE; text-decoration: none; border-radius: 6px">Transcripts</a>
+</nav>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 40px">
+
+<section id="station" aria-labelledby="station-h" style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding-bottom: 12px; border-bottom: 1px solid #3A4A7A">
+<h2 id="station-h" style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 24px; font-weight: 600">Video station</h2>
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0">[stations.video]</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="v-schedule" style="font-size: 13px; color: #A3AED0">Schedule</label>
+<input id="v-schedule" type="text" value="every hour at minute 20" style="min-height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; background: #121B36; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit">
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="v-provider" style="font-size: 13px; color: #A3AED0">Provider</label>
+<select id="v-provider" style="min-height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; background: #121B36; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit"><option selected>anthropic</option><option>openai</option><option>openrouter</option><option>deepseek</option><option>local</option></select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="v-model" style="font-size: 13px; color: #A3AED0">Model</label>
+<select id="v-model" style="min-height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; background: #121B36; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit"><option selected>MODEL-ID</option></select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="v-backup" style="font-size: 13px; color: #A3AED0">Backup provider</label>
+<select id="v-backup" style="min-height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; background: #121B36; color: #E8ECF8; border: 1px solid #F5B041; border-radius: 6px; font: inherit"><option>anthropic</option><option>openai</option><option>openrouter</option><option>deepseek</option><option selected>local</option></select>
+<span style="font-size: 12px; color: #F5B041">Changed. The saved value is openrouter.</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="v-interest" style="font-size: 13px; color: #A3AED0">Interest note</label>
+<textarea id="v-interest" rows="3" style="box-sizing: border-box; width: 100%; padding: 10px 12px; background: #121B36; color: #E8ECF8; border: 1px solid #F5B041; border-radius: 6px; font: inherit; resize: vertical">AI tools and Linux. No politics.</textarea>
+<span style="font-size: 12px; color: #A3AED0">Write this in plain language. The robot scores each video against it.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px">
+<h3 style="margin: 0; font-size: 16px; font-weight: 600">Channels</h3>
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #A3AED0">2 of 100</span>
+</div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border: 1px solid #25325A; border-radius: 8px; background: #121B36">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 8px 6px 16px; border-bottom: 1px solid #25325A"><span style="flex: 1 1 200px; font-weight: 500">Example Channel</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; color: #A3AED0">CHANNEL-ID-1</span><button type="button" style="min-height: 44px; padding: 0 12px; background: transparent; color: #FFB3AB; border: 0; font: inherit; cursor: pointer">Remove</button></li>
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 8px 6px 16px"><span style="flex: 1 1 200px; font-weight: 500">Second Example Channel</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; color: #A3AED0">CHANNEL-ID-2</span><button type="button" style="min-height: 44px; padding: 0 12px; background: transparent; color: #FFB3AB; border: 0; font: inherit; cursor: pointer">Remove</button></li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 4px">
+<label for="v-add" style="font-size: 13px; color: #A3AED0">Channel ID or channel link</label>
+<input id="v-add" type="text" style="min-height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; background: #121B36; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit">
+</div>
+<button type="button" style="min-height: 44px; padding: 0 18px; background: transparent; color: #E8ECF8; border: 1px solid #3A4A7A; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Add channel</button>
+</div>
+</div>
+</section>
+
+
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6FA8FF"},"$preview":{"width":1360,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#6FA8FF' };
+}
+}
+</script>
+</body>
+</html>

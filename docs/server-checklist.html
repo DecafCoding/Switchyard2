@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switchyard Server Checklist</title>
+  <style>
+    :root { --fg:#1a1a1a; --muted:#666; --accent:#2563eb; --done:#16a34a; --warn:#dc2626; --rule:#e5e7eb; }
+    body { font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--fg); max-width:62rem; margin:2rem auto; padding:0 1.25rem; }
+    h1 { font-size:2rem; border-bottom:2px solid var(--rule); padding-bottom:.3rem; }
+    h2 { font-size:1.5rem; margin-top:2.5rem; border-bottom:1px solid var(--rule); padding-bottom:.2rem; }
+    h3.milestone { font-size:1.25rem; margin-top:2rem; color:var(--accent); }
+    h4.task { font-size:1.1rem; margin-top:1.5rem; }
+    dl.phase-meta { display:grid; grid-template-columns:max-content 1fr; gap:.25rem 1rem; }
+    dl.phase-meta dt { font-weight:600; color:var(--muted); }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    pre { background:#f6f8fa; padding:1rem; border-radius:6px; overflow:auto; }
+    code { background:#f6f8fa; padding:.1rem .3rem; border-radius:4px; }
+    pre code { background:none; padding:0; }
+    ul.checklist { list-style:none; padding-left:0; }
+    ul.checklist > li::before { content:"☐ "; color:var(--muted); }
+    ul.checklist > li[data-checked="true"]::before { content:"☑ "; color:var(--done); }
+    .validate { color:var(--done); font-weight:600; }
+    table { border-collapse:collapse; margin:1rem 0; }
+    th, td { border:1px solid var(--rule); padding:.3rem .6rem; text-align:left; vertical-align:top; }
+    th { background:#f6f8fa; }
+  </style>
+</head>
+<body>
+<h1>Switchyard Server Checklist</h1>
+<p>This document is the one list for the server. It holds each command that you run, in order. It holds each done criterion with a way to check it.</p>
+<p>Three parts are yours: the install on the server, the map on the second monitor, and the run of 7 days. No build session ran the install command, the update command, or the map autostart command in the real mode. The tests ran the dry-run mode only. Your first run on the server is the first real run.</p>
+<p>The document uses three stand-ins. <code>ADDRESS</code> is the home network address of the server. <code>NAME</code> is the name of the llama.cpp unit. <code>X,Y</code> is the position of the second monitor.</p>
+<p>Run each command from your own account. Use <code>sudo</code> only where the command shows it. Do not use a root shell, because the install command clones from your working copy.</p>
+
+<h2>1. Before You Start</h2>
+<ul class="checklist">
+<li data-checked="false">Confirm that sudo asks for a password. The second command must fail.<pre><code>sudo -k
+sudo -n true</code></pre></li>
+<li data-checked="false">Give the server a fixed home network address in the router or in the network settings. The service cannot listen when the address changes.</li>
+<li data-checked="false">Find the name of the llama.cpp unit. Write it down as <code>NAME</code>.<pre><code>systemctl list-unit-files | grep -i llama</code></pre></li>
+<li data-checked="false">Copy uv to a place that root owns. The install command and the update command refuse a uv file that root does not own.<pre><code>sudo install -o root -g root -m 755 "$(command -v uv)" /usr/local/bin/uv</code></pre></li>
+<li data-checked="false">Read <code>tools/install.sh</code>, <code>tools/update.sh</code>, and <code>tools/switchyard.service</code> in the working copy. They run with root rights.</li>
+<li data-checked="false">Run the dry run. It prints each step and each command, changes nothing, and needs no sudo.<pre><code>bash tools/install.sh --dry-run --host ADDRESS --llama-unit NAME</code></pre></li>
+</ul>
+
+<h2>2. Install The Service</h2>
+<ul class="checklist">
+<li data-checked="false">Bring the working copy to the last commit of the branch main.<pre><code>git switch main &amp;&amp; git pull</code></pre></li>
+<li data-checked="false">Run the install command from the working copy. It is safe to run it again.<pre><code>sudo bash tools/install.sh --host ADDRESS --llama-unit NAME</code></pre></li>
+<li data-checked="false">Read the output. Each step prints its commands. The last step loads the program as the service user. The command enables the service and does not start it.</li>
+</ul>
+<p>The install command creates these places.</p>
+<table>
+<tr><th>Place</th><th>Owner And Mode</th><th>Content</th></tr>
+<tr><td><code>/opt/switchyard</code></td><td>root:root, folders 755</td><td>The installed copy: a clone of the branch main. The service can read it and cannot change it.</td></tr>
+<tr><td><code>/opt/switchyard/.venv</code></td><td>root:root</td><td>The packages, from <code>uv sync --locked --no-dev</code>.</td></tr>
+<tr><td><code>/opt/switchyard/.uv/python</code></td><td>root:root</td><td>The Python of uv, when uv installs one.</td></tr>
+<tr><td><code>/var/lib/switchyard</code></td><td>switchyard:switchyard, 2770</td><td><code>config.toml</code> (660), <code>config.toml.bak</code>, <code>switchyard.db</code>, <code>state.json</code>.</td></tr>
+<tr><td><code>/etc/switchyard</code></td><td>root:root, 700</td><td>The folder of the key file.</td></tr>
+<tr><td><code>/etc/switchyard/keys.env</code></td><td>root:root, 600</td><td>Created empty. You write one line for each key.</td></tr>
+<tr><td><code>/etc/systemd/system/switchyard.service</code></td><td>root:root, 644</td><td>A copy of <code>tools/switchyard.service</code>.</td></tr>
+<tr><td><code>/etc/systemd/system/switchyard.service.d/local.conf</code></td><td>root:root, 644</td><td>The listen address, and the order after the llama.cpp unit.</td></tr>
+<tr><td><code>/usr/local/bin/uv</code></td><td>root:root, 755</td><td>The uv that root runs. You copied it there in section 1.</td></tr>
+<tr><td><code>~/.config/autostart/switchyard-map.desktop</code></td><td>Your account</td><td>Written by <code>tools/install-map.sh</code> in section 6.</td></tr>
+</table>
+
+<h2>3. Write The Keys</h2>
+<p>A key goes into this one file only. Never write a key into the repository, the working copy, <code>config.toml</code>, or a chat with a build tool. No script reads the file. systemd gives the values to the service.</p>
+<ul class="checklist">
+<li data-checked="false">Open the key file.<pre><code>sudoedit /etc/switchyard/keys.env</code></pre></li>
+<li data-checked="false">Write one <code>NAME=value</code> line for each key that you have. Use no quotes and no spaces around the equal sign. The seven names are:<pre><code>ANTHROPIC_API_KEY
+OPENAI_API_KEY
+OPENROUTER_API_KEY
+DEEPSEEK_API_KEY
+GITHUB_TOKEN
+YOUTUBE_API_KEY
+APIFY_TOKEN</code></pre></li>
+<li data-checked="false">Leave out a line when you do not use that service. The Configuration page shows "Not Set" for a provider with no key.</li>
+<li data-checked="false">Check the owner and the mode. The output must read <code>root root 600</code>.<pre><code>sudo stat -c '%U %G %a' /etc/switchyard/keys.env</code></pre></li>
+</ul>
+
+<h2>4. Write The Configuration</h2>
+<ul class="checklist">
+<li data-checked="false">Log out and log in. Your account is then in the group switchyard. Check it.<pre><code>id -nG | grep -w switchyard</code></pre></li>
+<li data-checked="false">Open the configuration file. It is a copy of the example.<pre><code>nano /var/lib/switchyard/config.toml</code></pre></li>
+<li data-checked="false">Replace each value that holds the mark <code>SAMPLE</code> or the word sample: the model IDs, the repositories, the feeds, the channels, and the place of the weather. Find them.<pre><code>grep -n -i sample /var/lib/switchyard/config.toml</code></pre></li>
+<li data-checked="false">Keep the comments. After the first start you can change each value on the Configuration page too.</li>
+</ul>
+
+<h2>5. Start The Service</h2>
+<ul class="checklist">
+<li data-checked="false">Start the service.<pre><code>sudo systemctl start switchyard</code></pre></li>
+<li data-checked="false">Read the state. It must say active (running).<pre><code>systemctl status switchyard</code></pre></li>
+<li data-checked="false">Read the log. It must end with "switchyard is ready" and hold no error about the configuration.<pre><code>journalctl -u switchyard -n 50</code></pre></li>
+<li data-checked="false">Open the three pages and the map from another machine of the home network.<pre><code>http://ADDRESS:8000/
+http://ADDRESS:8000/status
+http://ADDRESS:8000/configuration
+http://ADDRESS:8000/map/</code></pre></li>
+<li data-checked="false">On the Configuration page, open Model Providers. Each provider that you use must show "Found" in the column Key.</li>
+</ul>
+
+<h2>6. Show The Map At Login</h2>
+<p>The service listens only on <code>ADDRESS</code>. The map entry must use the same address, not 127.0.0.1.</p>
+<ul class="checklist">
+<li data-checked="false">Find the position of the second monitor. The numbers after the plus signs are <code>X,Y</code>.<pre><code>xrandr --listmonitors</code></pre></li>
+<li data-checked="false">Test the map on the second monitor. Close it with Alt+F4.<pre><code>/opt/switchyard/tools/map-kiosk.sh --position X,Y http://ADDRESS:8000/map/</code></pre></li>
+<li data-checked="false">Read what the command would write.<pre><code>bash /opt/switchyard/tools/install-map.sh --dry-run --address http://ADDRESS:8000/map/ --position X,Y</code></pre></li>
+<li data-checked="false">Write the autostart entry. Run this as your desktop user, with no sudo.<pre><code>bash /opt/switchyard/tools/install-map.sh --address http://ADDRESS:8000/map/ --position X,Y</code></pre></li>
+<li data-checked="false">In the GNOME settings, turn on the automatic login for your account. Turn off the blank screen and the automatic suspend.</li>
+<li data-checked="false">Log out and log in. The map must open full screen on the second monitor with no click.</li>
+<li data-checked="false">The map page loads itself again each night at 3:30 AM. You need no step for it.</li>
+</ul>
+
+<h2>7. Update The Service</h2>
+<p>The update is one command. It shows the new commits and waits for the word yes. It never changes the data folder, the key file, or the local settings of the unit.</p>
+<ul class="checklist">
+<li data-checked="false">Bring the working copy to the last commit of the branch main.<pre><code>git switch main &amp;&amp; git pull</code></pre></li>
+<li data-checked="false">Read the new commits before they run with your keys.<pre><code>git log --oneline -20</code></pre></li>
+<li data-checked="false">Read what the update would do.<pre><code>bash /opt/switchyard/tools/update.sh --dry-run</code></pre></li>
+<li data-checked="false">Run the update. Type yes when the command asks.<pre><code>sudo /opt/switchyard/tools/update.sh</code></pre></li>
+<li data-checked="false">The last lines show the state of the service. A restart in the middle of a run is safe. The program catches up at its start.</li>
+</ul>
+
+<h2>8. Make A Backup</h2>
+<ul class="checklist">
+<li data-checked="false">Stop the service.<pre><code>sudo systemctl stop switchyard</code></pre></li>
+<li data-checked="false">Copy the data folder and the key file to a folder that only root can read.<pre><code>sudo install -d -m 700 /root/switchyard-backup
+sudo cp -a /var/lib/switchyard /root/switchyard-backup/data-$(date +%F)
+sudo cp -a /etc/switchyard/keys.env /root/switchyard-backup/keys-$(date +%F).env</code></pre></li>
+<li data-checked="false">Start the service.<pre><code>sudo systemctl start switchyard</code></pre></li>
+</ul>
+
+<h2>9. Forced Checks Before Day 1</h2>
+<p>Do each forced check one time, before day 1. The 7 days then hold no forced failure. Each check ends with its undo step. Each save uses the button "Check And Save" of the Configuration page.</p>
+<p>A robot runs only when a pull finds new items. After a save, wait for the next pull that finds one. The Status page shows the next run of each station.</p>
+
+<h3>Criterion 5: A Forced Source Failure</h3>
+<ul class="checklist">
+<li data-checked="false">One source. Open Configuration, section News Room. Write an address that does not answer into "Feed Address", such as <code>http://ADDRESS:9/feed.xml</code>. Press "Add Feed", then "Check And Save".</li>
+<li data-checked="false">After the pull, the source chip of that feed is red on the map. The news room stays green. The Status page shows the failed feed in the row of the news room.</li>
+<li data-checked="false">Undo: press "Remove" next to the feed, then "Check And Save".</li>
+<li data-checked="false">All sources. Open the section GitHub. Write down the repositories. Remove each one. Write a repository that does not exist into "Repository, as owner/name". Press "Add Repository", then "Check And Save".</li>
+<li data-checked="false">After the pull, the GitHub station is red in three places: on the map, on the Status page, and in the notice at the top of the Briefing page.</li>
+<li data-checked="false">Undo: remove the entry, add your repositories again, and save.</li>
+</ul>
+
+<h3>Criterion 7: A Forced Backup Model Run</h3>
+<ul class="checklist">
+<li data-checked="false">Open Configuration, section Model Providers. Press "Show Models" in the row of the provider of the news room. Press "Add Model". Write a Model ID that the provider does not have, such as <code>no-such-model</code>, with any prices and a price date. Save.</li>
+<li data-checked="false">Open the section News Room. Set "Model" to that ID. Save.</li>
+<li data-checked="false">After the next pull with new stories, the Status page shows the badge "Backup Model Did The Last Run" in the row of the news room. The map shows the backup robot at the station.</li>
+<li data-checked="false">Keep the wrong model for the next check. Its undo step sets the real model again.</li>
+</ul>
+
+<h3>Criterion 6: A Forced Model Failure</h3>
+<ul class="checklist">
+<li data-checked="false">The news room still has the wrong model of the check before. Its backup provider must be the local provider.</li>
+<li data-checked="false">Stop the local model.<pre><code>sudo systemctl stop NAME</code></pre></li>
+<li data-checked="false">After the next pull with new stories, the news room is red on the map, and its robot line blinks red. The Status page shows "Red · Models Failed" and the count of the stories that wait. The Briefing page shows the notice of the news room.</li>
+<li data-checked="false">Undo: start the local model. Then set the real model of the news room and save. The save sends the robot for the stories that wait.<pre><code>sudo systemctl start NAME</code></pre></li>
+<li data-checked="false">Remove the model <code>no-such-model</code> in the section Model Providers and save.</li>
+</ul>
+
+<h3>Criterion 8: A Forced Dollar Limit</h3>
+<ul class="checklist">
+<li data-checked="false">Open Configuration, section Model Providers. Write down the value of "Limit For Each Month" of one provider that a station uses. Set it to 0. Save.</li>
+<li data-checked="false">The Status page says "At the limit. The local model does this work until" and the first day of the next month, in the row of that provider.</li>
+<li data-checked="false">After the next pull with new items, the local robot does the run of that station.</li>
+<li data-checked="false">Undo: set the limit to its value again and save.</li>
+</ul>
+
+<h3>Criterion 10: A Pass, A Keep, And A Channel Rating</h3>
+<ul class="checklist">
+<li data-checked="false">Open the Briefing page. In the video section, set the rating of one channel to "Exclude".</li>
+<li data-checked="false">Press "Keep" at one video and "Pass" at another video.</li>
+<li data-checked="false">In the next digests, no video of the excluded channel shows. The channel is in the list "Excluded Channels".</li>
+<li data-checked="false">Undo: set the rating of the channel to "Medium" again, when you want its videos.</li>
+</ul>
+
+<h3>Criterion 12: A Save That Keeps The Comments</h3>
+<ul class="checklist">
+<li data-checked="false">Note the start time of the service.<pre><code>systemctl show switchyard -p ActiveEnterTimestamp</code></pre></li>
+<li data-checked="false">Open Configuration, section News Room. Change one word of "Interest Note". Save.</li>
+<li data-checked="false">The backup file and the new file differ in that one line. Each comment is still in the file.<pre><code>diff /var/lib/switchyard/config.toml.bak /var/lib/switchyard/config.toml</code></pre></li>
+<li data-checked="false">The start time of the service is the same as before, so the save needed no restart.<pre><code>systemctl show switchyard -p ActiveEnterTimestamp</code></pre></li>
+<li data-checked="false">Undo: write the old text again and save.</li>
+</ul>
+
+<h2>10. The Run Of 7 Days</h2>
+<p>The table holds the twelve done criteria of the plan. The middle column names the tests that prove the rule with saved answers. The last column says how you check the criterion on the server.</p>
+<table>
+<tr><th>#</th><th>Done Criterion</th><th>Proved By Test</th><th>How You Check It</th></tr>
+<tr data-criterion="1"><td>1</td><td>The app runs for 7 days on the Ubuntu server with no manual repair.</td><td>Support only: the catch-up tests, server checks 32 to 34, <code>Restart=on-failure</code> in the unit.</td><td>Yes. <code>systemctl show switchyard -p NRestarts -p ActiveEnterTimestamp</code>, the log, and the week report at the end of day 7.</td></tr>
+<tr data-criterion="2"><td>2</td><td>All three builds occur each day, and each station pulls on its schedule.</td><td><code>tests/features/test_digest_day.py</code> (three builds in one day), <code>tests/shared/test_scheduler.py</code>, server checks 26, 28, 29.</td><td>Yes, for 7 real days. The lines "Builds" and "Pulls" of the week report.</td></tr>
+<tr data-criterion="3"><td>3</td><td>The user reads the morning report in 10 minutes or less.</td><td>No test can prove it.</td><td>Yes. The user notes the minutes each day.</td></tr>
+<tr data-criterion="4"><td>4</td><td>The user stops manual checks of YouTube, news sites, and GitHub for those 7 days.</td><td>No test can prove it.</td><td>Yes. The user notes each manual check.</td></tr>
+<tr data-criterion="5"><td>5</td><td>A forced source failure shows the correct sign on the map, the Status page, and the Briefing notice.</td><td><code>tests/features/test_pages_agree.py</code> (failed pull, failed feed), <code>tests/features/test_digest_notice.py</code>, server checks 10 and 19, the map modes <code>signs</code> and <code>scenes</code>.</td><td>One time on the server. One source: add a feed address that does not answer; the source chip is red and the station stays green. All sources: give the GitHub station one repository that does not exist; the station is red in three places. Undo: remove the entry on the page.</td></tr>
+<tr data-criterion="6"><td>6</td><td>A forced model failure shows the correct sign in the same three places.</td><td><code>tests/features/test_pages_agree.py</code> (failure of both models), <code>tests/features/test_model_rules.py</code>, server checks 14 and 31.</td><td>One time on the server. Set the model of the news room to an ID that its provider does not have, and stop the llama.cpp unit. The next pull with new stories gives a red station, a red blinking line, and stories that wait. Undo: start the unit and set the real model. The save sends the robot.</td></tr>
+<tr data-criterion="7"><td>7</td><td>A forced backup model run shows the backup badge.</td><td><code>tests/features/test_pages_agree.py</code> (backup run), server check 13.</td><td>One time on the server. Set the model of the news room to an ID that its provider does not have. The next pull with new stories shows the badge. Undo: set the real model.</td></tr>
+<tr data-criterion="8"><td>8</td><td>A forced dollar limit moves the work to the local model.</td><td><code>tests/features/test_model_rules.py</code> (dollar limit), <code>tests/shared/test_limits.py</code>, server check 15.</td><td>One time on the server. Set the limit of one provider to 0 on the Configuration page. The Status page says that the provider is at its limit, and the local robot does the next run. Undo: set the limit again.</td></tr>
+<tr data-criterion="9"><td>9</td><td>No item shows two times in the digest.</td><td><code>tests/shared/test_db.py</code> (the unique rules), <code>tests/features/test_news_rules.py</code>, <code>tests/features/test_digest_builds.py</code>, server check 17.</td><td>For 7 real days. The line "Repeats" of the week report, and the user's own reading.</td></tr>
+<tr data-criterion="10"><td>10</td><td>A pass, a keep, and a channel rating each change a later video result.</td><td><code>tests/features/test_video_flow.py</code>, <code>tests/features/test_video_station.py</code> (examples, excluded channel), server checks 22 and 24.</td><td>One time on the server. Exclude one channel and see no video of it in the next digests. Rate one video with Pass and one with Keep.</td></tr>
+<tr data-criterion="11"><td>11</td><td>The map state agrees with the Status page at each check.</td><td><code>tests/features/test_pages_agree.py</code> (seven tests), server check 4.</td><td>Each day of the run. The user compares the color, the work, and the sign of each station.</td></tr>
+<tr data-criterion="12"><td>12</td><td>A save on the Configuration page keeps the comments in the file and takes effect with no restart.</td><td><code>tests/shared/test_config_service.py</code>, the files <code>tests/features/test_configuration_*.py</code>, server checks 7, 12, 18, and 23.</td><td>One time on the server. Change one interest note, then <code>diff /var/lib/switchyard/config.toml.bak /var/lib/switchyard/config.toml</code> shows one line, and <code>systemctl show switchyard -p ActiveEnterTimestamp</code> does not change.</td></tr>
+</table>
+<p>A manual repair in the 7 days starts the count again. An update with <code>tools/update.sh</code> is not a repair, but do no update in the 7 days when you can wait.</p>
+<h3>Before Day 1</h3>
+<ul class="checklist">
+<li data-checked="false">Each forced check of section 9 is done and undone.</li>
+<li data-checked="false">Note the start time and the restart count of the service.<pre><code>systemctl show switchyard -p NRestarts -p ActiveEnterTimestamp</code></pre></li>
+<li data-checked="false">Day 1 is the first full day after this step.</li>
+</ul>
+<h3>Day 1</h3>
+<ul class="checklist">
+<li data-checked="false">Open the Briefing page after 7 AM. Read the morning report. Note the minutes. The target is 10 minutes or less.</li>
+<li data-checked="false">Compare the map with the Status page. The color, the work, and the sign of each station must agree.</li>
+<li data-checked="false">Note each manual check of YouTube, a news site, or GitHub that you still did. The target is none.</li>
+</ul>
+<h3>Day 2</h3>
+<ul class="checklist">
+<li data-checked="false">Open the Briefing page after 7 AM. Read the morning report. Note the minutes. The target is 10 minutes or less.</li>
+<li data-checked="false">Compare the map with the Status page. The color, the work, and the sign of each station must agree.</li>
+<li data-checked="false">Note each manual check of YouTube, a news site, or GitHub that you still did. The target is none.</li>
+</ul>
+<h3>Day 3</h3>
+<ul class="checklist">
+<li data-checked="false">Open the Briefing page after 7 AM. Read the morning report. Note the minutes. The target is 10 minutes or less.</li>
+<li data-checked="false">Compare the map with the Status page. The color, the work, and the sign of each station must agree.</li>
+<li data-checked="false">Note each manual check of YouTube, a news site, or GitHub that you still did. The target is none.</li>
+</ul>
+<h3>Day 4</h3>
+<ul class="checklist">
+<li data-checked="false">Open the Briefing page after 7 AM. Read the morning report. Note the minutes. The target is 10 minutes or less.</li>
+<li data-checked="false">Compare the map with the Status page. The color, the work, and the sign of each station must agree.</li>
+<li data-checked="false">Note each manual check of YouTube, a news site, or GitHub that you still did. The target is none.</li>
+</ul>
+<h3>Day 5</h3>
+<ul class="checklist">
+<li data-checked="false">Open the Briefing page after 7 AM. Read the morning report. Note the minutes. The target is 10 minutes or less.</li>
+<li data-checked="false">Compare the map with the Status page. The color, the work, and the sign of each station must agree.</li>
+<li data-checked="false">Note each manual check of YouTube, a news site, or GitHub that you still did. The target is none.</li>
+</ul>
+<h3>Day 6</h3>
+<ul class="checklist">
+<li data-checked="false">Open the Briefing page after 7 AM. Read the morning report. Note the minutes. The target is 10 minutes or less.</li>
+<li data-checked="false">Compare the map with the Status page. The color, the work, and the sign of each station must agree.</li>
+<li data-checked="false">Note each manual check of YouTube, a news site, or GitHub that you still did. The target is none.</li>
+</ul>
+<h3>Day 7</h3>
+<ul class="checklist">
+<li data-checked="false">Open the Briefing page after 7 AM. Read the morning report. Note the minutes. The target is 10 minutes or less.</li>
+<li data-checked="false">Compare the map with the Status page. The color, the work, and the sign of each station must agree.</li>
+<li data-checked="false">Note each manual check of YouTube, a news site, or GitHub that you still did. The target is none.</li>
+</ul>
+<h3>The End Of Day 7</h3>
+<ul class="checklist">
+<li data-checked="false">Run the week report on the morning of day 8. It reads the database and writes nothing.<pre><code>cd /opt/switchyard
+.venv/bin/python -m tools.check_week --data-dir /var/lib/switchyard</code></pre></li>
+<li data-checked="false">Each line starts with PASS, FAIL, or NOTE. The lines "Builds" and "Pulls" prove criterion 2. The line "Repeats" proves criterion 9. No line may start with FAIL.</li>
+<li data-checked="false">Read the three NOTE lines. An interrupted run is a stop in the middle of a run. A failed run and a waiting item need a look at the Status page.</li>
+<li data-checked="false">The restart count must be 0, and the start time must be the time that you noted before day 1.<pre><code>systemctl show switchyard -p NRestarts -p ActiveEnterTimestamp</code></pre></li>
+<li data-checked="false">The log of the 7 days must hold no traceback.<pre><code>journalctl -u switchyard --since "7 days ago" | grep -c -i traceback</code></pre></li>
+<li data-checked="false">Mark each of the twelve criteria of the table as true or not true.</li>
+</ul>
+
+<h2>11. Quality Indicators</h2>
+<table>
+<tr><th>Subject</th><th>Target</th><th>How You Check It</th></tr>
+<tr><td>Map frame rate</td><td>60 frames each second at 1080p</td><td>Run <code>python3 -m tools.check_map fps</code> in the working copy, on the machine with the monitor.</td></tr>
+<tr><td>Map delay behind the real state</td><td>2 seconds or less</td><td>Save a change of one station on the Configuration page and watch the map. The light of the station must change within 2 seconds. The map reads the state each second.</td></tr>
+<tr><td>Briefing page and Status page load</td><td>Under 1 second on the home network</td><td>Run the two commands below from another machine. Each prints the seconds.</td></tr>
+<tr><td>Seen lookup</td><td>Under 10 milliseconds at 1 million rows</td><td>No check on the server. The lookup uses the unique index on the link of the item table.</td></tr>
+<tr><td>Size</td><td>100 channels, 50 feeds, 100 repositories, 300 new items on a busy day</td><td>The Configuration page refuses a longer list.</td></tr>
+<tr><td>Code checks</td><td>pytest, ruff, and mypy pass on each push</td><td>Run <code>bash tools/check.sh</code> in the working copy. Section 13 turns on the same checks on GitHub.</td></tr>
+</table>
+<pre><code>curl -o /dev/null -s -w '%{time_total}\n' http://ADDRESS:8000/
+curl -o /dev/null -s -w '%{time_total}\n' http://ADDRESS:8000/status</code></pre>
+
+<h2>12. Sentences For <code>CLAUDE.md</code></h2>
+<p>Phases 3 to 7 made some sentences of <code>CLAUDE.md</code> stale. No build session changed the file. The list holds each new sentence and its place, for one edit by you.</p>
+<ol id="claude-md">
+<li>In "Repository Location &amp; Layout", in place of "Phase 2 created the base and the weather slice.": Phases 2 to 7 created each folder of it.</li>
+<li>In "Repository Location &amp; Layout", in the folder list, in place of "tools/                 fake state script": tools/                 fake state script, check programs, install and update commands, service unit, map autostart, week report</li>
+<li>In "Key Patterns", after the sentence that starts with "Station contract.": The digest station fulfils the same contract. Its pull is the build of the digest record by plain code, and its one item for the robot is the build job. digest_section gets the day and the item ids of the digest record. Four optional protocols are next to the contract in app/shared/station.py: a station can report the use of its outside services, report its builds, and delete old rows of its own tables at night, and a slice can give a source lookup to the Configuration page.</li>
+<li>In "Key Patterns", a new point after "Robots.": Digest builds. A build is due at 7 AM, 11 AM, or 3 PM. An item enters one digest at a build and never a second one. The robot makes one model call for each build. An update with fewer than 2 new items is skipped and sends no robot. When both models fail, the record has no report, and the page shows the list by plain code.</li>
+<li>In "Key Patterns", in place of "Open-Meteo, GitHub REST API, YouTube Data API v3, Apify, and the model providers.": Open-Meteo, GitHub REST API, RSS feeds, YouTube Data API v3, Apify, and the model providers.</li>
+<li>In "Key Patterns", in place of the sentence that starts with "Transcript fallback.": Transcript fallback. The pull of the video station gets each transcript. On any Apify error or at its dollar limit, the robot gets the title and description, and the video records which basis was used.</li>
+<li>In "Key Patterns", in place of the point "Start and restart.": Start and restart. At start, a run with no end time is marked interrupted, and its items still wait. A station that missed a pull time pulls one time, a missed digest builds at once, and each station with waiting items gets its robot. The rule is in app/shared/schedule/catchup.py. A save runs no catch-up.</li>
+<li>In "Key Patterns", a new point after "Start and restart.": Nightly cleanup. At 3:10 AM and at each start, the program deletes item text after 30 days, and runs and digests after 90 days. The text of an item that still waits is kept. Items and ratings stay forever.</li>
+<li>In "Key Patterns", in place of the last sentence of "Page scripts.": The Configuration page is one form with all seven sections and one script. The Briefing page has two small scripts: one sends a channel rating when its select changes, and one opens a day when the date input changes.</li>
+<li>In "Configuration", after "Read keys from the process environment only.": The seven variables are ANTHROPIC_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY, DEEPSEEK_API_KEY, GITHUB_TOKEN, YOUTUBE_API_KEY, and APIFY_TOKEN.</li>
+<li>In "Configuration", after "Do not change the installed copy from a development session.": tools/install.sh and tools/update.sh are the install and update commands, and the user runs them with sudo. docs/server-checklist.html is the checklist of the user. Never run them in the real mode from a development session.</li>
+<li>In "Testing", a new point: A check sets SWITCHYARD_TIME to start the clock of the server at a fixed local time. The setting works only with saved answers. A test sets the clock and calls the pull runner. It never waits for the schedule.</li>
+<li>In "Testing", a new point: The install, update, and map autostart commands are tested in their dry-run mode only. No test uses sudo or writes outside a temporary folder.</li>
+</ol>
+
+<h2>13. Turn On GitHub Actions</h2>
+<p>The checks file waits at <code>tools/ci-checks.yml</code>. GitHub runs it only from the folder <code>.github/workflows</code>. A push of that folder needs the scope workflow.</p>
+<ul class="checklist">
+<li data-checked="false">Give your login the scope.<pre><code>gh auth refresh -s workflow</code></pre></li>
+<li data-checked="false">Move the file in the working copy.<pre><code>mkdir -p .github/workflows &amp;&amp; git mv tools/ci-checks.yml .github/workflows/checks.yml</code></pre></li>
+<li data-checked="false">Make the commit and the push.<pre><code>git commit -m "Turn on the checks on GitHub"
+git push</code></pre></li>
+<li data-checked="false">Open the tab Actions of the repository. The run of the push must be green.</li>
+</ul>
+
+<h2>14. When Something Fails</h2>
+<ul>
+<li>The service starts again by itself after a crash, after 5 seconds. <code>systemctl show switchyard -p NRestarts</code> counts these starts.</li>
+<li>After a restart the program catches up. Each station that missed a pull time pulls one time. A missed digest builds at once. Each waiting item gets its robot.</li>
+<li>Each night at 3:10 AM and at each start, the program deletes item text after 30 days, and runs and digests after 90 days.</li>
+<li><code>/var/lib/switchyard/config.toml.bak</code> holds the last version of the configuration. A wrong file stops no page. The Configuration page shows each error with its line.</li>
+<li>The log is in the journal. Read it with <code>journalctl -u switchyard -n 200</code>. Follow it with <code>journalctl -u switchyard -f</code>.</li>
+<li>When the service does not start, read <code>systemctl status switchyard</code>. A changed home network address is the first thing to check. The address is in <code>/etc/systemd/system/switchyard.service.d/local.conf</code>. Run the install command again with the new address.</li>
+<li>When the week report cannot read the database, the service must run, and your account must be in the group switchyard.</li>
+<li>A manual repair in the 7 days starts the count again.</li>
+</ul>
+</body>
+</html>

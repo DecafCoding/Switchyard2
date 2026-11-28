@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MVP Plan: Switchyard</title>
+  <style>
+    :root { --fg:#1a1a1a; --muted:#666; --accent:#2563eb; --done:#16a34a; --rule:#e5e7eb; }
+    body { font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--fg); max-width:60rem; margin:2rem auto; padding:0 1.25rem; }
+    h1 { font-size:2rem; border-bottom:2px solid var(--rule); padding-bottom:.3rem; }
+    h2 { font-size:1.5rem; margin-top:2.5rem; border-bottom:1px solid var(--rule); padding-bottom:.2rem; }
+    h3 { font-size:1.2rem; margin-top:1.75rem; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    pre { background:#f6f8fa; padding:1rem; border-radius:6px; overflow:auto; }
+    table { border-collapse:collapse; width:100%; margin:1rem 0; }
+    th, td { border:1px solid var(--rule); padding:.5rem .75rem; text-align:left; }
+    th { background:#f6f8fa; }
+    ul.checklist { list-style:none; padding-left:0; }
+    ul.checklist > li::before { content:"☐ "; color:var(--muted); }
+    ul.checklist > li[data-checked="true"]::before { content:"☑ "; color:var(--done); }
+    .meta { color:var(--muted); font-size:.9rem; }
+  </style>
+</head>
+<body>
+
+<h1>MVP Plan: Switchyard</h1>
+<p class="meta">Agreed in the requirements interview of November 22, 2026. Market evidence: <code>docs/competitive-scan.html</code>, prepared November 22, 2026. Map design: <code>docs/robot-hub-network.html</code>. Page design: <code>docs/design-system.html</code>.</p>
+<p>The app pulls from sources on a schedule, summarizes new items with AI models, and builds a daily digest. A map on a monitor shows the state of each job.</p>
+
+<h2>1. Problem and users</h2>
+<h3>Problem</h3>
+<p>The user follows too many sources. The user misses videos, news, and releases, or spends too long on manual checks.</p>
+<h3>User</h3>
+<p>One person uses the app on a home network. There are no other users and no accounts.</p>
+<h3>Priority</h3>
+<p>The digest is the product. The map is the support. The core loop must work when the map is not in view.</p>
+<h3>Solved</h3>
+<ul>
+  <li>The user reads the morning report in 10 minutes or less.</li>
+  <li>The user stops manual checks of YouTube, news sites, and GitHub.</li>
+</ul>
+
+<h2>2. Core loop</h2>
+<ol>
+  <li>Each station pulls from its sources on its schedule.</li>
+  <li>A robot filters and summarizes the new items. A robot is one AI job.</li>
+  <li>The digest builds at 7 AM, 11 AM, and 3 PM.</li>
+  <li>The user opens the Briefing page in a browser at any time and reads it.</li>
+  <li>The user can rate videos and channels. The ratings change later video results.</li>
+</ol>
+<p>The user looks at the map when the user passes the monitor. A notice on the Briefing page reports a failed station.</p>
+
+<h2>3. Scope</h2>
+<h3>In the MVP</h3>
+<ul class="checklist">
+  <li data-checked="true">Map on a monitor, as designed in <code>docs/robot-hub-network.html</code>. The map takes no clicks.</li>
+  <li data-checked="true">Map prototype with fake data, built first. It becomes the real map.</li>
+  <li data-checked="true">State file as the one join between the jobs and the map.</li>
+  <li data-checked="true">Weather station. Plain work, with no robot.</li>
+  <li data-checked="true">GitHub station. It tracks new releases of followed repositories. A robot summarizes each release.</li>
+  <li data-checked="true">News room. It pulls RSS feeds only.</li>
+  <li data-checked="true">Video station. It pulls YouTube channels inside the free quota of the YouTube API.</li>
+  <li data-checked="true">Video summaries from the transcript. The title and description are the fallback. Each item shows which one the robot used.</li>
+  <li data-checked="true">Digest station. Builds at 7 AM, 11 AM, and 3 PM.</li>
+  <li data-checked="true">Five model providers: Anthropic, OpenAI, OpenRouter, DeepSeek, and llama.cpp for local models.</li>
+  <li data-checked="true">One provider and model for each station, set in the configuration.</li>
+  <li data-checked="true">Backup model on an error. The three error cases are no answer, an answer after more than 5 minutes, and an answer in the wrong format.</li>
+  <li data-checked="true">Dollar limit for each provider for each calendar month. At the limit, the local model does the work.</li>
+  <li data-checked="true">Interest note in plain language for each station. The robot scores each item against it.</li>
+  <li data-checked="true">"Filtered out" section in the digest, with the title and link of each low-score item.</li>
+  <li data-checked="true">Removal of items with the same link or the same title, by plain code.</li>
+  <li data-checked="true">Database record of each seen link and video, kept forever.</li>
+  <li data-checked="true">Video ratings: pass or keep on each video, with an optional reason.</li>
+  <li data-checked="true">Channel ratings: exclude, medium, or high.</li>
+  <li data-checked="true">Briefing page with the report and weather at the top, then one section for each station. It shows the digest.</li>
+  <li data-checked="true">Past digests for 90 days, opened by date.</li>
+  <li data-checked="true">Status page with the last run time, the error text, and the waiting items of each station.</li>
+  <li data-checked="true">Notice on the Briefing page when a station is red, with a link to the status page.</li>
+  <li data-checked="true">One configuration file, checked at start. The status page shows each error.</li>
+  <li data-checked="true">Configuration page in the browser. It edits the configuration file. The app checks all values before it writes the file.</li>
+  <li data-checked="true">Catch-up after a restart.</li>
+</ul>
+<h3>Deferred</h3>
+<ul class="checklist">
+  <li data-checked="false">Web search from a query list.</li>
+  <li data-checked="false">MCP server sources.</li>
+  <li data-checked="false">One digest item for several stories about one event.</li>
+  <li data-checked="false">Ratings for news stories and GitHub releases.</li>
+  <li data-checked="false">Messages to a phone or email on a failure.</li>
+  <li data-checked="false">Login on the pages.</li>
+  <li data-checked="false">Clicks or touch on the map.</li>
+  <li data-checked="false">More stations after the first five.</li>
+  <li data-checked="false">Access from outside the home network. A VPN can supply this with no change to the app.</li>
+</ul>
+<h3>Never</h3>
+<p>These come from the "Ruled out" table in <code>docs/robot-hub-network.html</code>.</p>
+<ul class="checklist">
+  <li data-checked="false">Robots that walk.</li>
+  <li data-checked="false">A town map with free placement.</li>
+  <li data-checked="false">A robot for plain computer work.</li>
+  <li data-checked="false">A backup model that goes because of a long wait.</li>
+  <li data-checked="false">A results shelf on each station.</li>
+  <li data-checked="false">A digest update that an item count starts.</li>
+  <li data-checked="false">A fantasy theme or a plain transit theme.</li>
+  <li data-checked="false">Flat interface art for stations.</li>
+</ul>
+
+<h2>4. Data model</h2>
+<p>The database holds the records below. The configuration file holds stations, sources, schedules, models, prices, limits, and interest notes.</p>
+<table>
+  <tr><th>Record</th><th>Holds</th><th>Lifetime</th></tr>
+  <tr><td>Source</td><td>One channel, feed, repository, or weather service. It belongs to one station. It holds the result of its last pull. A channel also holds its name, which the pages show in place of the channel ID.</td><td>While it is in the configuration</td></tr>
+  <tr><td>Item</td><td>One video, story, or release. It holds the link, the title, the source, the time first seen, the state, the score, and the summary. A video item also holds the basis: transcript, or title and description. It also holds the length of the video.</td><td>Forever. This is the seen record.</td></tr>
+  <tr><td>Item text</td><td>The transcript or feed text of one item.</td><td>Deleted after 30 days</td></tr>
+  <tr><td>Run</td><td>One pull or one robot job at a station. It holds the start, the end, the result, the error text, the provider, the model, the tokens, and the dollar cost. It also holds the reason when another model did the work: error or dollar limit.</td><td>90 days (assumption)</td></tr>
+  <tr><td>Video rating</td><td>Pass or keep on one video, with an optional reason.</td><td>Forever</td></tr>
+  <tr><td>Channel rating</td><td>Exclude, medium, or high for one channel.</td><td>Forever</td></tr>
+  <tr><td>Digest</td><td>One day. It holds the morning report, the "since this morning" section, and the list of items in each section.</td><td>90 days</td></tr>
+</table>
+<h3>Item states</h3>
+<p>An item is in one of these states: waiting for a robot, summarized, filtered out, or failed. A waiting item stays in the queue until a run works.</p>
+<h3>Ratings</h3>
+<ul>
+  <li>"Keep" marks a video as useful. "Pass" marks a video as of no interest. Neither one saves the video to a list.</li>
+  <li>A video with no rating is neutral.</li>
+  <li>The video robot gets recent pass and keep choices, with their reasons, as examples.</li>
+  <li>A high channel rating adds to the score. A medium rating changes nothing. Plain code drops videos from excluded channels before the robot runs.</li>
+</ul>
+<h3>State file</h3>
+<p>The state file lists what the map must show. The jobs write it, and the map only reads it. A script writes fake states for the prototype. This example shows the shape. The architecture interview sets the final fields.</p>
+<pre><code>{
+  "stations": [
+    { "id": "news", "status": "green | amber | red",
+      "work": "idle | pulling | waiting_for_robot | robot_at_work",
+      "sign": [12, 40, 3], "waiting": 3, "next_run": "2026-11-23T08:10:00",
+      "backup_used": false, "models_failed": false,
+      "sources": [ { "id": "feed-1", "type": "rss", "last_pull": "ok | failed | none", "pulling": false } ] }
+  ],
+  "robots": [ { "provider": "anthropic", "state": "free | in_transport | at_work", "station": null } ],
+  "hub": { "free": 4, "at_work": 1, "stations_waiting": 0 }
+}</code></pre>
+
+<h2>5. Interfaces</h2>
+<table>
+  <tr><th>Surface</th><th>Where</th><th>Input</th></tr>
+  <tr><td>Map</td><td>The monitor on the server</td><td>None. Display only.</td></tr>
+  <tr><td>Briefing page</td><td>A browser on any device on the home network</td><td>Video ratings and channel ratings</td></tr>
+  <tr><td>Status page</td><td>The same browser, next to the digest</td><td>None</td></tr>
+  <tr><td>Configuration page</td><td>The same browser, next to the digest and the status page</td><td>Stations, sources, schedules, models, prices, limits, and interest notes</td></tr>
+  <tr><td>Configuration file</td><td>The server</td><td>The Configuration page writes it. The user can also edit it by hand.</td></tr>
+</table>
+<p>The look and the measurements of the three pages are in <a href="design-system.html">docs/design-system.html</a>. That file is the authority for everything visual. The pages share one top bar with three links: Briefing, Status, Configuration. The pages have two themes with a dark and a light mode each, and the default is Blueprint.</p>
+<h3>Briefing page</h3>
+<p>The Briefing page shows the digest. It opens past digests with a date input and two day buttons.</p>
+<ol>
+  <li>A notice, only when a station is red. It links to the status page.</li>
+  <li>The short morning report and the weather. The report names the top items across all stations.</li>
+  <li>One section for each station, ranked inside the section. Each item names its source and links to its origin.</li>
+  <li>The "since this morning" section. The 11 AM and 3 PM updates rewrite it. The morning report stays the same.</li>
+  <li>The "filtered out" section, with titles and links only.</li>
+</ol>
+<p>The video section has the pass and keep controls, the reason field, and the channel rating. Each video shows if the summary came from the transcript or from the title and description.</p>
+<h3>Digest timing</h3>
+<ul>
+  <li>Items that arrive after the 7 AM robot starts go into the 11 AM update.</li>
+  <li>The 11 AM and 3 PM robots skip the visit when fewer than 2 new items wait.</li>
+  <li>Items that arrive after the 3 PM robot starts go into the 7 AM build of the next day.</li>
+</ul>
+<h3>Status page</h3>
+<p>The page lists each station with its status, last run, next run, waiting items, sources, and model, and the error text. It shows configuration errors. It shows the dollars used by each provider this month with the limit, the state of each robot, the Apify dollars, and the YouTube quota of the day.</p>
+<h3>Configuration page</h3>
+<p>The page has one section for each station, one for the model providers, and one for the transcripts. A change is saved only when the user selects "Check and save". The app checks all values first, and it saves nothing when the check fails. The page keeps the comments in the configuration file.</p>
+<h3>Map</h3>
+<p>The map follows <code>docs/robot-hub-network.html</code>: stations, lines, light types, signs, stacks, countdowns, source chips, robots, and the backup badge. Code draws all lights and all things that change.</p>
+
+<h2>6. Architecture</h2>
+<p>This section records only what the interview settled. The interview <code>/dev-architecture</code> decides all other technical design.</p>
+<ul>
+  <li>The jobs, the pages, and the map run on one Ubuntu server on the home network.</li>
+  <li>The map shows on a monitor connected to that server.</li>
+  <li>A database holds the records. It must find a seen link or video fast when the list is large.</li>
+  <li>The jobs write a state file. The map reads it.</li>
+  <li>External services: the YouTube API on its free quota, RSS feeds, the GitHub release data, one weather service, and four cloud model providers.</li>
+  <li>The local models run on llama.cpp.</li>
+</ul>
+<h3>Open for the architecture interview</h3>
+<ul>
+  <li>The tool for the map animation. The candidates that the user named are Godot, or HTML and JavaScript, with Python.</li>
+  <li>The tools for the art. The candidates that the user named are Blender and PixelLab.</li>
+  <li>The database product, the language, and the format of the configuration file.</li>
+  <li>The install method. The scan shows that users want an install with few dependencies.</li>
+  <li>The source of video transcripts.</li>
+</ul>
+
+<h2>7. State and failure</h2>
+<table>
+  <tr><th>Event</th><th>What the app does</th></tr>
+  <tr><td>One source fails, and others work</td><td>The source chip shows red. The robot runs on the data that arrived.</td></tr>
+  <tr><td>All sources of a station fail</td><td>The station shows red. The Briefing page shows the notice.</td></tr>
+  <tr><td>The main model has an error</td><td>The backup model does the run. The station shows the backup badge.</td></tr>
+  <tr><td>The main model and the backup model fail</td><td>The station shows red and the line from the hub blinks red. The items stay in the queue.</td></tr>
+  <tr><td>A provider reaches its dollar limit</td><td>Its stations use the local model until the next calendar month.</td></tr>
+  <tr><td>A provider is at its limit and an error also occurs</td><td>The local model does the run.</td></tr>
+  <tr><td>The robot of a provider is busy</td><td>The station shows amber and waits. Each robot does one job at a time.</td></tr>
+  <tr><td>A transcript pull fails</td><td>The robot uses the title and description. The item shows this.</td></tr>
+  <tr><td>Both models fail at the digest station</td><td>Plain code builds the digest. The station sections keep their summaries and their order. The page has no report text and no top items list.</td></tr>
+  <tr><td>The server or the app restarts</td><td>Each station that missed a run pulls one time. The digest builds at once if a build time passed. Waiting items go back into the queue.</td></tr>
+  <tr><td>The configuration file has an error</td><td>The status page shows the error and the line that caused it.</td></tr>
+</table>
+<p>The seen records prevent double items when a pull runs again.</p>
+
+<h2>8. Non-functional requirements</h2>
+<table>
+  <tr><th>Subject</th><th>Requirement</th></tr>
+  <tr><td>Size</td><td>Up to 100 YouTube channels, 50 feeds, and 100 repositories. About 300 new items on a busy day. The user expects less for some time.</td></tr>
+  <tr><td>YouTube quota</td><td>The video pulls stay inside the free quota of the YouTube API.</td></tr>
+  <tr><td>Cost</td><td>Dollar limits for each calendar month, set in the configuration. Anthropic starts at $100. OpenAI, OpenRouter, and DeepSeek start at $5 each. The local model has no limit.</td></tr>
+  <tr><td>Prices</td><td>The configuration holds a price for each cloud model, so the app can count dollars.</td></tr>
+  <tr><td>Access</td><td>Any device on the home network can open the pages. There is no login. This includes the Configuration page.</td></tr>
+  <tr><td>Keys</td><td>The provider keys stay in a file on the server that only root can read. The file is outside the project folder. No page shows or writes a key.</td></tr>
+  <tr><td>Model time limit</td><td>An answer that takes more than 5 minutes is an error.</td></tr>
+  <tr><td>Data kept</td><td>Seen records forever. Digests for 90 days. Transcripts and feed text for 30 days.</td></tr>
+  <tr><td>Status truth</td><td>The map and the status page must agree at all times.</td></tr>
+</table>
+
+<h2>9. Milestones</h2>
+<p>The look of the map is the largest unknown for the user, so it comes first. Real jobs drive the map from milestone 2.</p>
+<h3>Milestone 1: Map prototype</h3>
+<p>Art, animation, the state file, and a script that writes fake states. The fake events are the full run sequence, one failure, one backup model run, and one growing stack. The user approves the look.</p>
+<h3>Milestone 2: Base and weather</h3>
+<p>Configuration file with its check, database, schedule, run record, status page, and a first Briefing page. The weather station runs and writes the real state file. The page tokens, fonts, and top bar. The Configuration page frame with its check and save, and its Weather section.</p>
+<h3>Milestone 3: Models and GitHub</h3>
+<p>Five providers, the three error checks, the backup model, and the dollar limits. The GitHub station runs. The Configuration sections for the model providers and GitHub.</p>
+<h3>Milestone 4: News room</h3>
+<p>RSS pulls, removal of same links and titles, and scores from the interest note. The Configuration section for the news room.</p>
+<h3>Milestone 5: Video station</h3>
+<p>YouTube pulls inside the free quota, transcripts with the fallback, video ratings, and channel ratings. The Configuration sections for video and transcripts.</p>
+<h3>Milestone 6: Digest station</h3>
+<p>The builds at 7 AM, 11 AM, and 3 PM, the report, the sections, the notice, and the 90-day archive. The Configuration section for the digest.</p>
+<h3>Milestone 7: Hardening</h3>
+<p>Catch-up after a restart, data cleanup, and a run of 7 days without attention.</p>
+
+<h2>10. Done criteria</h2>
+<ul class="checklist">
+  <li data-checked="false">The app runs for 7 days on the Ubuntu server with no manual repair.</li>
+  <li data-checked="false">All three builds occur each day, and each station pulls on its schedule.</li>
+  <li data-checked="false">The user reads the morning report in 10 minutes or less.</li>
+  <li data-checked="false">The user stops manual checks of YouTube, news sites, and GitHub for those 7 days.</li>
+  <li data-checked="false">A forced source failure shows the correct sign on the map, the status page, and the digest notice.</li>
+  <li data-checked="false">A forced model failure shows the correct sign in the same three places.</li>
+  <li data-checked="false">A forced backup model run shows the backup badge.</li>
+  <li data-checked="false">A forced dollar limit moves the work to the local model.</li>
+  <li data-checked="false">No item shows two times in the digest.</li>
+  <li data-checked="false">A pass, a keep, and a channel rating each change a later video result.</li>
+  <li data-checked="false">The map state agrees with the status page at each check.</li>
+</ul>
+
+<h2>11. Open risks and assumptions</h2>
+<h3>Risks</h3>
+<ul>
+  <li><b>The look of the map.</b> Image tools can give art that does not fit together. Milestone 1 tests this first.</li>
+  <li><b>Video transcripts.</b> The scan shows that transcript pulls break when YouTube changes. The fallback keeps the station in operation.</li>
+  <li><b>The local model as the last backup.</b> The scan shows that local models fail on hard tasks. Summaries can be worse after a dollar limit.</li>
+  <li><b>One local robot.</b> When several providers reach their limits, all their stations wait for one robot.</li>
+  <li><b>Bad model output.</b> The scan shows broken output in four tools. The wrong-format check and the backup model answer this.</li>
+  <li><b>Novelty of the map.</b> The scan shows that some users lose interest in game displays. The status page gives the plain view.</li>
+</ul>
+<h3>Assumptions</h3>
+<ul>
+  <li>Run records stay for 90 days. The interview did not set this number.</li>
+  <li>The status page shows the dollars used by each provider. The interview set the limits and did not name this view.</li>
+  <li>The map refreshes from the state file with no user action.</li>
+  <li>The weather service and the weather location are set in the configuration.</li>
+  <li>The scan holds no Reddit sentiment, because Reddit blocked the research.</li>
+  <li>The Configuration page is built in parts, from milestone 2 to milestone 6. <code>dev-ui-update</code> proposed this split.</li>
+  <li>Only the Blueprint mode can be built in full. The design gives no value for four token roles in the other three modes.</li>
+  <li>No control that changes the theme is designed.</li>
+  <li>Any person on the home network can change the configuration, because the pages have no login.</li>
+</ul>
+<h3>The map design</h3>
+<p><code>docs/robot-hub-network.html</code> was updated on November 23, 2026. It now shows the low top-down view, the Blender models, the Briefing page name, the digest sections, the failure notice, and the dollar limit rule.</p>
+
+<h2>Amendments</h2>
+<p class="meta">November 22, 2026. First version. Written from the requirements interview.</p>
+<p class="meta">November 23, 2026. The architecture interview settled the five open inputs of section 6. See <code>docs/architecture.html</code>. One behavior was added: Apify gets the video transcripts and has a dollar limit of $5 for each calendar month. At the limit, the robot uses the title and description. Blender makes all sprites, and PixelLab is not used.</p>
+
+<p class="meta">November 23, 2026. The Configuration page in the browser moved from Deferred to In the MVP. The user decided this after the design handoff in <code>docs/design-handoff/</code> arrived. The configuration file stays, and the page writes it. The visual design document moved to <code>docs/robot-hub-network.html</code>, and each reference now shows that path.</p>
+
+<p class="meta">November 23, 2026. <code>dev-ui-update</code> folded in the design handoff <code>docs/design-handoff/</code>, version 1. The page design is now in <code>docs/design-system.html</code>. The product name is Switchyard. The digest page has the name "Briefing". Section 5 was rewritten. The data model gained the video length and the channel name. The fallback digest keeps its station sections. The Configuration page has milestones 2 to 6. The plan order of the Briefing page stays: station sections, then "since this morning".</p>
+
+<p class="meta">November 23, 2026. The architecture amendment changed one constraint in section 8. The keys are in a root-owned file outside the project, so a build agent cannot read them. A saved change on the Configuration page takes effect at once. See <code>docs/architecture.html</code>.</p>
+
+<p class="meta">November 23, 2026. The map view is low top-down, settled in <code>docs/architecture.html</code>. The map design <code>docs/robot-hub-network.html</code> was updated to match the plan, so the list of its missing changes was removed from section 11.</p>
+
+</body>
+</html>

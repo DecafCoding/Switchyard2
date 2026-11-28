@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design System: Switchyard pages</title>
+  <style>
+    :root { --fg:#1a1a1a; --muted:#666; --accent:#2563eb; --done:#16a34a; --rule:#e5e7eb; }
+    body { font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--fg); max-width:60rem; margin:2rem auto; padding:0 1.25rem; }
+    h1 { font-size:2rem; border-bottom:2px solid var(--rule); padding-bottom:.3rem; }
+    h2 { font-size:1.5rem; margin-top:2.5rem; border-bottom:1px solid var(--rule); padding-bottom:.2rem; }
+    h3 { font-size:1.2rem; margin-top:1.75rem; }
+    h4 { font-size:1rem; margin-top:1.25rem; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    pre { background:#f6f8fa; padding:1rem; border-radius:6px; overflow:auto; }
+    table { border-collapse:collapse; width:100%; margin:1rem 0; }
+    th, td { border:1px solid var(--rule); padding:.5rem .75rem; text-align:left; vertical-align:top; }
+    th { background:#f6f8fa; }
+    ul.checklist { list-style:none; padding-left:0; }
+    ul.checklist > li::before { content:"☐ "; color:var(--muted); }
+    ul.checklist > li[data-checked="true"]::before { content:"☑ "; color:var(--done); }
+    .meta { color:var(--muted); font-size:.9rem; }
+    .note { background:#f6f8fa; border-left:3px solid var(--accent); padding:.6rem 1rem; margin:1rem 0; }
+    .sw { display:inline-block; width:.9em; height:.9em; border:1px solid #999; border-radius:2px; vertical-align:-.1em; margin-right:.35em; }
+  </style>
+</head>
+<body>
+
+<h1>Design System: Switchyard pages</h1>
+<p class="meta">Written November 23, 2026 by <code>dev-ui-update</code>. This document holds the design of the three browser pages. The map design is in <a href="robot-hub-network.html">docs/robot-hub-network.html</a>.</p>
+
+<h2>1. Status and authority</h2>
+<table>
+  <tr><th>Subject</th><th>Value</th></tr>
+  <tr><td>Date</td><td>November 23, 2026</td></tr>
+  <tr><td>Bundles in this document</td><td><code>docs/design-handoff/</code>, version 1, dated 2026-11-23</td></tr>
+  <tr><td>Scope</td><td>Briefing, Status, and Configuration. 3 screens, 20 frames.</td></tr>
+  <tr><td>Out of scope</td><td>The map. See <code>docs/robot-hub-network.html</code> and <code>docs/architecture.html</code>.</td></tr>
+  <tr><td>Fidelity</td><td>Almost final. A build agent follows every stated value and asks about each gap in section 15. The bundle did not state a level. <code>dev-ui-update</code> proposed this one.</td></tr>
+  <tr><td>Product name</td><td>Switchyard, in all docs. The map design keeps its own title, "Robot Hub Network".</td></tr>
+  <tr><td>Page names</td><td>Briefing, Status, Configuration. "Digest" is the content that the digest station builds. The Briefing page shows it.</td></tr>
+</table>
+<p>Standing rules:</p>
+<ul>
+  <li>This document wins over the handoff bundle.</li>
+  <li>In the bundle, the README wins over a mockup.</li>
+  <li>The copies in <code>docs/design-handoff/reference/</code> are frozen. The files in <code>docs/</code> win over them.</li>
+  <li><code>docs/mvp-plan.html</code> owns scope. <code>docs/architecture.html</code> owns the stack. This document owns the look and the page behavior.</li>
+  <li>All titles, times, dollar values, and names in the mockups are sample text.</li>
+  <li><b>Label text is in Title Case.</b> The user decided this on November 23, 2026. It applies to page titles, section headings, button text, menu entries, table column headers, field labels, and badges. This document and the mockups write many labels in sentence case, such as "Since this morning" and "Check and save". Build them as "Since This Morning" and "Check And Save". Body text, help text, notes, status sentences, and error messages stay in sentence case.</li>
+</ul>
+
+<h2>2. Handoff log</h2>
+<table>
+  <tr><th>Date folded in</th><th>Bundle</th><th>Bundle date</th><th>Added</th><th>Changed</th><th>Superseded</th></tr>
+  <tr><td>November 23, 2026</td><td><code>docs/design-handoff/</code>, version 1</td><td>2026-11-23</td><td>All sections of this document. 3 screens, 20 frames, 2 themes with 2 modes each.</td><td>Three user decisions changed the bundle at fold-in. (1) On the Briefing page, the station sections come before "Since this morning", as in the plan. The bundle drew the other order. (2) The "Pre-release" badge is removed. (3) The channels list shows the channel name and does not show the channel ID. The bundle drew both. (4) Label text is in Title Case. The bundle drew sentence case.</td><td>Nothing</td></tr>
+</table>
+
+<h2>3. Base system and deliberate deviations</h2>
+<p>Base system: none. The look was made for this app in the design session.</p>
+<p>Deviations: none. This list is closed.</p>
+
+<h2>4. Color</h2>
+<p>The token authority is <code>docs/design-handoff/tokens.json</code>. There are two themes, and each theme has a dark and a light mode.</p>
+<table>
+  <tr><th>Theme</th><th>Mode</th><th>Name</th></tr>
+  <tr><td>blueprint</td><td>dark</td><td>Blueprint</td></tr>
+  <tr><td>blueprint</td><td>light</td><td>Daylight</td></tr>
+  <tr><td>graphite</td><td>dark</td><td>Graphite</td></tr>
+  <tr><td>graphite</td><td>light</td><td>Graphite Light</td></tr>
+</table>
+<p>All four modes are in the design. The default is Blueprint, the dark mode of the blueprint theme. It is the only mode with all token values and all three pages drawn. <code>dev-ui-update</code> proposed this default. No control that changes the theme or the mode is designed. See section 15.</p>
+
+<h3>Dark modes</h3>
+<table>
+  <tr><th>Token</th><th>Blueprint</th><th>Graphite</th></tr>
+  <tr><td><code>bg.page</code></td><td><span class="sw" style="background:#04060C"></span>#04060C</td><td><span class="sw" style="background:#111111"></span>#111111</td></tr>
+  <tr><td><code>bg.bar</code></td><td><span class="sw" style="background:#0D1530"></span>#0D1530</td><td><span class="sw" style="background:#161616"></span>#161616</td></tr>
+  <tr><td><code>bg.panel</code></td><td><span class="sw" style="background:#121B36"></span>#121B36</td><td><span class="sw" style="background:#1A1A1A"></span>#1A1A1A</td></tr>
+  <tr><td><code>border.default</code></td><td><span class="sw" style="background:#25325A"></span>#25325A</td><td><span class="sw" style="background:#2C2C2C"></span>#2C2C2C</td></tr>
+  <tr><td><code>border.strong</code></td><td><span class="sw" style="background:#3A4A7A"></span>#3A4A7A</td><td><span class="sw" style="background:#444444"></span>#444444</td></tr>
+  <tr><td><code>text.default</code></td><td><span class="sw" style="background:#E8ECF8"></span>#E8ECF8</td><td><span class="sw" style="background:#EEEEEE"></span>#EEEEEE</td></tr>
+  <tr><td><code>text.secondary</code></td><td><span class="sw" style="background:#D3DAEE"></span>#D3DAEE</td><td><span class="sw" style="background:#DADADA"></span>#DADADA</td></tr>
+  <tr><td><code>text.muted</code></td><td><span class="sw" style="background:#A3AED0"></span>#A3AED0</td><td><span class="sw" style="background:#ABABAB"></span>#ABABAB</td></tr>
+  <tr><td><code>link.default</code></td><td><span class="sw" style="background:#9CC2FF"></span>#9CC2FF</td><td><span class="sw" style="background:#CDBBFF"></span>#CDBBFF</td></tr>
+  <tr><td><code>link.hover</code></td><td><span class="sw" style="background:#C6DCFF"></span>#C6DCFF</td><td><span class="sw" style="background:#E4DAFF"></span>#E4DAFF</td></tr>
+  <tr><td><code>accent</code></td><td><span class="sw" style="background:#6FA8FF"></span>#6FA8FF</td><td><span class="sw" style="background:#B79CFF"></span>#B79CFF</td></tr>
+  <tr><td><code>status.green</code></td><td><span class="sw" style="background:#5BD68A"></span>#5BD68A</td><td><span class="sw" style="background:#5BD68A"></span>#5BD68A</td></tr>
+  <tr><td><code>status.amber</code></td><td><span class="sw" style="background:#F5B041"></span>#F5B041</td><td><span class="sw" style="background:#F5B041"></span>#F5B041</td></tr>
+  <tr><td><code>status.red</code></td><td><span class="sw" style="background:#FF7A6E"></span>#FF7A6E</td><td><span class="sw" style="background:#FF7A6E"></span>#FF7A6E</td></tr>
+  <tr><td><code>status.redText</code></td><td><span class="sw" style="background:#FFB3AB"></span>#FFB3AB</td><td><span class="sw" style="background:#FFB3AB"></span>#FFB3AB</td></tr>
+  <tr><td><code>status.redTextStrong</code></td><td><span class="sw" style="background:#FFD0CB"></span>#FFD0CB</td><td><span class="sw" style="background:#FFD0CB"></span>#FFD0CB</td></tr>
+  <tr><td><code>status.redBg</code></td><td><span class="sw" style="background:#2A1513"></span>#2A1513</td><td><span class="sw" style="background:#2A1513"></span>#2A1513</td></tr>
+  <tr><td><code>status.redBorder</code></td><td><span class="sw" style="background:#7A342E"></span>#7A342E</td><td><span class="sw" style="background:#7A342E"></span>#7A342E</td></tr>
+</table>
+
+<h3>Light modes</h3>
+<table>
+  <tr><th>Token</th><th>Daylight</th><th>Graphite Light</th></tr>
+  <tr><td><code>bg.page</code></td><td><span class="sw" style="background:#F2F4F9"></span>#F2F4F9</td><td><span class="sw" style="background:#F4F4F4"></span>#F4F4F4</td></tr>
+  <tr><td><code>bg.bar</code></td><td><span class="sw" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="sw" style="background:#FFFFFF"></span>#FFFFFF</td></tr>
+  <tr><td><code>bg.panel</code></td><td><span class="sw" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="sw" style="background:#FFFFFF"></span>#FFFFFF</td></tr>
+  <tr><td><code>border.default</code></td><td><span class="sw" style="background:#D9DFEC"></span>#D9DFEC</td><td><span class="sw" style="background:#DEDEDE"></span>#DEDEDE</td></tr>
+  <tr><td><code>border.strong</code></td><td><span class="sw" style="background:#B4BED6"></span>#B4BED6</td><td><span class="sw" style="background:#BDBDBD"></span>#BDBDBD</td></tr>
+  <tr><td><code>text.default</code></td><td><span class="sw" style="background:#111A33"></span>#111A33</td><td><span class="sw" style="background:#171717"></span>#171717</td></tr>
+  <tr><td><code>text.secondary</code></td><td><span class="sw" style="background:#2A3552"></span>#2A3552</td><td><span class="sw" style="background:#333333"></span>#333333</td></tr>
+  <tr><td><code>text.muted</code></td><td><span class="sw" style="background:#525E7E"></span>#525E7E</td><td><span class="sw" style="background:#5E5E5E"></span>#5E5E5E</td></tr>
+  <tr><td><code>link.default</code></td><td><span class="sw" style="background:#1D4FB8"></span>#1D4FB8</td><td><span class="sw" style="background:#5B3FC4"></span>#5B3FC4</td></tr>
+  <tr><td><code>link.hover</code></td><td><span class="sw" style="background:#153A8A"></span>#153A8A</td><td><span class="sw" style="background:#432C99"></span>#432C99</td></tr>
+  <tr><td><code>accent</code></td><td><span class="sw" style="background:#2457C5"></span>#2457C5</td><td><span class="sw" style="background:#6D4FD8"></span>#6D4FD8</td></tr>
+  <tr><td><code>status.green</code></td><td><span class="sw" style="background:#1E8E4E"></span>#1E8E4E</td><td><span class="sw" style="background:#1E8E4E"></span>#1E8E4E</td></tr>
+  <tr><td><code>status.amber</code></td><td><span class="sw" style="background:#9A5B00"></span>#9A5B00</td><td><span class="sw" style="background:#9A5B00"></span>#9A5B00</td></tr>
+  <tr><td><code>status.red</code></td><td><span class="sw" style="background:#C8372D"></span>#C8372D</td><td><span class="sw" style="background:#C8372D"></span>#C8372D</td></tr>
+  <tr><td><code>status.redText</code></td><td><span class="sw" style="background:#B02A21"></span>#B02A21</td><td><span class="sw" style="background:#B02A21"></span>#B02A21</td></tr>
+  <tr><td><code>status.redTextStrong</code></td><td><span class="sw" style="background:#8E1F18"></span>#8E1F18</td><td><span class="sw" style="background:#8E1F18"></span>#8E1F18</td></tr>
+  <tr><td><code>status.redBg</code></td><td><span class="sw" style="background:#FDECEA"></span>#FDECEA</td><td><span class="sw" style="background:#FDECEA"></span>#FDECEA</td></tr>
+  <tr><td><code>status.redBorder</code></td><td><span class="sw" style="background:#E5A39D"></span>#E5A39D</td><td><span class="sw" style="background:#E5A39D"></span>#E5A39D</td></tr>
+</table>
+<p>The status colors are the same in both themes. They differ only between dark and light.</p>
+
+<h3>Roles with a value in one mode only</h3>
+<table>
+  <tr><th>Token</th><th>Blueprint</th><th>Daylight, Graphite, Graphite Light</th></tr>
+  <tr><td><code>bg.selected</code></td><td><span class="sw" style="background:#1A2647"></span>#1A2647</td><td>No value. Gap.</td></tr>
+  <tr><td><code>text.onAccent</code></td><td><span class="sw" style="background:#06142E"></span>#06142E</td><td>No value. Gap.</td></tr>
+  <tr><td><code>text.disabled</code></td><td><span class="sw" style="background:#7482A8"></span>#7482A8</td><td>No value. Gap.</td></tr>
+  <tr><td><code>link.quiet</code></td><td><span class="sw" style="background:#BCC6E0"></span>#BCC6E0</td><td>No value. Gap.</td></tr>
+</table>
+<p>An implementer must not invent these twelve values. See section 15, question 6.</p>
+
+<h3>Usage rules</h3>
+<table>
+  <tr><th>Token</th><th>Use</th></tr>
+  <tr><td><code>bg.page</code></td><td>The page ground. Also the fill of an input that is inside a table.</td></tr>
+  <tr><td><code>bg.bar</code></td><td>The top bar.</td></tr>
+  <tr><td><code>bg.panel</code></td><td>Cards, tables, lists, and inputs that are not in a table.</td></tr>
+  <tr><td><code>border.default</code></td><td>Divides rows and outlines panels.</td></tr>
+  <tr><td><code>border.strong</code></td><td>Outlines inputs and buttons. The rule below a section heading.</td></tr>
+  <tr><td><code>text.default</code></td><td>Body text and headings.</td></tr>
+  <tr><td><code>text.secondary</code></td><td>Summary text.</td></tr>
+  <tr><td><code>text.muted</code></td><td>Labels, captions, and metadata.</td></tr>
+  <tr><td><code>link.default</code>, <code>link.hover</code></td><td>Links.</td></tr>
+  <tr><td><code>link.quiet</code></td><td>Title links in the "Filtered out" list.</td></tr>
+  <tr><td><code>accent</code></td><td>The logo mark, the current page underline, the primary button fill, the uppercase label on the Briefing page, and the fill of a dollar bar.</td></tr>
+  <tr><td><code>text.onAccent</code></td><td>Text on an <code>accent</code> fill.</td></tr>
+  <tr><td><code>bg.selected</code></td><td>The current side menu entry and the selected provider row.</td></tr>
+  <tr><td><code>text.disabled</code></td><td>A disabled button.</td></tr>
+  <tr><td><code>status.green</code>, <code>status.amber</code>, <code>status.red</code></td><td>The fill of a status mark. A mark always has a text label next to it.</td></tr>
+  <tr><td><code>status.amber</code></td><td>Also the text and border of "changed" and "at the limit".</td></tr>
+  <tr><td><code>status.redText</code></td><td>Error text on <code>bg.page</code> and <code>bg.panel</code>.</td></tr>
+  <tr><td><code>status.redTextStrong</code></td><td>Error text and links on <code>status.redBg</code>.</td></tr>
+  <tr><td><code>status.redBg</code> with a <code>status.red</code> border</td><td>A page-level error panel.</td></tr>
+  <tr><td><code>status.redBg</code> with a <code>status.redBorder</code> border</td><td>The error box inside a station row.</td></tr>
+</table>
+<p><b>Accent as text.</b> <code>accent</code> is used as text only for the uppercase label, at 12 px. Paragraph text never uses <code>accent</code>. Links use the link tokens.</p>
+
+<h2>5. Spacing, radius, elevation</h2>
+<h3>Spacing</h3>
+<p>The mockups define no named scale. These are the literal gap and padding values, in px: 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 64.</p>
+<h3>Radius</h3>
+<table>
+  <tr><th>Name</th><th>Value</th><th>Use</th></tr>
+  <tr><td>control</td><td>6px</td><td>Buttons, inputs, selects, menu entries, detail boxes</td></tr>
+  <tr><td>panel</td><td>8px</td><td>Cards, tables, list boxes, notices, error panels</td></tr>
+  <tr><td>bar</td><td>4px</td><td>Dollar bars and quota bars</td></tr>
+  <tr><td>pill</td><td>999px</td><td>Badges</td></tr>
+  <tr><td>statusRed</td><td>2px</td><td>The red square mark</td></tr>
+  <tr><td>dot</td><td>50%</td><td>Round marks</td></tr>
+</table>
+<h3>Sizes</h3>
+<table>
+  <tr><th>Name</th><th>Value</th></tr>
+  <tr><td>Minimum hit size</td><td>44px</td></tr>
+  <tr><td>Content maximum width</td><td>1120px</td></tr>
+  <tr><td>Bar height</td><td>8px</td></tr>
+  <tr><td>Status mark</td><td>10px</td></tr>
+  <tr><td>Change mark and menu error mark</td><td>8px</td></tr>
+  <tr><td>Logo mark</td><td>26px</td></tr>
+  <tr><td>Chevron</td><td>16px</td></tr>
+  <tr><td>Rank column</td><td>36px</td></tr>
+  <tr><td>Limit input</td><td>96px</td></tr>
+  <tr><td>Text measures</td><td>60ch, 62ch, 70ch, 78ch</td></tr>
+</table>
+<h3>Elevation</h3>
+<p>None. The pages use no shadows.</p>
+
+<h2>6. Typography</h2>
+<table>
+  <tr><th>Family</th><th>Weights</th><th>Fallback</th></tr>
+  <tr><td>Space Grotesk</td><td>500, 600</td><td>system-ui, sans-serif</td></tr>
+  <tr><td>Inter</td><td>400, 500, 600</td><td>system-ui, sans-serif</td></tr>
+  <tr><td>JetBrains Mono</td><td>400</td><td>ui-monospace, monospace</td></tr>
+</table>
+<table>
+  <tr><th>Role</th><th>Font, size / weight</th><th>Use</th></tr>
+  <tr><td>Wordmark</td><td>Space Grotesk 20 / 600, letter spacing 0.02em</td><td>"Switchyard" in the top bar</td></tr>
+  <tr><td>Report date</td><td>Space Grotesk 40 / 600, line height 1.1</td><td>The h1 of the Briefing page</td></tr>
+  <tr><td>Page title</td><td>Space Grotesk 36 / 600, line height 1.1</td><td>The h1 of Status and Configuration</td></tr>
+  <tr><td>Weather value</td><td>Space Grotesk 56 / 500, line height 1</td><td>The temperature</td></tr>
+  <tr><td>Section heading</td><td>Space Grotesk 24 / 600</td><td>Station sections, "Stations", "Dollars this month"</td></tr>
+  <tr><td>Card heading</td><td>Space Grotesk 22 / 600</td><td>"Since this morning"</td></tr>
+  <tr><td>Minor heading</td><td>Space Grotesk 18 / 600 and 16 / 600</td><td>"Filtered out", "Weather"</td></tr>
+  <tr><td>Report text</td><td>Inter 18 / 400, line height 1.55</td><td>The morning report paragraph</td></tr>
+  <tr><td>Item title</td><td>Inter 17 / 600</td><td>Item links, station names on Status</td></tr>
+  <tr><td>Sub heading</td><td>Inter 16 / 600</td><td>h3 in forms, error panel headings, "Since this morning" item titles</td></tr>
+  <tr><td>Body</td><td>Inter 15 / 400, line height 1.5</td><td>Default text</td></tr>
+  <tr><td>Value</td><td>JetBrains Mono 14 / 400</td><td>Times, counts, model IDs, dollar values</td></tr>
+  <tr><td>Error line</td><td>JetBrains Mono 13 / 400</td><td>Lines in error panels and detail boxes, IDs in lists</td></tr>
+  <tr><td>Caption</td><td>Inter 13 / 400</td><td>Metadata, field labels, help text</td></tr>
+  <tr><td>Small</td><td>Inter 12 / 400</td><td>Definition labels, badges, field notes</td></tr>
+  <tr><td>Code label</td><td>JetBrains Mono 12 / 400</td><td>Section keys such as <code>[stations.video]</code>, time stamps</td></tr>
+  <tr><td>Uppercase label</td><td>JetBrains Mono 12 / 400, letter spacing 0.12em, uppercase</td><td>"Morning report · built 7:00 AM", side menu group names</td></tr>
+</table>
+<p><b>Muted ladder.</b> The pages use no opacity for text. The three steps are tokens: <code>text.default</code>, <code>text.secondary</code>, <code>text.muted</code>.</p>
+
+<h2>7. Icons</h2>
+<p>There is no icon library. The pages have three inline SVG icons with a 2 px stroke and round caps.</p>
+<table>
+  <tr><th>Icon</th><th>Size</th><th>Color</th><th>Use</th></tr>
+  <tr><td>Logo mark: two rails with one switch line and two nodes</td><td>26px</td><td><code>accent</code></td><td>The top bar</td></tr>
+  <tr><td>Chevron left</td><td>16px</td><td>Text color of its button</td><td>The "previous day" button</td></tr>
+  <tr><td>Chevron right</td><td>16px</td><td>Text color of its button</td><td>The "next day" button</td></tr>
+</table>
+<p>Reserved icons: none.</p>
+
+<h2>8. The application shell</h2>
+<p>The three pages share one shell. Each page is fluid and scrolls. The desktop frames are 1360 px wide. The phone frames are 390 px wide.</p>
+<table>
+  <tr><th>Region</th><th>Spec</th></tr>
+  <tr><td>Page ground</td><td>Fill <code>bg.page</code>. Minimum height of the full window.</td></tr>
+  <tr><td>Top bar</td><td>Fill <code>bg.bar</code>. Bottom border 1 px <code>border.default</code>. Padding 12 px top and bottom, 32 px left and right. Its content wraps on a narrow window.</td></tr>
+  <tr><td>Top bar content</td><td>Left to right: the logo mark and the wordmark with a 10 px gap, then the page links. The gap between the two groups is 32 px.</td></tr>
+  <tr><td>Page links</td><td>Briefing, Status, Configuration. Each link is 44 px high with 14 px left and right padding. The gap between links is 4 px.</td></tr>
+  <tr><td>Current page link</td><td><code>text.default</code> at weight 600, with a 2 px bottom border in <code>accent</code>.</td></tr>
+  <tr><td>Other page links</td><td><code>text.muted</code>.</td></tr>
+  <tr><td>Content column</td><td>Maximum width 1120 px, centered. Padding 32 px top, 24 px left and right, 64 px bottom.</td></tr>
+  <tr><td>Footer bar, side rail, status bar</td><td>None.</td></tr>
+</table>
+
+<h2>9. Screens</h2>
+
+<h3>9.1 Briefing</h3>
+<p class="meta">Frames: Main, Briefing-AllGreen, Briefing-EarlyMorning, Briefing-SkippedUpdate, Briefing-Fallback, Briefing-Phone. This page shows the digest.</p>
+<p>The content column is a vertical stack with a 36 px gap. The parts are in this order. The order of parts 4 and 5 follows the plan. The mockups draw part 5 above part 4.</p>
+<h4>1. Date control</h4>
+<ul>
+  <li>Place: the right end of the top bar.</li>
+  <li>Parts: a "previous day" button (44 x 44 px), a date input (44 px high, JetBrains Mono 14), and a "next day" button (44 x 44 px). The gaps are 8 px.</li>
+  <li>Buttons and input: fill <code>bg.panel</code>, border 1 px <code>border.strong</code>, radius 6 px.</li>
+  <li>On the current day, the "next day" button is disabled: text <code>text.disabled</code>, border <code>border.default</code>.</li>
+</ul>
+<h4>2. Notice</h4>
+<ul>
+  <li>Shown only when a station is red.</li>
+  <li>Fill <code>status.redBg</code>, border 1 px <code>status.red</code>, radius 8 px, padding 14 px by 18 px.</li>
+  <li>Content: a 12 px round <code>status.red</code> dot, one sentence with the station name in bold, and the link "Open the status page".</li>
+  <li>The link is <code>status.redTextStrong</code> at weight 600.</li>
+</ul>
+<h4>3. Top row</h4>
+<p>Two parts with a 24 px gap. They wrap on a narrow window.</p>
+<ul>
+  <li><b>Morning report</b>, the wide part, minimum 560 px. A vertical stack with a 16 px gap: the uppercase label in <code>accent</code>, the report date, the report paragraph (maximum 62 characters wide), the top items list, and a count line in Caption <code>text.muted</code>.</li>
+  <li><b>Top items list.</b> One row for each item. 12 px padding top and bottom. 1 px <code>border.default</code> between rows. Each row has the station name (Code label, <code>text.muted</code>, 64 px wide) and the item link at weight 500.</li>
+  <li><b>Weather card</b>, the narrow part, minimum 260 px. Fill <code>bg.panel</code>, border 1 px <code>border.default</code>, radius 8 px, padding 20 px, 12 px gap.</li>
+  <li>The weather card holds the heading and the location, the temperature with the condition, a row of three values (High, Low, Rain) above a 1 px rule, and a pull time line.</li>
+</ul>
+<h4>4. Station sections: GitHub, News room, Video</h4>
+<ul>
+  <li><b>Section header.</b> The heading, a status mark with its label (Caption), an optional badge, and a count with the last run time at the right (Code label). 12 px bottom padding and a 1 px <code>border.strong</code> rule.</li>
+  <li><b>Item row.</b> A grid with a 36 px rank column and a content column. 12 px column gap. 18 px padding top and bottom. A 1 px <code>border.default</code> rule below.</li>
+  <li>The rank is two digits in JetBrains Mono 14 <code>text.muted</code>.</li>
+  <li>The content is a title link (Item title), a metadata line (Caption, <code>text.muted</code>), and a summary (<code>text.secondary</code>, maximum 78 characters wide).</li>
+  <li><b>Badge.</b> Small text, padding 2 px by 8 px, radius 999 px, 1 px border.</li>
+  <li>"Backup model did the last run" and "From title and description" use <code>status.amber</code> for text and border.</li>
+  <li>The mockups also draw a "Pre-release" badge on a GitHub item. The user removed the badge and the concept. Do not build it. The app does not store or show if a release is a pre-release. Each release is a normal item.</li>
+  <li>The metadata line of a video item shows the length of the video in minutes.</li>
+  <li>"From transcript" uses <code>border.strong</code> and <code>text.secondary</code>.</li>
+</ul>
+<h4>Video item controls</h4>
+<ul>
+  <li>A control row with a 12 px gap that wraps.</li>
+  <li>Parts: the Keep and Pass buttons, a "Reason (optional)" text input (minimum 240 px), and a "Channel rating" select (200 px) with the options Exclude, Medium, High.</li>
+  <li>Keep and Pass: 44 px high, 18 px left and right padding, radius 6 px, weight 600.</li>
+  <li>Not chosen: no fill, border 1 px <code>border.strong</code>, text <code>text.default</code>.</li>
+  <li>Chosen: fill <code>accent</code>, border <code>accent</code>, text <code>text.onAccent</code>.</li>
+</ul>
+<h4>5. "Since this morning" card</h4>
+<ul>
+  <li>Fill <code>bg.panel</code>, border 1 px <code>border.default</code>, radius 8 px, padding 20 px by 24 px.</li>
+  <li>Header: the heading at the left and a time stamp at the right.</li>
+  <li>Each item has 14 px padding and a 1 px top rule.</li>
+  <li>An item holds a title link (16 / 600), a metadata line (Caption, <code>text.muted</code>), and a summary (<code>text.secondary</code>, maximum 78 characters wide).</li>
+</ul>
+<h4>6. "Filtered out" list</h4>
+<ul>
+  <li>Heading (Minor heading 18) with a caption.</li>
+  <li>Each row is 44 px high with a 1 px <code>border.default</code> rule.</li>
+  <li>A row has the station name (Code label, 64 px wide) and the title link in <code>link.quiet</code>.</li>
+</ul>
+<h4>7. Footer line</h4>
+<p>One line in Caption <code>text.muted</code>.</p>
+<h4>States</h4>
+<table>
+  <tr><th>Frame</th><th>State</th></tr>
+  <tr><td>Main</td><td>The notice names the Video station. The Video section header has a <code>status.red</code> square mark and the label "Red · 4 videos wait" in <code>status.redText</code>. The 11 AM update is done.</td></tr>
+  <tr><td>Briefing-AllGreen</td><td>No notice. The Video section header has the green mark.</td></tr>
+  <tr><td>Briefing-EarlyMorning</td><td>The card has the stamp "First update 11:00 AM". One paragraph in <code>text.muted</code>: "No new items yet. Items that arrive after 7:00 AM show here at 11:00 AM."</td></tr>
+  <tr><td>Briefing-SkippedUpdate</td><td>The card has the stamp "11:00 AM update skipped · next update 3:00 PM". One paragraph gives the reason.</td></tr>
+  <tr><td>Briefing-Fallback</td><td>The notice names the digest station. The uppercase label reads "Morning list · built 7:00 AM by plain code" in <code>status.amber</code>. There is no report paragraph and no top items list. The station sections do not change.</td></tr>
+  <tr><td>Briefing-Phone</td><td>390 px wide. The top bar wraps to three rows. The top row, the control row of each video, and all header rows stack.</td></tr>
+</table>
+
+<h3>9.2 Status</h3>
+<p class="meta">Frames: Status-Blueprint, Status-Daylight, Status-Graphite, Status-GraphiteLight, Status-Phone.</p>
+<p>The content column is a vertical stack with a 36 px gap.</p>
+<h4>1. Title row</h4>
+<ul>
+  <li>Left: the page title with one caption line.</li>
+  <li>Right: a legend with the count of green, amber, and red stations, and the time the state was written (Code label).</li>
+  <li>Legend marks are 10 px. Green is a circle. Amber is a square turned 45 degrees. Red is a square with a 2 px radius.</li>
+</ul>
+<h4>2. Configuration error panel</h4>
+<ul>
+  <li>Shown only when the configuration has an error.</li>
+  <li>Fill <code>status.redBg</code>, border 1 px <code>status.red</code>, radius 8 px, padding 16 px by 20 px.</li>
+  <li>Content: a heading with the error count (16 / 600), the link "Open the configuration page", and one line for each error.</li>
+  <li>Each error line is JetBrains Mono 13: the file and line in <code>status.redTextStrong</code>, then the message.</li>
+</ul>
+<h4>3. "Stations" section</h4>
+<ul>
+  <li>Section heading with a 1 px <code>border.strong</code> rule.</li>
+  <li>One row for each of the five stations. 18 px padding top and bottom. A 1 px <code>border.default</code> rule below.</li>
+  <li><b>Left part</b>, minimum 200 px: the station name (Item title), a status mark with the status and the work state (Caption), and an optional backup badge.</li>
+  <li><b>Right part</b>, minimum 480 px: five values in a grid. Columns are at least 130 px. Gaps are 8 px by 16 px.</li>
+  <li>Each value has a Small label in <code>text.muted</code> and a Value.</li>
+  <li>The five values are Last run, Next run, Waiting items, Sources, and Model.</li>
+  <li>The Digest row uses Last build, Next build, and New items for the update.</li>
+  <li>A failed value uses <code>status.redText</code>.</li>
+</ul>
+<table>
+  <tr><th>Part</th><th>Spec</th></tr>
+  <tr><td>Detail box</td><td>Shown when a source or a model failed. Padding 10 px by 14 px, radius 6 px, JetBrains Mono 13, 4 px gap between lines.</td></tr>
+  <tr><td>Detail box on a station that is not red</td><td>Fill <code>bg.panel</code>, border <code>border.default</code>.</td></tr>
+  <tr><td>Detail box on a red station</td><td>Fill <code>status.redBg</code>, border <code>status.redBorder</code>.</td></tr>
+  <tr><td>Waiting list, on a red station</td><td>A Small label, then one row for each waiting item. Each row is 44 px high with a 1 px rule, the title link, and the source with the time (Caption, <code>text.muted</code>).</td></tr>
+</table>
+<h4>4. "Dollars this month" section</h4>
+<ul>
+  <li>Section heading with a caption.</li>
+  <li><b>Table</b> in a box that scrolls sideways on a narrow window. Fill <code>bg.panel</code>, border 1 px <code>border.default</code>, radius 8 px. Minimum table width 720 px.</li>
+  <li>Columns: Service, Used, Of the limit (34 percent of the width), Robot, Price date.</li>
+  <li>Header cells: Small <code>text.muted</code>, padding 12 px by 16 px.</li>
+  <li>Body cells: padding 14 px by 16 px, with a 1 px rule.</li>
+  <li><b>Dollar bar.</b> 8 px high, radius 4 px, track <code>border.default</code>, fill <code>accent</code>. The limit follows it in <code>text.muted</code>.</li>
+  <li><b>A service at its limit.</b> The used value and the full bar are <code>status.amber</code>. A Small line in <code>status.amber</code> below the bar says which model does the work and until which date.</li>
+  <li><b>Quota row</b> below the table. Fill <code>bg.panel</code>, border, radius 8 px, padding 14 px by 16 px. It has a label at weight 600, the used units, a bar, the total, and a caption.</li>
+</ul>
+<h4>States</h4>
+<p>One state is drawn: 1 configuration error, Video red, 1 feed failed, a backup badge, and DeepSeek at its limit. It is drawn in four theme modes and at 390 px. Section 15 lists the states that are not drawn.</p>
+
+<h3>9.3 Configuration</h3>
+<p class="meta">Frames: Configuration, Configuration-CheckFailed, Configuration-Weather, Configuration-GitHub, Configuration-News, Configuration-Digest, Configuration-Providers, Configuration-Transcripts, Configuration-Phone.</p>
+<p>The content column is a vertical stack with a 28 px gap.</p>
+<h4>1. Title row</h4>
+<ul>
+  <li>Left: the page title with one caption line.</li>
+  <li>Right, with a 12 px gap: the save state, the "Discard" button, and the "Check and save" button.</li>
+</ul>
+<table>
+  <tr><th>Part</th><th>Spec</th></tr>
+  <tr><td>Save state, no changes</td><td>"No changes" in Caption <code>text.muted</code>.</td></tr>
+  <tr><td>Save state, changes</td><td>"2 changes not saved" in <code>status.amber</code> with a 10 px round dot.</td></tr>
+  <tr><td>Save state, failed check</td><td>"Check failed. Nothing was saved." in <code>status.redText</code> with a 10 px <code>status.red</code> square.</td></tr>
+  <tr><td>"Discard"</td><td>44 px high, 18 px padding, no fill, border 1 px <code>border.strong</code>, radius 6 px, weight 600.</td></tr>
+  <tr><td>"Check and save"</td><td>The same size. Fill and border <code>accent</code>. Text <code>text.onAccent</code>.</td></tr>
+</table>
+<h4>2. Body row</h4>
+<p>A side menu and a content area with a 32 px gap. On a narrow window the menu is above the content.</p>
+<ul>
+  <li><b>Side menu</b>, minimum 200 px wide. Two groups, each with an uppercase label.</li>
+  <li>"Stations": Weather, GitHub, News room, Video, Digest.</li>
+  <li>"Services": Model providers, Transcripts.</li>
+  <li>Each entry is 44 px high with 12 px left and right padding and radius 6 px. The gap between entries is 2 px.</li>
+  <li>The current entry has fill <code>bg.selected</code>, <code>text.default</code>, and weight 600. The other entries have <code>text.secondary</code>.</li>
+  <li>Marks at the right end of an entry: an 8 px round <code>status.amber</code> dot for changes that are not saved, and an 8 px <code>status.red</code> square (radius 2 px) for an error.</li>
+  <li>Each entry opens a page that shows only its own section.</li>
+</ul>
+<h4>3. Section</h4>
+<p>The section is in the content area, minimum 560 px wide. It is a vertical stack with a 20 px gap.</p>
+<table>
+  <tr><th>Part</th><th>Spec</th></tr>
+  <tr><td>Section header</td><td>Section heading and the TOML key in Code label <code>text.muted</code>. A 1 px <code>border.strong</code> rule and 12 px bottom padding.</td></tr>
+  <tr><td>Field grid</td><td>Columns of at least 240 px. Gaps of 16 px by 20 px. A field is a Caption label in <code>text.muted</code>, 4 px above an input.</td></tr>
+  <tr><td>Input and select</td><td>44 px high, 12 px left and right padding, fill <code>bg.panel</code>, border 1 px <code>border.strong</code>, radius 6 px.</td></tr>
+  <tr><td>Text area</td><td>10 px by 12 px padding and 3 rows.</td></tr>
+  <tr><td>Changed field</td><td>Border <code>status.amber</code> and a Small line in <code>status.amber</code> with the saved value.</td></tr>
+  <tr><td>Field with an error</td><td>Border <code>status.red</code> and a Small line in <code>status.redText</code> with the message.</td></tr>
+  <tr><td>List heading</td><td>16 / 600, with a count at the right (Code label), for example "2 of 100".</td></tr>
+  <tr><td>List box</td><td>Fill <code>bg.panel</code>, border 1 px <code>border.default</code>, radius 8 px.</td></tr>
+  <tr><td>List row</td><td>Padding 6 px 8 px 6 px 16 px. A name at weight 500, an address in JetBrains Mono 13 <code>text.muted</code>, and a "Remove" text button (44 px high, <code>status.redText</code>).</td></tr>
+  <tr><td>Channel row</td><td>The same row with the channel name only. The channel ID does not show. The mockups draw the ID. The user removed it.</td></tr>
+  <tr><td>Add row</td><td>Below the list: one input and an "Add" button in the style of "Discard".</td></tr>
+  <tr><td>Note</td><td>One paragraph in Caption <code>text.muted</code>, maximum 70 characters wide.</td></tr>
+</table>
+<h4>Sections</h4>
+<table>
+  <tr><th>Menu entry</th><th>TOML key</th><th>Content</th></tr>
+  <tr><td>Weather</td><td><code>[stations.weather]</code></td><td>Schedule, Latitude, Longitude, and a note. No model fields.</td></tr>
+  <tr><td>GitHub</td><td><code>[stations.github]</code></td><td>Schedule, Provider, Model, Backup provider, Interest note, Repositories list, and a note about the token.</td></tr>
+  <tr><td>News room</td><td><code>[stations.news]</code></td><td>Schedule, Provider, Model, Backup provider, Interest note, Feeds list, and a note.</td></tr>
+  <tr><td>Video</td><td><code>[stations.video]</code></td><td>Schedule, Provider, Model, Backup provider, Interest note, Channels list.</td></tr>
+  <tr><td>Digest</td><td><code>[stations.digest]</code></td><td>Provider, Model, Backup provider. A read-only box shows the build times, the update skip rule, and the days that digests stay.</td></tr>
+  <tr><td>Model providers</td><td><code>[providers]</code></td><td>A note, the provider table, and the price table for the selected provider.</td></tr>
+  <tr><td>Transcripts</td><td><code>[apify]</code></td><td>Apify actor, Limit for each month, and a note.</td></tr>
+</table>
+<ul>
+  <li><b>Read-only box</b> (Digest): fill <code>bg.panel</code>, border, radius 8 px, padding 14 px by 16 px.</li>
+  <li><b>Provider table</b>: in a box that scrolls sideways. Minimum table width 620 px. Columns: Provider, Key, Limit for each month, Models.</li>
+  <li><b>Key cell</b>: "Found" with a green dot, "Not set" with a red square, or "No key". The mockups show the text "Not in .env". The keys moved out of <code>.env</code> on November 23, 2026, so the text is "Not set".</li>
+  <li><b>Limit cell</b>: a number input, 96 px wide, with a "$" before it. An input inside a table has fill <code>bg.page</code>.</li>
+  <li><b>Selected provider row</b>: fill <code>bg.selected</code>.</li>
+  <li><b>Price table</b>: columns Model ID, Input price, Output price, and Price date. An "Add model" button is below it.</li>
+  <li><b>Channels list</b>: each row shows the channel name. <code>config.toml</code> holds the channel ID. The add input accepts a channel ID or a channel link.</li>
+</ul>
+<h4>States</h4>
+<table>
+  <tr><th>Frame</th><th>State</th></tr>
+  <tr><td>Configuration</td><td>Video station. Two changed fields, Backup provider and Interest note. The Video menu entry has the amber mark.</td></tr>
+  <tr><td>Configuration-CheckFailed</td><td>An error panel is above the body row. The Schedule field shows the error form. The "Model providers" menu entry has the red mark.</td></tr>
+  <tr><td>Configuration-Weather, -GitHub, -News, -Digest, -Transcripts</td><td>No changes.</td></tr>
+  <tr><td>Configuration-Providers</td><td>No changes. The DeepSeek key is missing.</td></tr>
+  <tr><td>Configuration-Phone</td><td>390 px wide. The menu stacks above the section. The field grid has one column.</td></tr>
+</table>
+<p><b>Error panel of the failed check.</b> Fill <code>status.redBg</code>, border 1 px <code>status.red</code>, radius 8 px, padding 16 px by 20 px. It has a heading (16 / 600) and one line for each error in JetBrains Mono 13. Each line has a link in <code>status.redTextStrong</code> with the TOML key and the line number, then the message. The link goes to the field or the page with the error.</p>
+
+<h2>10. Cross-cutting interaction contracts</h2>
+<ol>
+  <li>The Briefing page accepts video ratings and channel ratings.</li>
+  <li>The Status page takes no input.</li>
+  <li>A change on the Configuration page is not saved until the user selects "Check and save". The app checks all values before it writes the file.</li>
+  <li>When the check fails, the app saves nothing.</li>
+  <li>Each entry in the Configuration side menu shows only its own section.</li>
+  <li>No page shows a provider key or the GitHub token. The Model providers page shows only if each key is present.</li>
+  <li>A status is never shown by color alone. Each mark has a text label, and the three marks have different shapes.</li>
+</ol>
+<p>The mockups are static. The handoff states no timings, no keyboard map, and no drag and drop.</p>
+
+<h2>11. Motion and interaction states</h2>
+<ul>
+  <li>Motion: none. The pages draw no motion and state no durations.</li>
+  <li>Reduced motion: no rule is necessary, because the pages have no motion.</li>
+  <li>Hover, focus, and pressed states: not drawn. This is a gap. See section 15.</li>
+  <li>Link hover has a token, <code>link.hover</code>.</li>
+  <li>Keyboard map: none stated. The controls are standard elements, so the browser defaults apply.</li>
+</ul>
+
+<h2>12. Accessibility</h2>
+<ul>
+  <li>All text roles are at 4.5 to 1 or more on <code>bg.page</code> and <code>bg.panel</code> in all four modes.</li>
+  <li>The lowest text pair is <code>status.amber</code> in the light modes, at 4.9 to 1 on <code>bg.page</code>.</li>
+  <li><code>text.muted</code> on <code>bg.page</code> is 9.2 to 1 in Blueprint, 5.9 to 1 in Daylight, 8.2 to 1 in Graphite, and 5.9 to 1 in Graphite Light.</li>
+  <li><code>status.green</code> in the light modes is 3.8 to 1 on <code>bg.page</code>. It is only the fill of a mark. The label next to it is in a text color.</li>
+  <li><code>text.disabled</code> is 4.5 to 1 on <code>bg.panel</code> in Blueprint.</li>
+  <li>Minimum hit size: 44 px for all buttons, links in bars and menus, inputs, and list rows.</li>
+  <li>Controls are real <code>button</code>, <code>a</code>, <code>input</code>, <code>select</code>, and <code>textarea</code> elements. Each input has a label. Icon buttons have an <code>aria-label</code>.</li>
+  <li>Focus style: not drawn. An implementer must keep the browser focus ring until a style is designed.</li>
+</ul>
+
+<h2>13. State sketch</h2>
+<p>This is the data that each page needs to draw itself. The data model is in <code>docs/mvp-plan.html</code>, section 4.</p>
+<pre><code>Shell
+  current_page: briefing | status | configuration
+  theme: blueprint | graphite        (default not decided)
+  mode: dark | light                 (default not decided)
+
+Briefing
+  date, is_today
+  notice: none | { station_name }
+  report: { label, built_at, built_by: robot | plain_code, text?, top_items[]?, count_line }
+  weather: { location, temperature, condition, high, low, rain, pulled_at }
+  since_morning: { stamp, state: empty | skipped | items, reason?, items[] }
+  sections[]: { station, status, status_label, badge?, count, last_run, items[] }
+    item: { rank, title, link, metadata, summary, badges[] }   (video metadata includes the length)
+    video item, in addition: { rating: none | keep | pass, reason, channel_rating: exclude | medium | high }
+  filtered_out[]: { station, title, link }
+  footer_line
+
+Status
+  written_at, counts: { green, amber, red }
+  config_errors[]: { file, line, message }
+  stations[]: { name, status, work_state, backup_badge, values[5], failed_values[],
+                detail_lines[], waiting_items[] }
+  dollars[]: { service, used, limit, at_limit, replacement_note?, robot_state, price_date }
+  quota: { label, used, total, caption }
+
+Configuration
+  current_entry
+  save_state: no_changes | { changes: n } | check_failed
+  menu_marks: { entry: none | changed | error }
+  errors[]: { toml_key, line, message, target }
+  section: { heading, toml_key, fields[], lists[], notes[] }
+    field: { label, value, saved_value?, error? }
+    list:  { heading, count, limit, rows[]: { name, address? } }   (a channel row has the name only)
+  providers[]: { name, key_state: found | missing | no_key, limit, models[] }
+  prices[]: { model_id, input_price, output_price, price_date }</code></pre>
+
+<h2>14. Assets</h2>
+<table>
+  <tr><th>Asset</th><th>Source and license</th><th>State</th></tr>
+  <tr><td>Space Grotesk, Inter, JetBrains Mono</td><td>Google Fonts, SIL Open Font License 1.1</td><td>The app stores the font files in the project and serves them itself. The pages need no network. This follows <code>docs/architecture.html</code>, where the map library is also stored in the project. <code>dev-ui-update</code> proposed this rule.</td></tr>
+  <tr><td>Three inline SVG icons</td><td>Drawn for these mockups</td><td>They are in the mockup files. The app holds them inline.</td></tr>
+  <tr><td>Images</td><td>None</td><td>Does not apply</td></tr>
+  <tr><td><code>support.js</code></td><td>The runtime of the canvas tool</td><td>It is not in the bundle, and the app does not need it.</td></tr>
+</table>
+
+<h2>15. Not yet designed</h2>
+<h3>Gaps</h3>
+<ol>
+  <li>The map. <code>docs/robot-hub-network.html</code> holds its design.</li>
+  <li>The Briefing page and the Configuration page in Daylight, Graphite, and Graphite Light. Only the Status page is drawn in those three modes.</li>
+  <li>Token values for <code>bg.selected</code>, <code>text.onAccent</code>, <code>text.disabled</code>, and <code>link.quiet</code> in Daylight, Graphite, and Graphite Light.</li>
+  <li>A control that changes the theme or the mode.</li>
+  <li>A past digest, and the state after the 90 days.</li>
+  <li>The Briefing page with no items in a station section, and with a station that is amber.</li>
+  <li>The Status page with no configuration error, with all stations green, and with an amber station.</li>
+  <li>The Status page when the local model server is unavailable.</li>
+  <li>Model providers and Transcripts with changes or errors.</li>
+  <li>Price tables for OpenAI, OpenRouter, and DeepSeek. Only the Anthropic table is drawn.</li>
+  <li>The state after a good save.</li>
+  <li>Hover, focus, and pressed states for all controls.</li>
+  <li>Loading states.</li>
+  <li>The state pages at phone width. Only the three base pages are drawn at 390 px.</li>
+</ol>
+<h3>Open questions</h3>
+<ol>
+  <li>Closed. The fidelity is "almost final". See section 1.</li>
+  <li>Partly closed. The default is Blueprint. Open: where does the user change the theme and the mode? No control is designed.</li>
+  <li>Closed. The app stores the three fonts in the project. See section 14.</li>
+  <li>Closed for the requirement. The Configuration page keeps the comments in <code>config.toml</code> when it saves. The user decided this on November 23, 2026. An amendment run of <code>dev-architecture</code> decides the method.</li>
+  <li>Closed. The user moved the Configuration page into the MVP on November 23, 2026.</li>
+  <li>Open. Which values do the four Blueprint-only roles get in the other three modes? The designer decides. Until then, only Blueprint can be built in full.</li>
+</ol>
+<h3>Details that go past the plan</h3>
+<p>The bundle lists 19 details that the plan does not state. The user decided each one on November 23, 2026.</p>
+<table>
+  <tr><th>#</th><th>Detail</th><th>Decision</th></tr>
+  <tr><td>1</td><td>The digest page has the name "Briefing".</td><td>Confirmed</td></tr>
+  <tr><td>2</td><td>The Status page has a "Robot" column.</td><td>Confirmed</td></tr>
+  <tr><td>3</td><td>The Status page has an "Apify transcripts" row and a "YouTube API quota today" row.</td><td>Confirmed</td></tr>
+  <tr><td>4</td><td>The Status page shows the time the state was written and the station counts.</td><td>Confirmed</td></tr>
+  <tr><td>5</td><td>The Status page shows a failed source and a failed main model in a detail box on a green station.</td><td>Confirmed</td></tr>
+  <tr><td>6</td><td>Status marks have three shapes.</td><td>Confirmed</td></tr>
+  <tr><td>7</td><td>The Briefing page opens past digests with a date input and two day buttons.</td><td>Confirmed</td></tr>
+  <tr><td>8</td><td>Each station section shows the station status, the last run time, and the backup badge.</td><td>Confirmed</td></tr>
+  <tr><td>9</td><td>A GitHub item shows a "Pre-release" badge. A video item shows its length in minutes.</td><td>The badge and the concept are removed. The app treats each release the same. The length is confirmed.</td></tr>
+  <tr><td>10</td><td>In the fallback digest, the station sections keep their summaries and their order.</td><td>Confirmed</td></tr>
+  <tr><td>11</td><td>The skipped-update state shows a text that gives the reason.</td><td>Confirmed</td></tr>
+  <tr><td>12</td><td>The Configuration page shows changed fields with the saved value, a count of changes, and a "Discard" button.</td><td>Confirmed. The plan rule of very little JavaScript stays. The architecture amendment decides the method.</td></tr>
+  <tr><td>13</td><td>The Configuration page shows a name next to each channel ID.</td><td>Changed. The row shows the name only.</td></tr>
+  <tr><td>14</td><td>The Configuration page accepts a channel link in place of a channel ID.</td><td>Confirmed</td></tr>
+  <tr><td>15</td><td>The lists show a count against the size limit.</td><td>Confirmed</td></tr>
+  <tr><td>16</td><td>The Model providers page shows if each key is set.</td><td>Confirmed</td></tr>
+  <tr><td>17</td><td>The Digest section shows the build times, the skip rule, and the 90 days as read-only values.</td><td>Confirmed</td></tr>
+  <tr><td>18</td><td>The error panel on the Configuration page links each error to its field or page.</td><td>Confirmed</td></tr>
+  <tr><td>19</td><td>A page that edits <code>config.toml</code> can remove the comments in the file.</td><td>Not permitted. The page keeps the comments.</td></tr>
+</table>
+
+<h2>16. Screen to phase map</h2>
+<p>The phase numbers are the milestone numbers in <code>docs/mvp-plan.html</code>, section 9. No <code>docs/prd.html</code> exists yet.</p>
+<table>
+  <tr><th>Screen or part</th><th>Milestone</th></tr>
+  <tr><td>Tokens, fonts, shell, top bar</td><td>2</td></tr>
+  <tr><td>Status: title row, configuration error panel, Stations section</td><td>2</td></tr>
+  <tr><td>Briefing: first page with the weather card</td><td>2</td></tr>
+  <tr><td>Status: "Dollars this month", backup badge, model failure detail</td><td>3</td></tr>
+  <tr><td>Briefing: GitHub section</td><td>3</td></tr>
+  <tr><td>Briefing: News room section</td><td>4</td></tr>
+  <tr><td>Briefing: Video section with the rating controls</td><td>5</td></tr>
+  <tr><td>Status: Apify row and YouTube quota row</td><td>5</td></tr>
+  <tr><td>Briefing: morning report, top items, "Since this morning", "Filtered out", notice, date control, fallback</td><td>6</td></tr>
+  <tr><td>Configuration: page frame, side menu, "Check and save", "Discard", error panel, Weather section</td><td>2</td></tr>
+  <tr><td>Configuration: Model providers and GitHub sections</td><td>3</td></tr>
+  <tr><td>Configuration: News room section</td><td>4</td></tr>
+  <tr><td>Configuration: Video and Transcripts sections</td><td>5</td></tr>
+  <tr><td>Configuration: Digest section</td><td>6</td></tr>
+  <tr><td>The map</td><td>1. It is outside this document.</td></tr>
+</table>
+
+</body>
+</html>

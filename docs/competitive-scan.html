@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitive Scan: Switchyard</title>
+<style>
+  :root { --bg:#07131f; --panel:#0d2030; --line:#1c3a4f; --text:#d6e6ee; --dim:#8fa9b8;
+    --cyan:#35e0e6; --green:#3ddc84; --amber:#ffb84d; --red:#ff5c5c; --grey:#6c7f8c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 80px; }
+  h1 { font-size:30px; margin:0 0 6px; }
+  .lede { color:var(--dim); margin:0 0 18px; }
+  h2 { font-size:22px; margin:44px 0 12px; padding-top:14px; border-top:1px solid var(--line); color:var(--cyan); }
+  a { color:var(--cyan); }
+  .meta, .note, .card, .legend, .tally { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 18px; margin:14px 0; }
+  .meta dl { display:grid; grid-template-columns:190px 1fr; gap:6px 14px; margin:0; }
+  .meta dt { color:var(--dim); } .meta dd { margin:0; }
+  .note h3 { margin:0 0 6px; font-size:15px; color:var(--amber); text-transform:uppercase; letter-spacing:.06em; }
+  .note ul { margin:6px 0 0; padding-left:20px; } .note li { margin:5px 0; }
+  .chip { display:inline-block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; border:1px solid var(--cyan);
+    color:var(--cyan); border-radius:999px; padding:2px 10px; margin-left:8px; vertical-align:middle; }
+  .row { padding:14px 0; border-bottom:1px solid var(--line); } .row:last-child { border-bottom:0; }
+  .name, .li-name { font-weight:600; font-size:17px; }
+  .who, .li-who { color:var(--dim); margin-top:3px; }
+  .sent, .li-sent { margin-top:5px; }
+  .why { margin-top:5px; border-left:3px solid var(--cyan); padding-left:10px; }
+  .cov { margin-top:6px; font-size:13px; color:var(--grey); font-style:italic; }
+  ol.ranked { background:var(--panel); border:1px solid var(--line); border-radius:8px; margin:14px 0; padding:4px 18px 4px 46px; }
+  ol.ranked > li { padding:14px 0; border-bottom:1px solid var(--line); } ol.ranked > li:last-child { border-bottom:0; }
+  ol.ranked > li::marker { color:var(--cyan); font-weight:700; font-size:18px; }
+  .badge { display:inline-block; font-size:12px; font-weight:600; border-radius:4px; padding:1px 8px; margin-left:8px; vertical-align:middle; }
+  .b-in { background:rgba(61,220,132,.15); color:var(--green); border:1px solid var(--green); }
+  .b-part { background:rgba(255,184,77,.15); color:var(--amber); border:1px solid var(--amber); }
+  .b-no { background:rgba(143,169,184,.12); color:var(--dim); border:1px solid var(--dim); }
+  .b-never { background:rgba(255,92,92,.12); color:var(--red); border:1px solid var(--red); }
+  .legend table, .tally table { border-collapse:collapse; width:100%; }
+  .legend td, .tally td, .tally th { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; }
+  .tally th { color:var(--dim); font-size:13px; text-transform:uppercase; letter-spacing:.05em; }
+  footer { margin-top:48px; padding-top:16px; border-top:1px solid var(--line); color:var(--dim); font-size:14px; }
+  footer ul { padding-left:20px; }
+  @media (max-width:640px) { .meta dl { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Competitive Scan: Switchyard</h1>
+<p class="lede">A self-hosted tool that pulls from sources on a schedule, summarizes new items with AI models, builds a daily digest, and shows job status on a map display.</p>
+
+<div class="meta">
+  <dl>
+    <dt>Research prepared</dt><dd>November 22, 2026</dd>
+    <dt>Later extensions</dt><dd>November 22, 2026. The interview added 3 rows to Other: dollar limits, catch-up after a restart, and past digests.</dd>
+    <dt>Coverage marked</dt><dd>November 22, 2026, against <code>docs/mvp-plan.html</code>. The phase number is the milestone number.</dd>
+    <dt>Comparables surveyed</dt><dd>Horizon, TrendRadar, auto-news, RSSBrew, Huginn, n8n, Folo, Inoreader, Glance, Pixel Agents</dd>
+    <dt>Also consulted</dt><dd>Meridian, Feedly, Readwise Reader, ChatGPT Tasks and Pulse, Mailbrew, Healthchecks.io, Uptime Kuma, Dagu, Cronicle, Homepage, Claude Office Visualizer, Munder Difflin, newreleases.io</dd>
+    <dt>Brief source</dt><dd><code>docs/robot-hub-network.html</code>, status of November 22, 2026</dd>
+    <dt>Research limits</dt><dd>Reddit blocked all page reads. This scan holds no Reddit sentiment. Sentiment comes from GitHub issues, Hacker News, vendor forums, app stores, and blogs.</dd>
+  </dl>
+</div>
+
+<div class="note">
+  <h3>How to read this</h3>
+  <ul>
+    <li>Only the Required bucket feeds MVP scope directly.</li>
+    <li>Top 10 and Other are the reviewed backlog. A later feature run takes one row at a time.</li>
+    <li>This document records what the market does. The interview decides what the MVP does.</li>
+    <li>Each sentiment line names its source. "No sentiment found" means the research found none.</li>
+  </ul>
+</div>
+
+<div class="note">
+  <h3>Market-wide signals</h3>
+  <ul>
+    <li><b>Failures hide in logs.</b> Users of auto-news, RSSBrew, Horizon, TrendRadar, and n8n found failures only in log files. None of the seven self-hosted digest tools ships a job status display.</li>
+    <li><b>Setup is hard.</b> Users of auto-news, Meridian, and Huginn report long installs and heavy dependencies. They ask for one Docker command and local operation.</li>
+    <li><b>Model output is unreliable.</b> Users report malformed JSON, empty summaries on rate limits, stale news, and dead links. Huginn, Horizon, TrendRadar, RSSBrew, auto-news, and ChatGPT show this.</li>
+    <li><b>Digests become noise.</b> Users report duplicate stories and digests that they stop reading. Horizon, TrendRadar, and n8n show this.</li>
+    <li><b>Hosted products cost more each year and can close.</b> Feedly, Folo, Inoreader, and Readwise users complain about price and paywalled AI. OpenAI retired ChatGPT Pulse in 2026.</li>
+    <li><b>Game displays divide users.</b> Some users praise the overview. Other users say the novelty ends fast and ask for a plain view. A wrong status causes distrust.</li>
+  </ul>
+</div>
+
+<div class="note">
+  <h3>Not found in any comparable</h3>
+  <ul>
+    <li>A status light for each source of a job.</li>
+    <li>A display mark that shows a backup model did the run.</li>
+    <li>One ranked digest page with a morning report and later "since this morning" updates.</li>
+    <li>The research found no user sentiment on these three items or on display burn-in.</li>
+  </ul>
+</div>
+
+<div class="legend">
+  <table>
+    <tr><td><span class="badge b-in">In MVP · P#</span></td><td>Built in the plan, at the scope the row describes.</td></tr>
+    <tr><td><span class="badge b-part">Partial · P#</span></td><td>In the plan, at a narrower scope than the market version.</td></tr>
+    <tr><td><span class="badge b-no">Not in MVP</span></td><td>In no phase. Still backlog.</td></tr>
+    <tr><td><span class="badge b-never">Never</span></td><td>Ruled out by the "never" list of the plan. Off the backlog.</td></tr>
+  </table>
+</div>
+
+<div class="tally" id="tally">
+  <table>
+    <tr><th>Bucket</th><th>Rows</th><th>In MVP</th><th>Partial</th><th>Not in MVP</th><th>Never</th></tr>
+    <tr><td>Required</td><td>10</td><td>10</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>Top 10</td><td>10</td><td>8</td><td>1</td><td>1</td><td>0</td></tr>
+    <tr><td>Other</td><td>23</td><td>8</td><td>3</td><td>12</td><td>0</td></tr>
+    <tr><td><b>Total</b></td><td><b>43</b></td><td>26</td><td>4</td><td>13</td><td>0</td></tr>
+  </table>
+</div>
+
+<h2 id="required">Required <span class="chip">Table stakes</span></h2>
+<div class="card">
+
+  <div class="row" data-coverage="in" data-phase="2">
+    <div class="name">Scheduled pulls from sources <span class="badge b-in">In MVP · P2</span></div>
+    <div class="who">All ten comparables pull on a schedule. Huginn schedules each agent. TrendRadar uses a timeline file. auto-news uses Airflow. Horizon relies on cron.</div>
+    <div class="sent"><b>Sentiment:</b> No sentiment found on the schedule itself.</div>
+    <div class="cov">Milestone 2 builds the schedule. Each station pulls at its own minute.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="4">
+    <div class="name">Feed sources (RSS and Atom) <span class="badge b-in">In MVP · P4</span></div>
+    <div class="who">Horizon, TrendRadar, auto-news, RSSBrew, Huginn, n8n, Folo, Inoreader, and Glance all read RSS feeds.</div>
+    <div class="sent"><b>Sentiment:</b> A Meridian user spent 3 hours to learn that feeds go into the database by hand (<a href="https://github.com/iliane5/meridian/issues/4">issue 4</a>).</div>
+    <div class="cov">Milestone 4 builds RSS pulls for the news room.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="2">
+    <div class="name">Memory of items already seen <span class="badge b-in">In MVP · P2</span></div>
+    <div class="who">Each run handles only new items. TrendRadar removes duplicate URLs. Feed readers such as Folo and Inoreader track read items.</div>
+    <div class="sent"><b>Sentiment:</b> An n8n user called this "a herculean cryptic task" (<a href="https://news.ycombinator.com/item?id=30058676">Hacker News, 2022</a>).</div>
+    <div class="cov">Milestone 2 builds the database. Seen links and videos stay forever.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="3">
+    <div class="name">AI summary of new items <span class="badge b-in">In MVP · P3</span></div>
+    <div class="who">Horizon, TrendRadar, auto-news, RSSBrew, Huginn, n8n, Folo, and Inoreader all summarize with a model. Glance has no AI.</div>
+    <div class="sent"><b>Sentiment:</b> In RSSBrew, 1 of 5 summaries worked for one user (<a href="https://github.com/yinan-c/RSSbrew/issues/19">issue 19</a>). An Inoreader reviewer called summaries "good enough to be useful" (<a href="https://pjordan.substack.com/p/my-trusty-rss-reader-now-has-ai-intelligence">blog</a>).</div>
+    <div class="cov">Milestone 3 builds the robot summaries. The GitHub station is first.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="3">
+    <div class="name">Model provider setup with your own key <span class="badge b-in">In MVP · P3</span></div>
+    <div class="who">Horizon supports OpenAI, Gemini, Anthropic, and a custom URL. TrendRadar uses LiteLLM for many providers. RSSBrew and Huginn accept any OpenAI-compatible endpoint. Folo permits your own key on the Plus plan.</div>
+    <div class="sent"><b>Sentiment:</b> An RSSBrew user asked for one default model for all feeds (<a href="https://github.com/yinan-c/RSSbrew/issues/8">issue 8</a>). Horizon sent a bad parameter to newer Claude models (<a href="https://github.com/Thysrael/Horizon/issues/188">issue 188</a>).</div>
+    <div class="cov">Milestone 3 builds five providers. Each station sets its provider and model in the configuration.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="4">
+    <div class="name">Filter that removes items of no interest <span class="badge b-in">In MVP · P4</span></div>
+    <div class="who">auto-news filters by interest. Horizon and TrendRadar score items against a threshold. RSSBrew and Inoreader use keyword rules. Feedly sells AI feeds on Pro+.</div>
+    <div class="sent"><b>Sentiment:</b> A Meridian user asked for technology news without politics (<a href="https://github.com/iliane5/meridian/issues/4">issue 4</a>). RSSBrew filters dropped items that matched (<a href="https://github.com/yinan-c/RSSbrew/issues/20">issue 20</a>, fixed).</div>
+    <div class="cov">Milestone 4 builds the interest note and the score. Low-score items go to a "filtered out" section.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="6">
+    <div class="name">One digest that you read in one place <span class="badge b-in">In MVP · P6</span></div>
+    <div class="who">Horizon writes a briefing. TrendRadar writes an HTML report. auto-news writes to Notion. Huginn, Inoreader, and Folo send digest emails. RSSBrew adds digest entries to a feed.</div>
+    <div class="sent"><b>Sentiment:</b> An RSSBrew user wrote "Love this project" and asked for the digest as a web page (<a href="https://github.com/yinan-c/RSSbrew/issues/24">issue 24</a>).</div>
+    <div class="cov">A first Briefing page ships in milestone 2. Milestone 6 builds the full digest.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="6">
+    <div class="name">Link from each digest item to its origin <span class="badge b-in">In MVP · P6</span></div>
+    <div class="who">Feed readers and digest tools keep the link to the original item. This is standard for the category.</div>
+    <div class="sent"><b>Sentiment:</b> ChatGPT Pulse users reported links that returned 404 and entries that looked invented (<a href="https://community.openai.com/t/what-has-chatgpt-pulse-done-to-help-you/1371024">OpenAI forum</a>).</div>
+    <div class="cov">Each digest item names its source and links to its origin.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="2">
+    <div class="name">Configuration of sources, schedules, and models <span class="badge b-in">In MVP · P2</span></div>
+    <div class="who">Glance, Homepage, and TrendRadar use YAML files. Horizon uses a JSON file from a setup wizard. Huginn, Uptime Kuma, and RSSBrew use a web UI.</div>
+    <div class="sent"><b>Sentiment:</b> Homepage ignored misspelled keys and showed no error (<a href="https://github.com/gethomepage/homepage/discussions/5896">discussion 5896</a>). 91 Uptime Kuma users voted for a configuration file (<a href="https://github.com/louislam/uptime-kuma/issues/1354">issue 1354</a>).</div>
+    <div class="cov">Milestone 2 builds one configuration file. A Configuration page in the browser also edits it. The page moved into the MVP on November 23, 2026, and has no milestone yet.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="2">
+    <div class="name">Record of each run and its error text <span class="badge b-in">In MVP · P2</span></div>
+    <div class="who">All digest tools write logs. Huginn lists events. Dagu and Cronicle keep run history with step logs. Healthchecks.io stores the text of each ping.</div>
+    <div class="sent"><b>Sentiment:</b> An auto-news user found a rate limit error only in Airflow logs. "I spent my day trying to read your scripts" (<a href="https://github.com/finaldie/auto-news/issues/88">issue 88</a>).</div>
+    <div class="cov">Milestone 2 builds the run record. The status page shows the error text.</div>
+  </div>
+
+</div>
+
+<h2 id="top10">Top 10 <span class="chip">Ranked differentiators</span></h2>
+<ol class="ranked">
+
+  <li data-coverage="in" data-phase="2">
+    <div class="li-name">Job status and failures in view without logs <span class="badge b-in">In MVP · P2</span></div>
+    <div class="li-who">No self-hosted digest tool ships it. Healthchecks.io, Uptime Kuma, and Dagu ship it for general jobs. Huginn shows an event flow diagram.</div>
+    <div class="li-sent"><b>Sentiment:</b> auto-news delivered no news and gave no sign (<a href="https://github.com/finaldie/auto-news/issues/88">issue 88</a>). The Horizon demo was stale for two days (<a href="https://github.com/Thysrael/Horizon/issues/153">issue 153</a>). TrendRadar showed a misleading error (<a href="https://github.com/sansan0/TrendRadar/issues/809">issue 809</a>). Uptime Kuma users want failed items first (<a href="https://github.com/louislam/uptime-kuma/issues/1936">issue 1936</a>). A Healthchecks user wants status on the summary page (<a href="https://github.com/healthchecks/healthchecks/issues/1348">issue 1348</a>).</div>
+    <div class="why">The complaint recurs in five digest tools and two monitors. No digest tool answers it. It is the purpose of the map.</div>
+    <div class="cov">The status page ships in milestone 2. The map ships in milestone 1. The Briefing page shows a notice for a red station.</div>
+  </li>
+
+  <li data-coverage="in" data-phase="3">
+    <div class="li-name">Recovery from bad model output: check, retry, backup model <span class="badge b-in">In MVP · P3</span></div>
+    <div class="li-who">TrendRadar ships fallback models and retries. auto-news falls back to OpenAI. Horizon, RSSBrew, Huginn, and Meridian state no fallback.</div>
+    <div class="li-sent"><b>Sentiment:</b> Models returned broken JSON in TrendRadar (<a href="https://github.com/sansan0/TrendRadar/issues/764">issue 764</a>), Horizon (<a href="https://github.com/Thysrael/Horizon/issues/10">issue 10</a>), and Huginn (<a href="https://github.com/huginn/huginn/issues/3507">issue 3507</a>). Quota errors gave empty summaries in auto-news (<a href="https://github.com/finaldie/auto-news/issues/104">issue 104</a>).</div>
+    <div class="why">Four tools show the complaint. Two tools ship a remedy. The design already names three error cases and a backup model.</div>
+    <div class="cov">Milestone 3 builds three error checks and the backup model.</div>
+  </li>
+
+  <li data-coverage="partial" data-phase="4">
+    <div class="li-name">Removal of duplicate stories about one event <span class="badge b-part">Partial · P4</span></div>
+    <div class="li-who">Horizon removes duplicate topics. TrendRadar removes duplicate URLs. Meridian clusters stories. Feedly and Inoreader ship it, and Feedly limits it to Pro+.</div>
+    <div class="li-sent"><b>Sentiment:</b> TrendRadar pushed one story many times (<a href="https://github.com/sansan0/TrendRadar/issues/324">issue 324</a>). Horizon missed same-event stories with a local model (<a href="https://github.com/Thysrael/Horizon/issues/180">issue 180</a>).</div>
+    <div class="why">Users complain where the feature exists and works badly. A news job with several sources will meet the same problem.</div>
+    <div class="cov">Removal of items with the same link or title is in. One item for several stories about one event is left out.</div>
+  </li>
+
+  <li data-coverage="none">
+    <div class="li-name">Simple install with few dependencies <span class="badge b-no">Not in MVP</span></div>
+    <div class="li-who">Glance, RSSBrew, Huginn, Horizon, and TrendRadar install with Docker. auto-news needs Airflow, Milvus, Redis, and MySQL. Meridian needs Cloudflare services.</div>
+    <div class="li-sent"><b>Sentiment:</b> Meridian is "a bit of a goose chase to set up" (<a href="https://github.com/iliane5/meridian/issues/10">issue 10</a>), and users ask for Docker (<a href="https://github.com/iliane5/meridian/issues/16">issue 16</a>). An auto-news install failed with many errors (<a href="https://github.com/finaldie/auto-news/issues/90">issue 90</a>). Glance users praise a setup of minutes (<a href="https://news.ycombinator.com/item?id=40357611">Hacker News</a>).</div>
+    <div class="why">Setup is a market-wide signal. Praise goes to the tools that install fast.</div>
+    <div class="cov">The install method is not set. The plan sends it to the architecture interview.</div>
+  </li>
+
+  <li data-coverage="in" data-phase="6">
+    <div class="li-name">Digest as a web page on your own server <span class="badge b-in">In MVP · P6</span></div>
+    <div class="li-who">TrendRadar writes an HTML report. Horizon publishes to GitHub Pages. RSSBrew added static pages on request. auto-news writes only to Notion.</div>
+    <div class="li-sent"><b>Sentiment:</b> An auto-news user says Notion defeats self-hosting (<a href="https://github.com/finaldie/auto-news/issues/89">issue 89</a>, open). RSSBrew and TrendRadar users asked for a page (<a href="https://github.com/yinan-c/RSSbrew/issues/24">issue 24</a>, <a href="https://github.com/sansan0/TrendRadar/issues/156">issue 156</a>).</div>
+    <div class="why">Users of three tools asked for it. The design already hosts the digest as a local page.</div>
+    <div class="cov">The server hosts the Briefing page, which shows the digest. Past digests stay for 90 days.</div>
+  </li>
+
+  <li data-coverage="in" data-phase="4">
+    <div class="li-name">Ranking by personal interest <span class="badge b-in">In MVP · P4</span></div>
+    <div class="li-who">Horizon scores items against a rubric for each profile. TrendRadar scores interest with a minimum score. auto-news makes a weekly top list. Meridian adds interests to its prompt.</div>
+    <div class="li-sent"><b>Sentiment:</b> One author stopped digests that were "prettier spam" and went unread (<a href="https://dev.to/lars_winstand/i-stopped-building-daily-ai-digests-when-i-realized-they-were-just-prettier-spam-106i">dev.to</a>). Meridian users asked for semantic filtering (<a href="https://github.com/iliane5/meridian/issues/2">issue 2</a>). A Pulse user said it found items of interest (<a href="https://community.openai.com/t/what-has-chatgpt-pulse-done-to-help-you/1371024">OpenAI forum</a>).</div>
+    <div class="why">Noise is a market-wide signal. The design shows every item in ranked order, so rank quality carries the digest.</div>
+    <div class="cov">Milestone 4 scores items against an interest note. Milestone 6 ranks each digest section.</div>
+  </li>
+
+  <li data-coverage="in" data-phase="3">
+    <div class="li-name">Local models and a free choice of provider <span class="badge b-in">In MVP · P3</span></div>
+    <div class="li-who">auto-news and TrendRadar support Ollama. RSSBrew works with Ollama. Meridian supports only Gemini. Folo puts your own key on the $99.99 plan.</div>
+    <div class="li-sent"><b>Sentiment:</b> Meridian users want it local "without API keys" (<a href="https://github.com/iliane5/meridian/issues/1">issue 1</a>). Folo users ask for a custom model (<a href="https://github.com/RSSNext/Folo/issues?q=is%3Aissue+sort%3Areactions-%2B1-desc">issue 4782</a>). Local models were too weak for one n8n builder (<a href="https://blog.lon.tv/?p=4387">blog</a>) and for Horizon dedup (<a href="https://github.com/Thysrael/Horizon/issues/180">issue 180</a>).</div>
+    <div class="why">Demand is clear in three tools. The evidence also shows that local models fail on hard tasks. The design has five providers.</div>
+    <div class="cov">Milestone 3 builds llama.cpp and four cloud providers.</div>
+  </li>
+
+  <li data-coverage="in" data-phase="5">
+    <div class="li-name">YouTube source that stays reliable <span class="badge b-in">In MVP · P5</span></div>
+    <div class="li-who">auto-news, Readwise Reader, Inoreader, Folo, and Glance track YouTube. Readwise and Folo use transcripts. Horizon and TrendRadar have no YouTube source.</div>
+    <div class="li-sent"><b>Sentiment:</b> The n8n transcript node broke when YouTube changed its APIs. The fix that works is a paid service (<a href="https://community.n8n.io/t/generate-youtube-transcript/67072">n8n forum</a>).</div>
+    <div class="why">One strong complaint, and the two most active self-hosted tools lack the source. The video station depends on it.</div>
+    <div class="cov">Milestone 5 uses the transcript. The title and description are the fallback.</div>
+  </li>
+
+  <li data-coverage="in" data-phase="1">
+    <div class="li-name">Wall display that refreshes itself <span class="badge b-in">In MVP · P1</span></div>
+    <div class="li-who">Uptime Kuma status pages refresh on an interval. Glance loads data only on page load. Pixel Agents updates live.</div>
+    <div class="li-sent"><b>Sentiment:</b> Auto-refresh is the top Glance request, with 24 votes. One user runs it "as a kiosk basically on a wall" (<a href="https://github.com/glanceapp/glance/issues/327">issue 327</a>). Uptime Kuma closed a kiosk mode request in one day (<a href="https://github.com/louislam/uptime-kuma/issues/4469">issue 4469</a>).</div>
+    <div class="why">People use these tools on walls and the makers decline the requests. The map is a monitor display.</div>
+    <div class="cov">The map reads the state file and refreshes with no user action.</div>
+  </li>
+
+  <li data-coverage="in" data-phase="1">
+    <div class="li-name">Game-style display of AI work, with a plain view next to it <span class="badge b-in">In MVP · P1</span></div>
+    <div class="li-who">Pixel Agents (10,300 stars), Claude Office Visualizer, Munder Difflin, and Arcane Agents show coding agents as characters. None shows scheduled data jobs.</div>
+    <div class="li-sent"><b>Sentiment:</b> "It was cute for a minute, now I don't care", with a request for "a more utilitarian view". Others praise it as "both useful and fun" (<a href="https://news.ycombinator.com/item?id=49398152">Hacker News</a>). A Pixel Agents character showed idle during work (<a href="https://github.com/pixel-agents-hq/pixel-agents/discussions/142">discussion 142</a>).</div>
+    <div class="why">Opinion is divided, so the complaint signal is mixed. Fit is high. The evidence asks for correct status and a plain view.</div>
+    <div class="cov">The map ships in milestone 1 with fake data. The status page of milestone 2 is the plain view.</div>
+  </li>
+
+</ol>
+
+<h2 id="other">Other <span class="chip">Unranked backlog</span></h2>
+<div class="card">
+
+  <div class="row" data-coverage="in" data-phase="3">
+    <div class="name">GitHub releases as a source <span class="badge b-in">In MVP · P3</span></div>
+    <div class="who">Horizon tracks repository releases. Glance has a releases widget. newreleases.io tracks GitHub and nine other hosts with filters.</div>
+    <div class="sent"><b>Sentiment:</b> No sentiment found.</div>
+    <div class="cov">The GitHub station ships in milestone 3.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="2">
+    <div class="name">Weather forecast <span class="badge b-in">In MVP · P2</span></div>
+    <div class="who">Glance and Homepage have weather widgets. Huginn has a weather agent. No hosted digest product showed weather.</div>
+    <div class="sent"><b>Sentiment:</b> No sentiment found.</div>
+    <div class="cov">The weather station ships in milestone 2.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Web search from a query list <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">TrendRadar runs scheduled web searches. Horizon reads Google News. Inoreader has keyword monitoring feeds.</div>
+    <div class="sent"><b>Sentiment:</b> ChatGPT Tasks gave news "from its training data" in place of search results (<a href="https://community.openai.com/t/whats-wrong-with-scheduled-tasks-cant-it-use-web-search/1242476">OpenAI forum</a>).</div>
+    <div class="cov">Deferred in the plan. The news room pulls RSS feeds only.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Social sources: Reddit, X, Hacker News, Telegram <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">Horizon, auto-news, and TrendRadar read several social platforms. Glance shows Reddit and Hacker News.</div>
+    <div class="sent"><b>Sentiment:</b> Reddit pulls broke many times in Horizon (<a href="https://github.com/Thysrael/Horizon/issues/89">issue 89</a>). auto-news dropped the X API because of cost (<a href="https://github.com/finaldie/auto-news/issues/38">issue 38</a>).</div>
+    <div class="cov">In no phase. RSS feeds can carry some of these sources.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Email newsletters as a source <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">Readwise Reader, Folo, and Inoreader accept newsletters. Feedly limits them to Pro+. Huginn reads IMAP mail.</div>
+    <div class="sent"><b>Sentiment:</b> No sentiment found.</div>
+    <div class="cov">In no phase.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Digest delivery by push: email, Slack, Discord <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">Horizon and TrendRadar push to email and chat tools. Huginn, Folo, and Inoreader send digest emails. newreleases.io sends to six channels.</div>
+    <div class="sent"><b>Sentiment:</b> The TrendRadar maintainer says most users value push delivery (<a href="https://github.com/sansan0/TrendRadar/issues/595">issue 595</a>).</div>
+    <div class="cov">In no phase. The user reads the Briefing page.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Alert when a job fails <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">Healthchecks.io has more than 25 alert channels. Uptime Kuma has more than 90. Dagu sends email and webhooks. Glance and Homepage have none.</div>
+    <div class="sent"><b>Sentiment:</b> Healthchecks users asked for an alert only after several failures in a row. The maintainer declined (<a href="https://github.com/healthchecks/healthchecks/issues/525">issue 525</a>).</div>
+    <div class="cov">Deferred in the plan. The notice on the Briefing page answers part of this need.</div>
+  </div>
+
+  <div class="row" data-coverage="partial" data-phase="2">
+    <div class="name">Long run history <span class="badge b-part">Partial · P2</span></div>
+    <div class="who">Uptime Kuma shows heartbeat bars. Healthchecks.io keeps the last 100 pings for each job. Dagu and Cronicle keep run history.</div>
+    <div class="sent"><b>Sentiment:</b> A longer history bar has 303 votes in Uptime Kuma, open since 2022 (<a href="https://github.com/louislam/uptime-kuma/issues/1888">issue 1888</a>).</div>
+    <div class="cov">The run record and the last run on the status page are in. A history chart is left out. Run records stay 90 days.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Keyword rules and mute filters without AI <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">RSSBrew has keyword and regex filters. Inoreader has 30 rules and 50 filters. Feedly has mute filters. TrendRadar has keyword rules.</div>
+    <div class="sent"><b>Sentiment:</b> A Feedly user said mute filters are the useful part and "you don't need AI" (<a href="https://talk.macpowerusers.com/t/is-leo-on-feedly-any-good/32088">forum, 2022</a>). Inoreader rules "randomly stop working" (<a href="https://apps.apple.com/us/app/inoreader-news-rss-reader/id892355414">App Store</a>).</div>
+    <div class="cov">In no phase. Plain code drops videos from excluded channels, which answers part of this need.</div>
+  </div>
+
+  <div class="row" data-coverage="partial" data-phase="5">
+    <div class="name">Feedback controls: rate items, block a source, set an age limit <span class="badge b-part">Partial · P5</span></div>
+    <div class="who">ChatGPT Pulse had thumbs and a curate control before it was retired. Feed readers offer mute filters.</div>
+    <div class="sent"><b>Sentiment:</b> A Pulse user wanted to block paywalled sites and old articles. Thumbs did not work as expected (<a href="https://community.openai.com/t/what-has-chatgpt-pulse-done-to-help-you/1371024">OpenAI forum</a>).</div>
+    <div class="cov">Pass, keep, a reason, and channel ratings are in, for videos only. An age limit and ratings for news and GitHub are left out.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Weekly recap <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">auto-news makes a weekly top list. RSSBrew makes daily or weekly digests. newreleases.io sends weekly emails.</div>
+    <div class="sent"><b>Sentiment:</b> No sentiment found.</div>
+    <div class="cov">In no phase.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Separate schedules for the pull and for the AI work <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">TrendRadar sets different times for crawl, push, and AI analysis. Horizon runs all steps together.</div>
+    <div class="sent"><b>Sentiment:</b> A Horizon user asked for frequent pulls and less frequent summaries. The maintainer declined for now (<a href="https://github.com/Thysrael/Horizon/issues/75">issue 75</a>).</div>
+    <div class="cov">In no phase. A robot goes after each pull that returns new items.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="2">
+    <div class="name">Configuration check with clear errors <span class="badge b-in">In MVP · P2</span></div>
+    <div class="who">TrendRadar has a visual configuration editor. Horizon has a setup wizard. Homepage and Glance read YAML with no check view.</div>
+    <div class="sent"><b>Sentiment:</b> A Homepage user wants errors in the UI and a view of the parsed configuration (<a href="https://github.com/gethomepage/homepage/discussions/5896">discussion 5896</a>).</div>
+    <div class="cov">The app checks the configuration at start. The status page shows each error.</div>
+  </div>
+
+  <div class="row" data-coverage="partial" data-phase="3">
+    <div class="name">Model and token cost in view <span class="badge b-part">Partial · P3</span></div>
+    <div class="who">No comparable ships it. Pixel Agents shows a context bar for each agent.</div>
+    <div class="sent"><b>Sentiment:</b> Pixel Agents users ask for a token counter (<a href="https://github.com/pixel-agents-hq/pixel-agents/issues/111">issue 111</a>) and a view of each model (<a href="https://github.com/pixel-agents-hq/pixel-agents/issues/38">issue 38</a>). auto-news costs about $4.50 each month (<a href="https://github.com/finaldie/auto-news/issues/38">issue 38</a>).</div>
+    <div class="cov">Dollars for each provider for the month are in, on the status page. Token counts on the map and a cost for each run in view are left out.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Import and export of the source list (OPML) <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">Folo imports and exports OPML, a standard file for feed lists. Inoreader has an API and backups. newreleases.io imports GitHub stars.</div>
+    <div class="sent"><b>Sentiment:</b> No sentiment found.</div>
+    <div class="cov">In no phase.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Added background for each item <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">Horizon adds web background and top comments to each item.</div>
+    <div class="sent"><b>Sentiment:</b> The step fails at times when the model returns bad output (<a href="https://github.com/Thysrael/Horizon/issues/10">issue 10</a>).</div>
+    <div class="cov">In no phase.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Translation and questions about an article <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">Folo and Readwise Reader translate and answer questions about an article. Huginn can translate.</div>
+    <div class="sent"><b>Sentiment:</b> Folo users say "The AI is too intrusive" and ask for a plan without AI (<a href="https://github.com/RSSNext/Folo/issues/4649">issue 4649</a>). A Readwise user says the AI "doesn't feel forced on me" (<a href="https://apps.apple.com/us/app/id1567599761">App Store</a>).</div>
+    <div class="cov">In no phase.</div>
+  </div>
+
+  <div class="row" data-coverage="none">
+    <div class="name">Click on the display for detail <span class="badge b-no">Not in MVP</span></div>
+    <div class="who">Healthchecks.io, Uptime Kuma, and Dagu open detail for each job. Pixel Agents has a layout editor.</div>
+    <div class="sent"><b>Sentiment:</b> A Healthchecks user dislikes the click and wants events on the main page (<a href="https://github.com/healthchecks/healthchecks/issues/1348">issue 1348</a>). One review faults Pixel Agents for observation with no control (<a href="https://ucstrategies.com/news/this-viral-ai-tool-does-nothing-but-developers-cant-stop-watching-it/">review, opinion</a>).</div>
+    <div class="cov">Deferred in the plan. The map takes no clicks. The status page gives the detail.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="2">
+    <div class="name">Queue view with a limit on parallel jobs <span class="badge b-in">In MVP · P2</span></div>
+    <div class="who">Dagu has queues with concurrency limits. Cronicle has optional queues. No digest tool shows a queue.</div>
+    <div class="sent"><b>Sentiment:</b> Dagu showed a wrong queue count and fixed it the same day (<a href="https://github.com/dagucloud/dagu/issues/1601">issue 1601</a>).</div>
+    <div class="cov">Stacks and signs show waiting items. Each robot does one job at a time.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="1">
+    <div class="name">View of the next run time <span class="badge b-in">In MVP · P1</span></div>
+    <div class="who">Healthchecks.io shows the schedule and grace time of each check. Dagu shows cron schedules. No comparable shows a countdown.</div>
+    <div class="sent"><b>Sentiment:</b> No sentiment found.</div>
+    <div class="cov">Each station shows a countdown ring to its next run.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="3">
+    <div class="name">Dollar limit for each provider, with a move to the local model <span class="badge b-in">In MVP · P3</span></div>
+    <div class="who">From the interview. The research found this in no comparable.</div>
+    <div class="sent"><b>Sentiment:</b> No sentiment found.</div>
+    <div class="cov">Added from the interview on November 22, 2026. Milestone 3 builds a limit for each calendar month.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="7">
+    <div class="name">Catch-up after a restart <span class="badge b-in">In MVP · P7</span></div>
+    <div class="who">From the interview. The research did not look for this.</div>
+    <div class="sent"><b>Sentiment:</b> No sentiment found.</div>
+    <div class="cov">Added from the interview on November 22, 2026. Missed pulls and builds run at start, and waiting items stay in the queue.</div>
+  </div>
+
+  <div class="row" data-coverage="in" data-phase="6">
+    <div class="name">Past digests, opened by date <span class="badge b-in">In MVP · P6</span></div>
+    <div class="who">From the interview. The research did not look for this.</div>
+    <div class="sent"><b>Sentiment:</b> No sentiment found.</div>
+    <div class="cov">Added from the interview on November 22, 2026. Digests stay for 90 days.</div>
+  </div>
+
+</div>
+
+<footer>
+  <p><b>Passes</b></p>
+  <ul>
+    <li>November 22, 2026. First research pass. 40 rows written. All rows unmarked. No MVP plan exists.</li>
+    <li>November 22, 2026. Coverage pass against <code>docs/mvp-plan.html</code>. 3 rows added from the interview. 43 rows: 26 in the MVP, 4 partial, 13 not in the MVP, 0 never. Run this pass again when a phase is added or changed.</li>
+    <li>November 23, 2026. The Configuration page moved into the MVP. One coverage note changed. The tally did not change. The design document path changed to <code>docs/robot-hub-network.html</code>.</li>
+    <li>November 23, 2026. <code>dev-ui-update</code> folded in the design handoff. The product name is Switchyard, and the digest page has the name "Briefing". Five coverage notes changed their wording. No badge and no tally changed.</li>
+  </ul>
+  <p><b>Sources</b></p>
+  <ul>
+    <li>GitHub repositories, issues, and discussions: Thysrael/Horizon, sansan0/TrendRadar, finaldie/auto-news, yinan-c/RSSbrew, huginn/huginn, iliane5/meridian, RSSNext/Folo, glanceapp/glance, gethomepage/homepage, pixel-agents-hq/pixel-agents, paulrobello/claude-office, healthchecks/healthchecks, louislam/uptime-kuma, dagucloud/dagu, jhuckaby/Cronicle.</li>
+    <li>Hacker News threads, the n8n community forum, the OpenAI community forum, and the MacPowerUsers forum.</li>
+    <li>Vendor pages: folo.is, inoreader.com, readwise.io, healthchecks.io, newreleases.io, openai.com.</li>
+    <li>App Store pages, Trustpilot (Feedly), and blogs on dev.to, blog.lon.tv, and Substack.</li>
+    <li>Not verified: Feedly prices (from a competitor blog), the current state of Mailbrew, n8n node details, and release versions of some tools.</li>
+    <li>Reddit pages could not be read on November 22, 2026.</li>
+  </ul>
+</footer>
+
+</main>
+</body>
+</html>

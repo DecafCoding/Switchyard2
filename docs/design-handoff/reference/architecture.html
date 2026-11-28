@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture: Robot Hub Network</title>
+  <style>
+    :root { --fg:#1a1a1a; --muted:#666; --accent:#2563eb; --done:#16a34a; --rule:#e5e7eb; }
+    body { font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--fg); max-width:60rem; margin:2rem auto; padding:0 1.25rem; }
+    h1 { font-size:2rem; border-bottom:2px solid var(--rule); padding-bottom:.3rem; }
+    h2 { font-size:1.5rem; margin-top:2.5rem; border-bottom:1px solid var(--rule); padding-bottom:.2rem; }
+    h3 { font-size:1.2rem; margin-top:1.75rem; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    pre { background:#f6f8fa; padding:1rem; border-radius:6px; overflow:auto; }
+    table { border-collapse:collapse; width:100%; margin:1rem 0; }
+    th, td { border:1px solid var(--rule); padding:.5rem .75rem; text-align:left; }
+    th { background:#f6f8fa; }
+    ul.checklist { list-style:none; padding-left:0; }
+    ul.checklist > li::before { content:"☐ "; color:var(--muted); }
+    ul.checklist > li[data-checked="true"]::before { content:"☑ "; color:var(--done); }
+    .meta { color:var(--muted); font-size:.9rem; }
+  </style>
+</head>
+<body>
+
+<h1>Architecture: Robot Hub Network</h1>
+<p class="meta">Agreed in the architecture interview of November 22 and 23, 2026. This is the first version.</p>
+
+<h2>1. Context</h2>
+<p>This design serves the MVP in <a href="mvp-plan.html">docs/mvp-plan.html</a>. The plan has 25 in-scope items and 7 milestones. The scope was frozen when this interview started.</p>
+<h3>Inherited constraints</h3>
+<ul>
+  <li>One user on a home network. No login.</li>
+  <li>The jobs, the pages, and the map run on one Ubuntu server.</li>
+  <li>The map shows on a 1080p second monitor on that server. The server has two RTX 5060 Ti graphics cards.</li>
+  <li>The jobs write a state file. The map only reads it. A script writes fake states for the prototype.</li>
+  <li>A database tracks seen links and videos. The lookup must stay fast when the list is large.</li>
+  <li>Five model providers: Anthropic, OpenAI, OpenRouter, DeepSeek, and llama.cpp.</li>
+  <li>The video station uses the free quota of the YouTube API.</li>
+  <li>Milestone 1 builds the map prototype before any server code.</li>
+  <li>The market signal from <a href="competitive-scan.html">docs/competitive-scan.html</a>: users want few parts to install, and failures must be in view.</li>
+</ul>
+<h3>Open inputs from the plan, and where each is settled</h3>
+<table>
+  <tr><th>Input</th><th>Settled in</th></tr>
+  <tr><td>The tool for the map animation</td><td>Section 2, <code>map-tool</code> and <code>map-library</code></td></tr>
+  <tr><td>The tools for the art</td><td>Section 2, <code>art-tool</code></td></tr>
+  <tr><td>The database, the language, and the configuration format</td><td>Sections 2, 3, and 9</td></tr>
+  <tr><td>The install method</td><td>Section 9, <code>deploy-method</code></td></tr>
+  <tr><td>The source of video transcripts</td><td>Section 6, <code>transcript-source</code></td></tr>
+</table>
+
+<h2>2. Stack</h2>
+
+<h3 class="decision" data-decision="language" data-status="settled" data-reversible="expensive">Language: Python 3.14</h3>
+<p>The server is written in Python 3.14. This departs from the house default of C# on .NET.</p>
+<p><b>Reason for the departure.</b> The plan names video transcripts and bad model output as risks. Python has the most tested libraries for feeds and for the model providers. The Blender render scripts are also Python, so the project has one language. The user chose Python with both sides stated.</p>
+<p><b>What .NET would give.</b> A compiler check and a one-file install. Section 9 adds a type check with <code>mypy</code> to answer the first point.</p>
+
+<h3 class="decision" data-decision="web-framework" data-status="settled" data-reversible="moderate">Web framework: FastAPI with Jinja2 templates</h3>
+<p>FastAPI serves the digest page, the status page, the map page, and the rating input. Jinja2 builds the HTML on the server. The digest and status pages need almost no JavaScript.</p>
+<p>All parts are async. One program waits on many network calls at one time. That fits pulls and model calls that take up to 5 minutes.</p>
+
+<h3 class="decision" data-decision="scheduler" data-status="settled" data-reversible="cheap">Schedule: APScheduler inside the server program</h3>
+<p>APScheduler runs the timed pulls and the digest builds at 7 AM, 11 AM, and 3 PM. It runs inside the server program. Only <code>shared/schedule</code> uses it.</p>
+
+<h3 class="decision" data-decision="package-manager" data-status="settled" data-reversible="cheap">Package tool: uv</h3>
+<p><code>uv</code> installs the fixed Python version and the packages into the project folder. The Ubuntu version does not matter.</p>
+
+<h3 class="decision" data-decision="map-tool" data-status="settled" data-reversible="moderate">Map tool: a web page with a canvas</h3>
+<p>The map is a web page. It draws sprites and lights on a canvas, which is a drawing surface in the page. The monitor shows it in a full-screen browser.</p>
+<p>One web stack serves the map, the digest, and the status page. A build agent can take screenshots of the map to check its work.</p>
+<p><b>Limit.</b> A browser page is weaker for a live 3D scene. The design uses fixed sprites with no camera motion, so the limit does not apply. A live 3D map is a change of scope.</p>
+
+<h3 class="decision" data-decision="map-library" data-status="settled" data-reversible="moderate">Map library: PixiJS 8, plain JavaScript, no build step</h3>
+<p>PixiJS 8 is a 2D graphics library that uses the graphics card. It gives sprite animation, blend modes for glow, and blur. The library file is stored in the project, so the page needs no network.</p>
+<p>The map script is plain JavaScript modules. The project needs no Node.js. A later move to TypeScript is cheap.</p>
+
+<h3 class="decision" data-decision="art-tool" data-status="settled" data-reversible="moderate">Art tool: Blender for all sprites</h3>
+<p>A build agent models each station, robot, tile, and object in Blender. Each one is rendered from one fixed camera with one fixed light. Angle, scale, and light then match across all sprites.</p>
+<ul>
+  <li>Animations are rendered to sprite sheets. A sprite sheet is one image that holds the frames of an animation.</li>
+  <li>The sprite animations are the robot at work, the transport effect at the pad, and moving machines on stations.</li>
+  <li>Code draws the lights: the moving strip, the work ring, the pulse, the solid line, the status colors, and the countdown.</li>
+  <li>The render script writes the anchor points of each sprite to a data file. The map script reads that file.</li>
+  <li>PixelLab is not used. The image prompts in <code>robot-hub-network.html</code> become a description of each model.</li>
+</ul>
+
+<h3 class="decision" data-decision="map-view-angle" data-status="open" data-reversible="cheap">View angle: open</h3>
+<p>The user considers a 2:1 isometric view and a low top-down view. Milestone 1 renders the same models at both angles, and the user chooses. The change is cheap until the map layout is coded. See section 11.</p>
+
+<h2>3. Storage</h2>
+
+<h3 class="decision" data-decision="storage-engine" data-status="settled" data-reversible="cheap">Storage engine: SQLite</h3>
+<p>The database is one file on the server. No database program runs. The plan gives about 110,000 new rows in one year.</p>
+<ul>
+  <li>A unique index on the item link and on the video ID makes the seen lookup fast. An index is a sorted lookup table.</li>
+  <li>The write-ahead log mode is on, so page reads do not wait for writes.</li>
+  <li>One program writes the database. See <code>process-model</code>.</li>
+</ul>
+
+<h3 class="decision" data-decision="data-layer" data-status="settled" data-reversible="moderate">Database layer: SQLAlchemy 2 with Alembic</h3>
+<p>SQLAlchemy 2 is the database layer. Alembic records each change to the table layout as a migration. The program applies waiting migrations at start.</p>
+<p>The tables follow the records in section 4 of the plan: source, item, item text, run, video rating, channel rating, and digest. Each station slice owns its own extra fields.</p>
+<table>
+  <tr><th>Data</th><th>Lifetime</th><th>Cleanup</th></tr>
+  <tr><td>Item, the seen record</td><td>Forever</td><td>None</td></tr>
+  <tr><td>Item text</td><td>30 days</td><td>A nightly job deletes older rows</td></tr>
+  <tr><td>Run</td><td>90 days</td><td>A nightly job deletes older rows</td></tr>
+  <tr><td>Digest</td><td>90 days</td><td>A nightly job deletes older rows</td></tr>
+  <tr><td>Ratings</td><td>Forever</td><td>None</td></tr>
+</table>
+
+<h3 class="decision" data-decision="test-data" data-status="settled" data-reversible="cheap">Test and seed data</h3>
+<ul>
+  <li><code>tools/</code> holds the fake state script. It writes the state file with no server. Milestone 1 uses it.</li>
+  <li>Tests use a new SQLite file for each test run.</li>
+  <li>Tests use saved answers from each outside service. No test calls a real service.</li>
+  <li>The database starts empty. The sources come from the configuration at start.</li>
+</ul>
+
+<h2>4. Architecture pattern</h2>
+
+<h3 class="decision" data-decision="architecture-pattern" data-status="settled" data-reversible="moderate">Pattern: Vertical Slice</h3>
+<p>Each feature has one folder that holds all its parts. Each station is a slice: its pull, its robot instructions, its records, and its digest section. This matches the house default.</p>
+<p>The plan builds one station in each milestone. A new station is a new folder.</p>
+
+<h3 class="decision" data-decision="station-contract" data-status="settled" data-reversible="moderate">Station contract</h3>
+<p>All stations follow one small contract. The schedule, the robot queue, and the state writer treat all stations the same.</p>
+<pre><code>Station
+  id, schedule, provider, model, backup model, interest note
+  pull()            -> new items, and the result for each source
+  robot_task(item)  -> the instructions and the answer schema for one item
+                       (none for a station with plain work only)
+  store(item, answer)
+  sign()            -> the 3 numbers for the map sign
+  digest_section()  -> the ranked items for the digest page</code></pre>
+
+<h2>5. Module layout</h2>
+
+<h3 class="decision" data-decision="module-layout" data-status="settled" data-reversible="moderate">Folder layout</h3>
+<pre><code>switchyard/
+  app/
+    main.py              start: web server and schedule
+    features/
+      weather/           pull, records, digest section
+      github/            pull, robot instructions, digest section
+      news/              pull, dedup, score, digest section
+      video/             pull, transcript, ratings, digest section
+      digest/            builds, report, digest page, archive
+      status/            status page
+    shared/
+      config/            file load and check
+      db/                tables, migrations
+      schedule/          timed jobs, catch-up
+      robots/            providers, queue, error checks, backup, limits
+      state/             state file writer
+      station.py         the station contract
+  map/                   map page: PixiJS script, sprites, sheets, anchor data
+  art/                   Blender files and render scripts
+  tools/                 fake state script
+  tests/
+  docs/
+  config.example.toml</code></pre>
+
+<h3 class="decision" data-decision="import-rule" data-status="settled" data-reversible="moderate">Import direction rule</h3>
+<ul>
+  <li>A feature may use <code>shared</code>.</li>
+  <li><code>shared</code> never uses a feature.</li>
+  <li>A feature never uses another feature. The <code>digest</code> slice reads the results of other stations from the database.</li>
+  <li><code>map/</code> uses no Python code. Its only inputs are the state file and the anchor data.</li>
+  <li><code>art/</code> is outside the app. It only writes files into <code>map/</code>.</li>
+</ul>
+
+<h2>6. Boundaries</h2>
+
+<h3 class="decision" data-decision="state-file-transport" data-status="settled" data-reversible="cheap">State file path: one JSON file, fetched each second</h3>
+<p>The server writes one JSON file on each change. The map page fetches the file one time each second. The writer replaces the file in one step, so the page never reads a half-written file.</p>
+<p>The fake state script writes the same file. The prototype needs no server code.</p>
+
+<h3 class="decision" data-decision="state-file-shape" data-status="settled" data-reversible="moderate">State file shape</h3>
+<p>The file holds the current state and a short list of recent events. Each event has a number that only goes up. The map plays each event one time, so a fast pull is not lost.</p>
+<pre><code>{
+  "version": 1,
+  "written_at": "2026-11-23T08:10:02",
+  "last_event": 4182,
+  "events": [
+    { "n": 4181, "type": "pull_started", "station": "news", "source": "feed-1" },
+    { "n": 4182, "type": "robot_sent", "station": "news", "provider": "anthropic" }
+  ],
+  "stations": [
+    { "id": "news", "status": "green | amber | red",
+      "work": "idle | pulling | waiting_for_robot | robot_at_work",
+      "sign": [12, 40, 3], "waiting": 3, "waiting_since": null,
+      "next_run": "2026-11-23T09:10:00",
+      "backup_used": false, "models_failed": false,
+      "sources": [ { "id": "feed-1", "type": "rss", "last_pull": "ok | failed | none" } ] }
+  ],
+  "robots": [ { "provider": "anthropic", "state": "free | in_transport | at_work", "station": null } ],
+  "hub": { "free": 4, "at_work": 1, "stations_waiting": 0 }
+}</code></pre>
+<p>New fields can be added at any time. A renamed or removed field needs a change on both sides and a new <code>version</code>.</p>
+
+<h3 class="decision" data-decision="transcript-source" data-status="settled" data-reversible="cheap">Transcript source: Apify actor starvibe~youtube-video-transcript</h3>
+<p>The video station gets transcripts from Apify. An actor is one ready-made scraper on Apify. The user named the actor <code>starvibe~youtube-video-transcript</code>.</p>
+<ul>
+  <li>One wrapper module in the <code>video</code> slice calls Apify. No other code knows about Apify.</li>
+  <li>The configuration holds a dollar limit for Apify for each calendar month. It starts at $5.</li>
+  <li>At the limit, or on any Apify error, the robot uses the title and description. The plan already has that fallback.</li>
+</ul>
+
+<h3 class="decision" data-decision="model-provider-access" data-status="settled" data-reversible="cheap">Model providers: two official libraries behind one wrapper</h3>
+<table>
+  <tr><th>Provider</th><th>Library</th></tr>
+  <tr><td>Anthropic</td><td><code>anthropic</code></td></tr>
+  <tr><td>OpenAI, OpenRouter, DeepSeek, llama.cpp</td><td><code>openai</code>, with the base URL of each provider</td></tr>
+</table>
+<p>The wrapper is in <code>shared/robots</code>. Our own code does the error checks, the backup model, and the dollar limits, because the map shows each of them. A new provider with the OpenAI request format needs only configuration.</p>
+
+<h3 class="decision" data-decision="format-check" data-status="settled" data-reversible="cheap">Wrong-format check: JSON answers checked with Pydantic</h3>
+<p>Each robot answers in JSON that matches a schema. A schema is a description of the fields that must be present. Pydantic checks each answer. An answer that fails the check is the "wrong format" error case of the plan.</p>
+
+<h3 class="decision" data-decision="weather-service" data-status="settled" data-reversible="cheap">Weather: Open-Meteo</h3>
+<p>The weather station calls Open-Meteo directly over HTTP. It needs no key. The location is a latitude and longitude in the configuration.</p>
+
+<h3 class="decision" data-decision="github-releases" data-status="settled" data-reversible="cheap">GitHub releases: the GitHub REST API with a personal token</h3>
+<p>The GitHub station calls the REST API directly. It returns the release notes and the pre-release flag. A token permits 5,000 requests each hour. The repository list is in the configuration.</p>
+
+<h3 class="decision" data-decision="youtube-uploads" data-status="settled" data-reversible="cheap">YouTube uploads: the YouTube Data API v3 with a key</h3>
+<p>The video station reads the uploads list of each channel. One call for each channel costs 1 quota unit. 100 channels each hour use 2,400 of the 10,000 free units each day. The pull stops for the day at 9,000 units.</p>
+
+<h3 class="decision" data-decision="rss-library" data-status="settled" data-reversible="cheap">RSS feeds: feedparser</h3>
+<p><code>feedparser</code> reads the feeds. It accepts feeds with format errors, which are common. <code>httpx</code> makes all HTTP calls in the app.</p>
+
+<h3 class="decision" data-decision="local-model-host" data-status="settled" data-reversible="cheap">Local model: an llama.cpp server that the user runs</h3>
+<p>The user runs the llama.cpp server on the same Ubuntu server. It starts at boot. The app only calls its URL from the configuration. A model crash does not stop the digest or the map.</p>
+
+<h3>When a service is unavailable</h3>
+<table>
+  <tr><th>Service</th><th>Result</th></tr>
+  <tr><td>A feed, the GitHub API, the YouTube API, or Open-Meteo</td><td>The source post shows red. If all sources of a station fail, the station shows red. The next scheduled pull is the retry.</td></tr>
+  <tr><td>Apify</td><td>The robot uses the title and description. The item shows this.</td></tr>
+  <tr><td>A cloud model provider</td><td>The backup model does the run. The station shows the backup badge.</td></tr>
+  <tr><td>The llama.cpp server</td><td>Runs that need it fail. The station shows red and the items wait.</td></tr>
+</table>
+
+<h2>7. State and failure</h2>
+
+<h3 class="decision" data-decision="process-model" data-status="settled" data-reversible="moderate">One program, one writer</h3>
+<p>All jobs run inside the one server program. Only that program writes the database and the state file. The database is the one source of truth. The state file is a copy of it.</p>
+<p>After a start, the program builds the state file again from the database before the first job runs.</p>
+
+<h3 class="decision" data-decision="robot-queue" data-status="settled" data-reversible="moderate">Robot queue: one queue for each provider, one job at a time</h3>
+<p>Each provider has a queue in memory. A robot does one station run at a time. The waiting items are in the database, so the queues are rebuilt at start.</p>
+<p>At 300 items on a busy day and about 20 seconds for each item, one robot needs about 100 minutes.</p>
+
+<h3 class="decision" data-decision="robot-call-unit" data-status="settled" data-reversible="cheap">One model call for each item</h3>
+<p>The robot stays at the station until all items of the run are done. A bad answer affects one item only.</p>
+<p>The item state, the summary, the tokens, and the cost go into the database in one transaction. A transaction is a group of changes that all succeed or all fail.</p>
+
+<h3 class="decision" data-decision="backup-rule" data-status="settled" data-reversible="cheap">Backup rule inside a run</h3>
+<ol>
+  <li>The main model has an error on an item. The three error cases come from the plan.</li>
+  <li>The backup robot goes to the station. It does that item and the remaining items of the run.</li>
+  <li>If the backup model also fails, the run stops. The station shows red, and the remaining items wait.</li>
+  <li>A provider at its dollar limit is replaced by the local model before the run starts.</li>
+  <li>If a provider is at its limit and an error also occurs, the local model does the run.</li>
+</ol>
+
+<h3 class="decision" data-decision="crash-recovery" data-status="settled" data-reversible="cheap">Stop in the middle of a run</h3>
+<ul>
+  <li>At start, a run with no end time is marked "interrupted".</li>
+  <li>Its unfinished items go back to waiting.</li>
+  <li>The catch-up rule of the plan then applies: missed pulls run one time, and a missed digest builds at once.</li>
+  <li>A failed pull has no retry of its own. The next scheduled pull is the retry.</li>
+  <li>Each run stores its cost. The total for the month is a sum over the runs, so a restart loses nothing.</li>
+</ul>
+
+<h3 class="decision" data-decision="blocking-calls" data-status="settled" data-reversible="cheap">Calls that block run in worker threads</h3>
+<p>Some libraries block the program while they work. <code>feedparser</code> is one. Those calls run in worker threads, so the schedule and the pages stay live.</p>
+
+<h2>8. Non-functional requirements</h2>
+
+<h3 class="decision" data-decision="performance-targets" data-status="settled" data-reversible="cheap">Performance targets</h3>
+<table>
+  <tr><th>Subject</th><th>Target</th></tr>
+  <tr><td>Map frame rate</td><td>60 frames each second at 1080p</td></tr>
+  <tr><td>Map delay behind the real state</td><td>2 seconds or less</td></tr>
+  <tr><td>Digest page and status page load</td><td>Under 1 second on the home network</td></tr>
+  <tr><td>Seen lookup</td><td>Under 10 milliseconds at 1 million rows</td></tr>
+  <tr><td>Size</td><td>100 channels, 50 feeds, 100 repositories, 300 new items on a busy day</td></tr>
+  <tr><td>Model time limit</td><td>5 minutes for each call</td></tr>
+</table>
+
+<h3 class="decision" data-decision="cost-limits" data-status="settled" data-reversible="cheap">Cost limits</h3>
+<table>
+  <tr><th>Service</th><th>Limit for each calendar month</th><th>At the limit</th></tr>
+  <tr><td>Anthropic</td><td>$100</td><td>The local model does the work</td></tr>
+  <tr><td>OpenAI, OpenRouter, DeepSeek</td><td>$5 each</td><td>The local model does the work</td></tr>
+  <tr><td>llama.cpp</td><td>None</td><td>Does not apply</td></tr>
+  <tr><td>Apify</td><td>$5</td><td>The robot uses the title and description</td></tr>
+  <tr><td>YouTube API</td><td>The free quota of 10,000 units each day</td><td>The pull stops until the next day</td></tr>
+</table>
+<p>The configuration holds a price for each cloud model and the date of that price. The status page shows the dollars used, the limit, and the price date.</p>
+
+<h3 class="decision" data-decision="map-nightly-reload" data-status="settled" data-reversible="cheap">The map page reloads itself each night</h3>
+<p>A browser that runs for weeks can use more and more memory. The map page reloads one time each night at a quiet time. It then draws the current state from the state file.</p>
+
+<h3>Security and privacy</h3>
+<ul>
+  <li>The pages are open to the home network with no login. This comes from the plan.</li>
+  <li>The keys are in <code>.env</code>. Only the user account can read the file. No page and no log shows a key.</li>
+  <li>The server listens only on the home network address.</li>
+  <li>Item text goes to the model provider that the station uses. No other data leaves the server.</li>
+</ul>
+
+<h2>9. Deployment</h2>
+
+<h3 class="decision" data-decision="deploy-method" data-status="settled" data-reversible="cheap">Install: a systemd service with uv</h3>
+<p>systemd is the Ubuntu tool that starts programs at boot and restarts them after a crash. The app runs as one systemd service, started after the llama.cpp service.</p>
+<ul>
+  <li>Install: <code>git clone</code>, <code>uv sync</code>, write <code>config.toml</code> and <code>.env</code>, enable the service.</li>
+  <li>Update: <code>git pull</code>, <code>uv sync</code>, restart the service.</li>
+  <li>There is one environment, the server. Development uses the fake state script and saved service answers.</li>
+  <li>Backup: a copy of the SQLite file, <code>config.toml</code>, and <code>.env</code>.</li>
+</ul>
+
+<h3 class="decision" data-decision="map-display" data-status="settled" data-reversible="cheap">Map display: a full-screen browser at login</h3>
+<p>A desktop autostart entry opens a browser in full-screen mode on the second monitor at login. The page address is on the same server. The exact command is open. See section 11.</p>
+
+<h3 class="decision" data-decision="config-and-secrets" data-status="settled" data-reversible="cheap">Configuration: config.toml and .env</h3>
+<p>TOML is a plain text format with sections and comments. <code>config.toml</code> holds stations, sources, schedules, models, prices, limits, and interest notes. <code>.env</code> holds the keys. Git ignores both files. <code>config.example.toml</code> is in git.</p>
+<pre><code>[providers.anthropic]
+monthly_limit_usd = 100
+
+[providers.anthropic.models."MODEL-ID"]
+input_usd_per_million = 0.0
+output_usd_per_million = 0.0
+price_date = "2026-11-23"
+
+[providers.local]
+base_url = "http://127.0.0.1:8080/v1"
+
+[apify]
+actor = "starvibe~youtube-video-transcript"
+monthly_limit_usd = 5
+
+[stations.video]
+schedule = "every hour at minute 20"
+provider = "anthropic"
+model = "MODEL-ID"
+backup_provider = "local"
+interest = "AI tools and Linux. No politics."
+channels = ["CHANNEL-ID-1", "CHANNEL-ID-2"]
+
+[stations.weather]
+latitude = 0.0
+longitude = 0.0</code></pre>
+<p>The program checks the file at start with Pydantic. The status page shows each error with the line that caused it. An unknown key is an error.</p>
+
+<h3 class="decision" data-decision="checks-and-ci" data-status="settled" data-reversible="cheap">Checks: pytest, ruff, and mypy, also on GitHub</h3>
+<p>One command runs the tests with <code>pytest</code>, the style check with <code>ruff</code>, and the type check with <code>mypy</code>. Each milestone must pass it. GitHub Actions runs the same command on each push.</p>
+<p>The type check answers the risk that Python has no compile step.</p>
+
+<h2>10. Risks and reversibility</h2>
+<h3>Cost to undo each decision</h3>
+<table>
+  <tr><th>Cost</th><th>Decisions</th><th>What a change costs</th></tr>
+  <tr><td>Expensive</td><td><code>language</code></td><td>A rewrite of the server. The database, the state file, the map, and the art survive.</td></tr>
+  <tr><td>Moderate</td><td><code>map-tool</code></td><td>A rewrite of the map script. The sprites and the state file survive.</td></tr>
+  <tr><td>Moderate</td><td><code>map-library</code></td><td>The whole map script uses it.</td></tr>
+  <tr><td>Moderate</td><td><code>art-tool</code></td><td>A new art tool means new art. The map code survives if the anchor points stay.</td></tr>
+  <tr><td>Moderate</td><td><code>state-file-shape</code></td><td>The server and the map both depend on the fields. Added fields are cheap.</td></tr>
+  <tr><td>Moderate</td><td><code>web-framework</code></td><td>Each page and route changes. The slices and the database layer survive.</td></tr>
+  <tr><td>Moderate</td><td><code>data-layer</code></td><td>Each query changes.</td></tr>
+  <tr><td>Moderate</td><td><code>architecture-pattern</code>, <code>station-contract</code>, <code>module-layout</code>, <code>import-rule</code></td><td>A change touches each station.</td></tr>
+  <tr><td>Moderate</td><td><code>process-model</code></td><td>A split into several programs needs locks and a new state path.</td></tr>
+  <tr><td>Moderate</td><td><code>robot-queue</code></td><td>A change touches the schedule and the backup rules.</td></tr>
+  <tr><td>Cheap</td><td>All other decisions</td><td>Each sits behind one wrapper or one file.</td></tr>
+</table>
+<h3>Risks</h3>
+<table>
+  <tr><th>Risk</th><th>Answer</th></tr>
+  <tr><td>Python has no compile step. Errors show only when the code runs.</td><td>The <code>mypy</code> type check and the tests run on each push.</td></tr>
+  <tr><td>A browser that runs for weeks uses more and more memory.</td><td>The map page reloads each night.</td></tr>
+  <tr><td>Prices in the configuration go out of date. The dollar count is then wrong.</td><td>The status page shows the price date.</td></tr>
+  <tr><td>The Apify actor belongs to another person. It can change or close.</td><td>The wrapper and the title fallback limit the damage.</td></tr>
+  <tr><td>A library blocks the program.</td><td>Blocking calls run in worker threads.</td></tr>
+  <tr><td>One robot at a time for each provider is too slow.</td><td>The busy day needs about 100 minutes for one robot. A second pad tile for a provider is the later answer.</td></tr>
+  <tr><td>Blender models take more time than image prompts.</td><td>Milestone 1 tests this before any server code.</td></tr>
+  <tr><td>The local model and the browser share the graphics cards.</td><td>The map needs little graphics memory. Milestone 1 measures the frame rate with the model loaded.</td></tr>
+</table>
+<p>The plan tests the two largest moderate decisions first. Milestone 1 builds the map page and the Blender art before any server code.</p>
+
+<h2>11. Open questions</h2>
+<table>
+  <tr><th>Question</th><th>What settles it</th><th>Settle by</th></tr>
+  <tr><td><code>dev-claud-md</code> defaults to .NET and Vertical Slice. This project uses Python. The skill must read <code>docs/architecture.html</code> for this project.</td><td>The user points <code>dev-claud-md</code> at this file when the user runs it. The user checks that the written <code>CLAUDE.md</code> names Python.</td><td>Before the first phase is planned</td></tr>
+  <tr><td>View angle: 2:1 isometric or low top-down (<code>map-view-angle</code>).</td><td>Milestone 1 renders both. The user chooses.</td><td>Before the map layout is coded in milestone 1</td></tr>
+  <tr><td>The browser and the exact command for the full-screen map on the second monitor.</td><td>A test on the server's desktop in milestone 1.</td><td>End of milestone 1</td></tr>
+  <tr><td>The model for each station and its price.</td><td>The user writes them in <code>config.toml</code>.</td><td>Start of milestone 3</td></tr>
+  <tr><td>The price and the output format of the Apify actor.</td><td>A test call with the user's Apify key.</td><td>Start of milestone 5</td></tr>
+  <tr><td><code>robot-hub-network.html</code> asks for image prompts and a magenta background. Blender makes those parts out of date.</td><td>The user decides if that document is updated or kept as history.</td><td>Start of milestone 1</td></tr>
+</table>
+
+<h2>12. Amendments</h2>
+<p class="meta">November 23, 2026. First version. Written from the architecture interview.</p>
+
+</body>
+</html>
