@@ -694,32 +694,32 @@ gh pr view --json number,title,state,headRefName</code></pre>
 
 <h2>Acceptance Criteria</h2>
 <ul class="checklist">
-  <li data-checked="false">One solution file at the root holds the app project and the test project, and <code>dotnet build</code> and <code>dotnet test</code> pass.</li>
-  <li data-checked="false">Each folder of the decision <code>layout</code> exists, and a test guards them.</li>
-  <li data-checked="false">The scripts in <code>art/</code> build the town from the layout table of <code>docs/robot-hub-network.html</code>: seven lots, two streets, three cross streets, and the lawns.</li>
-  <li data-checked="false">The light is dusk. Grass reaches each edge of the picture. Lower Street and Upper Street run off the picture to the west and the east. The four unused filler lots stand along them.</li>
-  <li data-checked="false">The camera has 30 degrees, 29 degrees, and a 70 mm lens, and the whole town with its masts fits with a margin of 2 percent.</li>
-  <li data-checked="false"><code>src/Switchyard/wwwroot/map/base.png</code> has 3840 by 2160 pixels and shows no robot, no stack, no lit line, and no lit status lamp.</li>
-  <li data-checked="false">The layer set holds the status lamps and the light bars in three colors, the station lights, each line strip, each robot in each needed pose on each needed pad, the stacks, the backup badge, the transport effects, and the machine loops.</li>
-  <li data-checked="false">Each lamp, light bar, and line layer holds light outside its emitter, and <code>check_layers.py</code> proves it.</li>
-  <li data-checked="false"><code>layers.json</code> gives the image, the position, and the part name of each layer, and names each part that the map design gives to code.</li>
-  <li data-checked="false"><code>stack_check.py</code> matches a stacked image with a direct render for the states <code>m3_robot_at_work</code> and <code>m4_failure_queue</code> at full size, inside the tolerance.</li>
-  <li data-checked="false">The dry mode runs the whole chain at 960 by 540, and no check needs the full size.</li>
-  <li data-checked="false">The Git LFS question is closed from the measured size, before the first commit of the images, and <code>docs/architecture.html</code> records the result.</li>
-  <li data-checked="false">No file under <code>/mnt/storage/Blender/</code> changed, and the running app has no link to Blender.</li>
-  <li data-checked="false">No commit, comment, or document names an AI tool.</li>
+  <li data-checked="true">One solution file at the root holds the app project and the test project, and <code>dotnet build</code> and <code>dotnet test</code> pass.</li>
+  <li data-checked="true">Each folder of the decision <code>layout</code> exists, and a test guards them.</li>
+  <li data-checked="true">The scripts in <code>art/</code> build the town from the layout table of <code>docs/robot-hub-network.html</code>: seven lots, two streets, three cross streets, and the lawns.</li>
+  <li data-checked="true">The light is dusk. Grass reaches each edge of the picture. Lower Street and Upper Street run off the picture to the west and the east. The four unused filler lots stand along them.</li>
+  <li data-checked="true">The camera has 30 degrees, 29 degrees, and a 70 mm lens, and the whole town with its masts fits with a margin of 2 percent.</li>
+  <li data-checked="true"><code>src/Switchyard/wwwroot/map/base.png</code> has 3840 by 2160 pixels and shows no robot, no stack, no lit line, and no lit status lamp.</li>
+  <li data-checked="true">The layer set holds the status lamps and the light bars in three colors, the station lights, each line strip, each robot in each needed pose on each needed pad, the stacks, the backup badge, the transport effects, and the machine loops.</li>
+  <li data-checked="true">Each lamp, light bar, and line layer holds light outside its emitter, and <code>check_layers.py</code> proves it.</li>
+  <li data-checked="true"><code>layers.json</code> gives the image, the position, and the part name of each layer, and names each part that the map design gives to code.</li>
+  <li data-checked="true"><code>stack_check.py</code> matches a stacked image with a direct render for the states <code>m3_robot_at_work</code> and <code>m4_failure_queue</code> at full size, inside the tolerance.</li>
+  <li data-checked="true">The dry mode runs the whole chain at 960 by 540, and no check needs the full size.</li>
+  <li data-checked="true">The Git LFS question is closed from the measured size, before the first commit of the images, and <code>docs/architecture.html</code> records the result.</li>
+  <li data-checked="true">No file under <code>/mnt/storage/Blender/</code> changed, and the running app has no link to Blender.</li>
+  <li data-checked="true">No commit, comment, or document names an AI tool.</li>
 </ul>
 
 <h2>Completion Checklist</h2>
 <ul class="checklist">
-  <li data-checked="false">Level 1 passes: <code>dotnet build</code>, <code>dotnet format --verify-no-changes</code>, and <code>py_compile</code>.</li>
-  <li data-checked="false">Level 2 passes: <code>dotnet test</code> and the <code>unittest</code> run in <code>art/tests</code>.</li>
-  <li data-checked="false">Level 3 passes: seven stage checks, the dry compose, <code>check_layers.py</code>, and three dry compares.</li>
-  <li data-checked="false">Level 4 passes: the full checks and the two full compares.</li>
-  <li data-checked="false">Each of the 18 tasks passed its own VALIDATE at the moment it was done.</li>
-  <li data-checked="false">Each milestone checkpoint passed.</li>
-  <li data-checked="false"><code>art/out/</code> is ignored and not in a commit.</li>
-  <li data-checked="false">The pull request "Phase 1: Map layers" is open from <code>phase-1-map-layers</code>, with the Notes filled in.</li>
+  <li data-checked="true">Level 1 passes: <code>dotnet build</code>, <code>dotnet format --verify-no-changes</code>, and <code>py_compile</code>.</li>
+  <li data-checked="true">Level 2 passes: <code>dotnet test</code> and the <code>unittest</code> run in <code>art/tests</code>.</li>
+  <li data-checked="true">Level 3 passes: seven stage checks, the dry compose, <code>check_layers.py</code>, and three dry compares.</li>
+  <li data-checked="true">Level 4 passes: the full checks and the two full compares.</li>
+  <li data-checked="true">Each of the 18 tasks passed its own VALIDATE at the moment it was done.</li>
+  <li data-checked="true">Each milestone checkpoint passed.</li>
+  <li data-checked="true"><code>art/out/</code> is ignored and not in a commit.</li>
+  <li data-checked="true">The pull request "Phase 1: Map layers" is open from <code>phase-1-map-layers</code>, with the Notes filled in.</li>
 </ul>
 
 <h2>Notes</h2>
