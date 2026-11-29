@@ -191,6 +191,7 @@ def run_render(opts):
     _undo.clear()
     count = len(jobs) - len(todo)
     RESULT.update(total=len(jobs), done=count, partial=False)
+    print(f'RENDER START {count}/{len(jobs)}', flush=True)       # a pass that dies leaves this as the last line
     frozen = False
     for rel, rect, entry, frame in todo:
         if limit is not None and time.time() - opts['start'] > limit:

@@ -5,6 +5,21 @@
 
 Each stage builds on the scene of the stage before it, then its check runs and prints CHECK <stage> OK.
 A failed check stops the run with exit code 1. The model files under BLENDER_ROOT are only read.
+
+The whole chain for one mode, from the repository root. The render continues after each time limit:
+
+  M=dry
+  until blender -b --python-exit-code 1 -P art/render_town.py -- --mode $M --budget-minutes 8 2>&1 \
+      | tee -a art/out/$M/render.log | grep -q '^RENDER DONE '; do
+    grep '^RENDER ' art/out/$M/render.log | tail -n 1 | grep -q '^RENDER PARTIAL ' || break
+  done
+  python3 art/compose_layers.py --mode $M && python3 art/check_layers.py --mode $M
+  for S in single m3_robot_at_work m4_failure_queue; do
+    blender -b --python-exit-code 1 -P art/render_town.py -- --mode $M --check-state $S
+    python3 art/stack_check.py --mode $M --state $S
+  done
+
+Never run two Blender renders at the same time. They would share the same graphics cards.
 """
 import os
 import sys
