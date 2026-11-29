@@ -27,7 +27,7 @@
 <body>
 
 <h1>Design System: Switchyard pages</h1>
-<p class="meta">Written November 23, 2026 by <code>dev-ui-update</code>. This document holds the design of the three browser pages. The map design is in <a href="robot-hub-network.html">docs/robot-hub-network.html</a>.</p>
+<p class="meta">Written November 23, 2026 by <code>dev-ui-update</code>. On November 28, 2026, three lines that pointed to an earlier architecture were changed to point to the current <code>docs/architecture.html</code>. No design value changed. This document holds the design of the three browser pages. The map design is in <a href="robot-hub-network.html">docs/robot-hub-network.html</a>.</p>
 
 <h2>1. Status and authority</h2>
 <table>
@@ -507,7 +507,7 @@ Configuration
 <h2>14. Assets</h2>
 <table>
   <tr><th>Asset</th><th>Source and license</th><th>State</th></tr>
-  <tr><td>Space Grotesk, Inter, JetBrains Mono</td><td>Google Fonts, SIL Open Font License 1.1</td><td>The app stores the font files in the project and serves them itself. The pages need no network. This follows <code>docs/architecture.html</code>, where the map library is also stored in the project. <code>dev-ui-update</code> proposed this rule.</td></tr>
+  <tr><td>Space Grotesk, Inter, JetBrains Mono</td><td>Google Fonts, SIL Open Font License 1.1</td><td>The app stores the font files in the project and serves them itself. The pages need no network. This follows <code>docs/architecture.html</code>, where the map images are also stored in the project. <code>dev-ui-update</code> proposed this rule.</td></tr>
   <tr><td>Three inline SVG icons</td><td>Drawn for these mockups</td><td>They are in the mockup files. The app holds them inline.</td></tr>
   <tr><td>Images</td><td>None</td><td>Does not apply</td></tr>
   <tr><td><code>support.js</code></td><td>The runtime of the canvas tool</td><td>It is not in the bundle, and the app does not need it.</td></tr>
@@ -536,7 +536,7 @@ Configuration
   <li>Closed. The fidelity is "almost final". See section 1.</li>
   <li>Partly closed. The default is Blueprint. Open: where does the user change the theme and the mode? No control is designed.</li>
   <li>Closed. The app stores the three fonts in the project. See section 14.</li>
-  <li>Closed for the requirement. The Configuration page keeps the comments in <code>config.toml</code> when it saves. The user decided this on November 23, 2026. An amendment run of <code>dev-architecture</code> decides the method.</li>
+  <li>Closed for the requirement. The Configuration page keeps the comments in <code>config.toml</code> when it saves. The user decided this on November 23, 2026. <code>docs/architecture.html</code> sets the method in the decision <code>config-format</code>: the app writes the file through a syntax tree that keeps the comments.</li>
   <li>Closed. The user moved the Configuration page into the MVP on November 23, 2026.</li>
   <li>Open. Which values do the four Blueprint-only roles get in the other three modes? The designer decides. Until then, only Blueprint can be built in full.</li>
 </ol>
@@ -555,7 +555,7 @@ Configuration
   <tr><td>9</td><td>A GitHub item shows a "Pre-release" badge. A video item shows its length in minutes.</td><td>The badge and the concept are removed. The app treats each release the same. The length is confirmed.</td></tr>
   <tr><td>10</td><td>In the fallback digest, the station sections keep their summaries and their order.</td><td>Confirmed</td></tr>
   <tr><td>11</td><td>The skipped-update state shows a text that gives the reason.</td><td>Confirmed</td></tr>
-  <tr><td>12</td><td>The Configuration page shows changed fields with the saved value, a count of changes, and a "Discard" button.</td><td>Confirmed. The plan rule of very little JavaScript stays. The architecture amendment decides the method.</td></tr>
+  <tr><td>12</td><td>The Configuration page shows changed fields with the saved value, a count of changes, and a "Discard" button.</td><td>Confirmed. The plan rule of very little JavaScript stays. <code>docs/architecture.html</code> sets the method in the decision <code>ui-pages</code>: Razor Pages with a small script.</td></tr>
   <tr><td>13</td><td>The Configuration page shows a name next to each channel ID.</td><td>Changed. The row shows the name only.</td></tr>
   <tr><td>14</td><td>The Configuration page accepts a channel link in place of a channel ID.</td><td>Confirmed</td></tr>
   <tr><td>15</td><td>The lists show a count against the size limit.</td><td>Confirmed</td></tr>
