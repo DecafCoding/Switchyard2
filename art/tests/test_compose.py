@@ -38,6 +38,7 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(layer.shape[2], 4)
         self.assertTrue((layer[10:20, 15:30, 3] == 255).all())
         self.assertEqual(int(layer[35, 55, 3]), 0)
+        self.assertEqual(int(layer[35, 55, :3].max()), 0)
         self.assertTrue((layer[10:20, 15:30, :3] == 200).all())
 
     def test_trim_moves_x_and_y_by_the_right_values(self):
@@ -83,7 +84,7 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual((int(light[20, 0, 0]), int(light[20, 2, 0]), int(light[20, 30, 0])), (0, 50, 100))
         thing = cl.fade(np.full((40, 60, 4), 200, dtype=np.uint8), ramp)
         self.assertEqual((int(thing[20, 0, 3]), int(thing[20, 2, 3]), int(thing[20, 30, 3])), (0, 100, 200))
-        self.assertEqual(int(thing[20, 0, 0]), 200)
+        self.assertEqual((int(thing[20, 0, 0]), int(thing[20, 2, 0])), (0, 200))      # no color where alpha is 0
 
     def test_sheet_of_24_frames_of_10_by_20_has_7_columns_and_4_rows(self):
         self.assertEqual(cl.sheet_grid(24, 10, 20), (7, 4))

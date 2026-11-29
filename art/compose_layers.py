@@ -51,7 +51,8 @@ def object_layer(on, off, threshold=None, dilate_px=None, feather_px=None):
     if feather_px:
         soft = soft.filter(ImageFilter.GaussianBlur(feather_px))
     alpha = np.maximum(np.asarray(soft), (core * 255).astype(np.uint8))
-    return np.dstack([on.astype(np.uint8), alpha])
+    rgb = on.astype(np.uint8) * (alpha > 0)[:, :, None]          # black where nothing is drawn: a smaller file
+    return np.dstack([rgb, alpha])
 
 
 def cut_light(on, off, blend):
@@ -87,6 +88,7 @@ def fade(frame, ramp):
     out = frame.astype(np.float64)
     if frame.shape[2] == 4:
         out[:, :, 3] *= ramp
+        out[:, :, :3] *= (np.rint(out[:, :, 3:4]) > 0)
     else:
         out *= ramp[:, :, None]
     return np.rint(out).astype(np.uint8)
