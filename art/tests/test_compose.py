@@ -93,6 +93,12 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual((pixels.shape, cols, rows), ((80, 70, 3), 7, 4))
         self.assertTrue((pixels[20:40, 30:40] == 10).all())      # frame 10: column 3, row 1
 
+    def test_a_loop_whose_sheet_is_too_large_keeps_each_second_frame(self):
+        frames = [np.full((20, 10, 3), i, dtype=np.uint8) for i in range(24)]
+        self.assertEqual(cl.thin_out(frames, limit=80)[1], 1)
+        kept, step = cl.thin_out(frames, limit=60)
+        self.assertEqual((step, len(kept), int(kept[1][0, 0, 0])), (2, 12, 2))
+
     def test_stacking_a_light_layer_on_its_off_crop_gives_the_on_crop_within_the_floor(self):
         rng = np.random.default_rng(1)
         off = rng.integers(0, 120, (40, 60, 3)).astype(np.int16)

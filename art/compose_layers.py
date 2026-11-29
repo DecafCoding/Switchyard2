@@ -146,6 +146,22 @@ def sheet(frames):
     return out, cols, rows
 
 
+def thin_out(frames, limit=None):
+    """Keep each k-th frame of a loop, with the smallest k whose sheet fits the size limit: (frames, k).
+
+    A machine with a wide sweep, such as the crane of Comet Cargo, has a large frame. Its loop keeps fewer
+    frames and plays at a lower rate, so no other layer has to render again with a larger loop step."""
+    limit = cfg.COMPOSE['sheet_max_px'] if limit is None else limit
+    h, w = frames[0].shape[:2]
+    for step in range(1, 7):
+        if len(frames) % step:
+            continue
+        cols, rows = sheet_grid(len(frames) // step, w, h)
+        if cols * w <= limit and rows * h <= limit:
+            return frames[::step], step
+    return frames, 1
+
+
 def image_path(entry):
     """layers/<lot in lower case>/<id without the lot, in lower case>.png. A line layer uses the folder street."""
     head, rest = entry['id'].split('.', 1)
@@ -203,8 +219,10 @@ def compose(mode, only=None):
         entry['image'] = image_path(e)
         entry['x'], entry['y'], entry['w'], entry['h'] = box
         if len(e['frames']) > 1:
+            frames, step = thin_out(frames)
             pixels, cols, rows = sheet(frames)
-            entry.update(frames=len(frames), cols=cols, rows=rows, fps=e['fps'])
+            fps = e['fps'] / step
+            entry.update(frames=len(frames), cols=cols, rows=rows, fps=int(fps) if fps == int(fps) else round(fps, 3))
             limit = cfg.COMPOSE['sheet_max_px']
             if pixels.shape[1] > limit or pixels.shape[0] > limit:
                 fails.append(f"SHEET {e['id']} {pixels.shape[1]}x{pixels.shape[0]}")
