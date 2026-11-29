@@ -250,7 +250,7 @@
 <li><b>Low buildings in front.</b> The camera looks from the front left to the back right, so the two lowest stations and the park are in the front row.</li>
 <li><b>Script.</b> <code>/mnt/storage/Blender/town/scripts/build.py</code> places the models from one table and renders the town. The draft render is <code>/mnt/storage/Blender/town/renders/town.png</code>.</li>
 </ul>
-<p>Open: the ground outside the town, the gap between two lots that stand side by side, and the final framing of the camera.</p>
+<p>Open: the ground outside the town and the final framing of the camera.</p>
 
 <h2 id="open">Open items</h2>
 <p>This update proposed the first eight items. The user decides each one.</p>
@@ -389,7 +389,7 @@
 <table>
 <tr><th>Part</th><th>Size and place</th><th>Object names</th></tr>
 <tr><td>Base</td><td>18.0 by 18.0, 0.45 high, corner radius 1.0. Dark metal</td><td><code>SM_Platform_Base</code></td></tr>
-<tr><td>Deck</td><td>17.2 by 17.2, top at 0.9 above the ground, corner radius 0.8. Paving with a steel lip and a row of rivets along the rim. The front of the lot, from the front edge of the base to the sidewalk, has an asphalt surface with no rim and no rivets. It is at the same height as the street, so a car drives from the road into a bay with no step. The pad and the bays are on it</td><td><code>SM_Platform_Deck</code>, <code>SM_Platform_Lip</code>, <code>SM_Platform_Rivets</code>, <code>SM_Platform_Asphalt</code>, <code>SM_Platform_Driveway</code></td></tr>
+<tr><td>Deck</td><td>17.2 by 17.2, top at 0.9 above the ground, corner radius 0.8. The left, right, and back edges of the lot are a band of grass, 0.8 wide, from the edge of the base inward, with square corners and a thin cream curb on the inside. Two lots side by side join with one strip of lawn and no gap. All grass in the town has one height, 0.04 above the deck, and no border of its own, so lot edges, lawn pieces, and green lots join as one lawn. A curb stands only where grass meets pavement or a street. The park and the grass lot are lawn to their edges and have no asphalt front. The user decided this on November 28, 2026. The lot has no rivets along the rim. The front of the lot, from the front edge of the base to the sidewalk, has an asphalt surface with no rim and no rivets. It is at the same height as the street, so a car drives from the road into a bay with no step. The pad and the bays are on it</td><td><code>SM_Platform_Deck</code>, <code>SM_Platform_Lip</code>, <code>SM_Platform_Rivets</code>, <code>SM_Platform_Asphalt</code>, <code>SM_Platform_Driveway</code>, <code>SM_Platform_GrassL</code>, <code>SM_Platform_GrassR</code>, <code>SM_Platform_GrassB</code></td></tr>
 <tr><td>Transport pad</td><td>Front left, with its center 3.6 from the left edge of the base and 2.7 from the front edge. A steel disc with a radius of 1.7, four blue arcs, a dark hub, and bolts around the rim. A robot forms here</td><td><code>SM_Pad0</code> and its parts</td></tr>
 <tr><td>Terminal</td><td>Behind the pad, as wide as the pad, 3.4 wide. A dark screen on two legs, leaned back by 10 degrees, with a light bar on top. Its display is blank. Code draws the sign on it</td><td><code>SM_Terminal_Display</code>, <code>SM_Terminal_LightBar</code></td></tr>
 <tr><td>Parking bays</td><td>Two bays to the right of the pad, each 3.1 wide and 4.5 deep, with cream lines, a wheel stop, a post with a blue lamp, and the numbers 01 and 02 on the ground</td><td><code>SM_Bay0_*</code>, <code>SM_Bay1_*</code>, <code>TXT_Bay0</code>, <code>TXT_Bay1</code></td></tr>
