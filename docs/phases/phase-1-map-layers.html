@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase 1: Map layers</title>
+  <style>
+    :root { --fg:#1a1a1a; --muted:#666; --accent:#2563eb; --done:#16a34a; --warn:#dc2626; --rule:#e5e7eb; }
+    body { font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--fg); max-width:62rem; margin:2rem auto; padding:0 1.25rem; }
+    h1 { font-size:2rem; border-bottom:2px solid var(--rule); padding-bottom:.3rem; }
+    h2 { font-size:1.5rem; margin-top:2.5rem; border-bottom:1px solid var(--rule); padding-bottom:.2rem; }
+    h3.milestone { font-size:1.25rem; margin-top:2rem; color:var(--accent); }
+    h4.task { font-size:1.1rem; margin-top:1.5rem; }
+    dl.phase-meta { display:grid; grid-template-columns:max-content 1fr; gap:.25rem 1rem; }
+    dl.phase-meta dt { font-weight:600; color:var(--muted); }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    pre { background:#f6f8fa; padding:1rem; border-radius:6px; overflow:auto; }
+    code { background:#f6f8fa; padding:.1rem .3rem; border-radius:4px; }
+    pre code { background:none; padding:0; }
+    ul.checklist { list-style:none; padding-left:0; }
+    ul.checklist > li::before { content:"☐ "; color:var(--muted); }
+    ul.checklist > li[data-checked="true"]::before { content:"☑ "; color:var(--done); }
+    .validate { color:var(--done); font-weight:600; }
+    table { border-collapse:collapse; margin:1rem 0; }
+    th, td { border:1px solid var(--rule); padding:.3rem .6rem; text-align:left; vertical-align:top; }
+    th { background:#f6f8fa; }
+  </style>
+</head>
+<body>
+
+<h1 data-phase="1">Phase 1: Map layers</h1>
+
+<p>The following plan should be complete, but validate documentation, codebase patterns, and task sanity before implementing. Pay special attention to naming of existing utils, types, and models — import from the right files.</p>
+
+<p><strong>Preconditions.</strong> The work runs on the machine that has Blender 5.2 and the model folders under <code>/mnt/storage/Blender/</code>. The tools are <code>blender</code>, <code>dotnet</code> (SDK 10), <code>python3</code> with <code>numpy</code> and <code>Pillow</code>, <code>git</code>, <code>git lfs</code>, and <code>gh</code> with a login. The branch is <code>phase-1-map-layers</code>.</p>
+
+<h2>Phase Description</h2>
+
+<p>This phase makes the town as one base picture and a full set of layers that the map page can stack. It also creates the repository skeleton, so that <code>dotnet build</code> and <code>dotnet test</code> pass.</p>
+
+<p>The phase bundles four work items.</p>
+<ul>
+  <li><strong>The repository skeleton.</strong> The solution, the app project, the test project, and the folders of the decision <code>layout</code>.</li>
+  <li><strong>The town scene script.</strong> Scripts in <code>art/</code> place all lots and streets in one Blender scene, from the accepted layout. The scene has dusk light, grass to the edge of the picture, streets that run off the picture, and the four unused filler lots.</li>
+  <li><strong>The layer renders.</strong> One base picture at 3840 by 2160, and one cropped layer for each part that changes. A lit layer includes its glow on the ground.</li>
+  <li><strong>The layer list and the checks.</strong> One JSON file gives the image, the position, and the part name of each layer. A script stacks layers and compares the result with a direct render. The measured size of the layer set decides Git LFS.</li>
+</ul>
+
+<p>The user gets no screen in this phase. The value is that phase 1b can build the map page with no Blender and no model files.</p>
+
+<h2>User Stories</h2>
+
+<pre><code>As the user
+I want the town as one picture with the approved look of the models
+So that the map on the monitor shows the town I accepted</code></pre>
+
+<pre><code>As the agent that builds the map page in phase 1b
+I want one layer list with the image, the position, and the part name of each layer
+So that I can stack the layers with no Blender and no model files</code></pre>
+
+<pre><code>As the owner of the repository
+I want the render run as one scripted command with a fast dry run
+So that a change to the town costs one command and no manual work</code></pre>
+
+<pre><code>As the owner of the repository
+I want the solution, the projects, and the folders in place
+So that each later phase adds code to a known place and the build is green from the start</code></pre>
+
+<h2>Problem Statement</h2>
+
+<p>The town is not one Blender scene with layers yet. The models are separate files outside the repository. A draft script places them, but it uses daylight, a gray ground, a size of 1920 by 1080, and no layers. Many objects in the draft scene share a name or a material, so code cannot switch one lamp. Two buildings have no <code>SM_Beacon</code> and no <code>SM_StationLight</code> objects. The repository holds only documents.</p>
+
+<h2>Solution Statement</h2>
+
+<p>Scripts in <code>art/</code> build the scene from one layout table, as the draft does. They tag each object with its lot and its part name, give each controlled part its own material, and add the lit strips, the robots, the stacks, the badges, and the transport effects as hidden objects.</p>
+
+<p>The render step makes each layer from two renders of the same crop: the part off and the part on. A second step, in plain Python, turns the two crops into the layer.</p>
+<ul>
+  <li><strong>A light layer</strong> holds only the added light, on black. The page draws it with the blend mode <code>lighter</code>. The added light includes the glow on the ground.</li>
+  <li><strong>An object layer</strong> holds the pixels that the object changes, with an alpha mask. The page draws it with <code>source-over</code>. The mask includes the shadow of the object.</li>
+</ul>
+<p>A moving part is one sprite sheet. The layer list is <code>layers.json</code>. The render step has a dry mode at 960 by 540 for all checks, and one full run at 3840 by 2160. The run can stop and continue.</p>
+
+<h2>Phase Metadata</h2>
+
+<dl class="phase-meta">
+  <dt>Phase Type</dt><dd data-field="type">New Capability</dd>
+  <dt>Estimated Complexity</dt><dd data-field="complexity">High</dd>
+  <dt>Primary Systems Affected</dt><dd data-field="systems">Art pipeline (art/), map assets (src/Switchyard/wwwroot/map/), repository skeleton</dd>
+  <dt>Dependencies</dt><dd data-field="dependencies">No prior phase. Blender 5.2 with Cycles on OPTIX; the model folders and the shared kit under /mnt/storage/Blender/; .NET SDK 10; python3 with numpy and Pillow; Git LFS 3.7; gh</dd>
+</dl>
+
+<h2>Context References</h2>
+
+<h3>Relevant Codebase Files — READ THESE BEFORE IMPLEMENTING</h3>
+<ul>
+  <li><code>CLAUDE.md</code> — Why: the layout, the conventions, the test rules, and the rule of no AI attribution.</li>
+  <li><code>docs/architecture.html</code> — Why: the decisions <code>layout</code>, <code>map-rendering</code>, <code>map-camera</code>, <code>map-resolution</code>, <code>boundary-art</code>, <code>deploy-environments</code>, and the open question on Git LFS in section 11.</li>
+  <li><code>docs/robot-hub-network.html</code> — Why: sections "Town layout", "Light types", "Stations", "Robots and models", "Reference models", "Standard lot", "Build rules", B6, and "Open items". They hold the part names and the settled decisions of November 28, 2026.</li>
+  <li><code>docs/prd.html</code> — Why: section 11, phase 1, and section 9, the state file ids of the stations and the providers.</li>
+  <li><code>/mnt/storage/Blender/town/scripts/build.py</code> (lines 23-33) — Why: the <code>LAYOUT</code> table, <code>LOWER</code>, <code>UPPER</code>, <code>NS_COLS</code>. Mirror them.</li>
+  <li><code>/mnt/storage/Blender/town/scripts/build.py</code> (lines 36-52) — Why: the loop that appends the collections of each model, drops <code>COL_Stage</code>, moves the parentless objects, and removes cameras and suns.</li>
+  <li><code>/mnt/storage/Blender/town/scripts/build.py</code> (lines 54-84) — Why: <code>place()</code>, <code>sq()</code>, and the loops that lay the street pieces.</li>
+  <li><code>/mnt/storage/Blender/town/scripts/build.py</code> (lines 86-96) — Why: the five lawns, the call of <code>stage()</code>, and <code>finish()</code>.</li>
+  <li><code>/mnt/storage/Blender/shared/town_kit.py</code> (lines 16-42) — Why: the import resets Blender to an empty file and loads two fonts. <code>col()</code> and <code>cur()</code> set the collection for new objects.</li>
+  <li><code>/mnt/storage/Blender/shared/town_kit.py</code> (lines 46-160) — Why: <code>mat()</code> and the material table <code>M</code>.</li>
+  <li><code>/mnt/storage/Blender/shared/town_kit.py</code> (lines 224-261, 350-370) — Why: <code>new_obj()</code>, <code>box()</code>, <code>cbox()</code>, <code>empty()</code>, <code>parent()</code>, <code>boxes()</code>.</li>
+  <li><code>/mnt/storage/Blender/shared/town_kit.py</code> (lines 630-646, 664-673) — Why: <code>LOT_X0</code>, <code>LOT_Y0</code>, <code>GRASS_Z</code>, <code>grass_edge()</code>, <code>more_mats()</code> with <code>MAT_BeaconGlass</code> and <code>MAT_GlowWhite</code>.</li>
+  <li><code>/mnt/storage/Blender/shared/town_kit.py</code> (lines 695-785, 801-803) — Why: <code>conduit()</code>, <code>transport_pad()</code>, <code>terminal()</code>, <code>parking_bay()</code>, <code>standard_lot()</code>, <code>beacon()</code>. They give the sizes and the names of the lot parts.</li>
+  <li><code>/mnt/storage/Blender/shared/town_kit.py</code> (lines 813-851) — Why: <code>stage()</code> makes the ground, the camera <code>CAM_Iso</code>, the sun <code>LGT_Key</code>, the world, and the Cycles settings with OPTIX and AgX.</li>
+  <li><code>/mnt/storage/Blender/shared/town_kit.py</code> (lines 880-913) — Why: <code>finish()</code> writes into <code>ROOT</code>. Do not call it from <code>art/</code>.</li>
+  <li><code>/mnt/storage/Blender/streets/scripts/street_parts.py</code> (lines 1-39) — Why: the slot rule and the constants <code>RZ</code>, <code>HALF</code>, <code>WIDE_W</code>, <code>THIN_W</code>, <code>WN</code>, <code>TN</code>.</li>
+  <li><code>/mnt/storage/Blender/streets/scripts/street_parts.py</code> (lines 50-127) — Why: <code>fillet()</code>, <code>strip()</code>, <code>slot()</code>, <code>bridge()</code>. The lit strips reuse <code>fillet()</code> and <code>strip()</code>.</li>
+  <li><code>/mnt/storage/Blender/streets/scripts/street_parts.py</code> (lines 206-316) — Why: <code>network()</code>, <code>unit_piece()</code>, <code>front_piece()</code>, <code>LOT_WIDE_X</code>, <code>LOT_THIN_X</code>, <code>HUB_WIDE_X</code>, <code>lot_front()</code>, <code>hub_front()</code>.</li>
+  <li><code>/mnt/storage/Blender/robots/scripts/build.py</code> (lines 1-12, 348-400) — Why: the collections <code>COL_R1_Ready</code> to <code>COL_R5_Off</code>, the root empties, and the keys on the location of the Work root.</li>
+  <li><code>/mnt/storage/Blender/props/scripts/build.py</code> (lines 1-40, 182-260) — Why: the collections <code>COL_Prop_*</code>, the roots <code>PIECE_*</code>, and the 24 frames of the transport effect.</li>
+  <li><code>/mnt/storage/Blender/filler-lots/scripts/build.py</code> (lines 1-60) — Why: the collections <code>COL_Filler_*</code> and the roots <code>PIECE_*</code> at the lot centers.</li>
+  <li><code>/mnt/storage/Blender/town/renders/town.png</code> — Why: the draft render that the user accepted for the layout.</li>
+</ul>
+
+<h3>Facts Measured In The Draft Scene</h3>
+<p>These come from <code>/mnt/storage/Blender/town/town.blend</code>, read with Blender 5.2.3 on November 28, 2026. No render was made.</p>
+<ul>
+  <li>The scene has 2649 objects and 201 materials. 165 material names end in a number, such as <code>MAT_GlowYellow.006</code>. Many object names end in a number, such as <code>SM_Terminal_Display.004</code>. A lookup by plain name fails.</li>
+  <li><code>SM_Beacon</code> exists on Nimbus, Comet, and Agency. Paradox has <code>SM_Spire_Beacon</code>, top at 12.31 m. News has <code>SM_Pylon_Beacon</code>, top at 14.64 m, and <code>SM_Mast_Beacon</code>, top at 12.93 m. The lamps of Paradox and News use <code>MAT_GlowRed</code>, and so do <code>SM_Dish_Feed</code> and <code>SM_Cabinet0_Lamp</code>, <code>SM_Cabinet1_Lamp</code>.</li>
+  <li><code>SM_StationLight_*</code> exists on Nimbus (Gauge0 to 4), Comet (Hatch0 to 4), and Agency (Slit0 to 13, Panel0A to 1C, Console, RingAnt). Paradox and News have none.</li>
+  <li>Each of the six lots has <code>SM_Terminal_Display</code>, <code>SM_Terminal_LightBar</code>, and <code>SM_Pad0</code>. The hub has <code>SM_Pad0</code> to <code>SM_Pad4</code> outside and <code>SM_Pad5</code> to <code>SM_Pad9</code> inside, and <code>SM_Platform_Channel0</code> to <code>4</code>. A station lot has <code>SM_Platform_Channel0</code> and <code>1</code>, and <code>SM_Bay0_Surface</code>.</li>
+  <li>The light bars use <code>MAT_GlowYellow</code>, which other objects of the same lot share. The station lights of one lot share one material. All glass strips share <code>MAT_LineGlass</code>.</li>
+  <li>The moving rigs are <code>RIG_Anemometer</code>, <code>RIG_Vane</code>, <code>RIG_Crane_Pan</code>, <code>RIG_Dish_Pan</code> and <code>RIG_Dish_Tilt</code> on News and on Paradox, <code>RIG_DishA_Pan</code>, <code>RIG_DishA_Tilt</code>, <code>RIG_Fan0</code>, <code>RIG_Fan1</code>. Each loop runs from frame 1 to 241.</li>
+  <li>The town fills x 0 to 90 m and y 0 to 54 m. The highest point is 15.54 m. The draft camera stands at a distance of 178 m from the target (45, 24, 0).</li>
+  <li><code>robots.blend</code>: the Work loop runs from frame 1 to 49. Each robot has a material action for its light panel. <code>props.blend</code>: <code>COL_Prop_Crate1</code>, <code>Stack3</code>, <code>Stack6</code>, <code>Stack10</code>, <code>BackupBadge</code>, <code>TransportEffect</code> (frames 1 to 24, with material actions). <code>filler-lots.blend</code>: <code>COL_Filler_Park</code>, <code>LowBuilding</code>, <code>TwoBuildings</code>, <code>Yard</code>, <code>GrassLot</code>, <code>GrassTile</code>.</li>
+  <li>The Python of Blender has <code>numpy</code> and no <code>PIL</code>. The Python of the system has <code>numpy</code> 2.3 and <code>Pillow</code> 12.1.</li>
+  <li>The machine has two RTX 5060 Ti cards. <code>stage()</code> turns on every OPTIX device.</li>
+</ul>
+
+<h3>New Files to Create</h3>
+<ul>
+  <li><code>Switchyard.slnx</code> (or <code>Switchyard.sln</code>, as the SDK writes it) — the one solution file.</li>
+  <li><code>.gitignore</code>, <code>.editorconfig</code> — from the SDK templates. <code>.gitignore</code> also lists <code>art/out/</code> and <code>__pycache__/</code>.</li>
+  <li><code>src/Switchyard/Switchyard.csproj</code>, <code>src/Switchyard/Program.cs</code> — the one app project. It serves static files and has no page yet.</li>
+  <li><code>src/Switchyard/Features/{Weather,GitHub,News,Video,Digest,Briefing,Status,Configuration,Map}/.gitkeep</code>, <code>src/Switchyard/Shared/{Providers,Scheduling,State,Data,Config}/.gitkeep</code>, <code>deploy/.gitkeep</code> — the folders of the decision <code>layout</code>.</li>
+  <li><code>tests/Switchyard.Tests/Switchyard.Tests.csproj</code>, <code>tests/Switchyard.Tests/LayoutTests.cs</code>, <code>tests/Switchyard.Tests/RepositoryPaths.cs</code>, <code>tests/Switchyard.Tests/LayerListTests.cs</code> — the test project.</li>
+  <li><code>art/town_config.py</code> — plain Python, no <code>bpy</code>. Paths, the two modes, the layout table, the lot table, the provider table, the light table, the margins, the tolerances, and the check states.</li>
+  <li><code>art/town_graph.py</code> — plain Python, no <code>bpy</code>. The nodes, the edges, and the bends of the wide and the thin line network, and the shortest route between two nodes.</li>
+  <li><code>art/render_town.py</code> — the one entry for Blender. It runs the stages in order and reads the options.</li>
+  <li><code>art/town_scene.py</code> — Blender. Appends the models, lays the streets and the lawns, tags the objects, sets the dusk light, and fits the camera.</li>
+  <li><code>art/town_parts.py</code> — Blender. Names the parts that code controls, gives each its own material, and sets the base state.</li>
+  <li><code>art/town_lines.py</code> — Blender. Builds one lit strip for each edge and each bend of <code>town_graph.py</code>.</li>
+  <li><code>art/town_actors.py</code> — Blender. Places the robots, the stacks, the badges, and the transport effects as hidden objects.</li>
+  <li><code>art/layer_plan.py</code> — Blender. Lists every layer with its state and its crop rectangle and writes <code>plan.json</code>.</li>
+  <li><code>art/layer_render.py</code> — Blender. Renders the base picture and the crops. It can stop and continue.</li>
+  <li><code>art/compose_layers.py</code> — plain Python with numpy and Pillow. Turns the crops into layers and sprite sheets and writes <code>layers.json</code>.</li>
+  <li><code>art/check_layers.py</code> — plain Python. Checks the layer list against the part names of the map design.</li>
+  <li><code>art/stack_check.py</code> — plain Python. Stacks the base picture and a set of layers and compares the result with a direct render.</li>
+  <li><code>art/tests/test_graph.py</code>, <code>art/tests/test_compose.py</code> — <code>unittest</code> tests that need no Blender.</li>
+  <li><code>src/Switchyard/wwwroot/map/base.png</code>, <code>src/Switchyard/wwwroot/map/layers.json</code>, <code>src/Switchyard/wwwroot/map/layers/&lt;lot&gt;/*.png</code> — the output of the full run. Never edit these by hand.</li>
+  <li><code>.gitattributes</code> — only when the measured size is above 100 MB.</li>
+</ul>
+
+<h3>Relevant Documentation — READ BEFORE IMPLEMENTING</h3>
+<ul>
+  <li><a href="https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html#python-options">Blender manual: command line, Python options</a> — Why: <code>--python-exit-code</code> must stand before <code>-P</code>, or a failed script still exits with 0. Arguments after <code>--</code> go to the script.</li>
+  <li><a href="https://docs.blender.org/api/current/bpy.types.RenderSettings.html#bpy.types.RenderSettings.use_border">Blender API: RenderSettings.use_border, use_crop_to_border, border_min_x</a> — Why: a crop render uses the border in parts of the frame from 0 to 1, with the origin at the bottom left.</li>
+  <li><a href="https://docs.blender.org/api/current/bpy.types.RenderSettings.html#bpy.types.RenderSettings.use_persistent_data">Blender API: RenderSettings.use_persistent_data</a> — Why: Cycles keeps the scene data between the many crop renders of one session.</li>
+  <li><a href="https://docs.blender.org/api/current/bpy.types.BlendDataLibraries.html#bpy.types.BlendDataLibraries.load">Blender API: BlendDataLibraries.load</a> — Why: appending collections from the model files, as the draft does.</li>
+  <li><a href="https://docs.blender.org/api/current/bpy_extras.object_utils.html#bpy_extras.object_utils.world_to_camera_view">Blender API: bpy_extras.object_utils.world_to_camera_view</a> — Why: it projects a world point into the frame. The crop rectangles, the paths, the quads, and the camera fit use it.</li>
+  <li><a href="https://docs.blender.org/manual/en/latest/render/cycles/render_settings/sampling.html#denoising">Blender manual: Cycles sampling and denoising</a> — Why: the seed must stay fixed and the denoiser must be on for every crop.</li>
+  <li><a href="https://docs.blender.org/manual/en/latest/render/color_management.html">Blender manual: color management</a> — Why: the PNG files hold display values after AgX with the look "Medium High Contrast". All layer math happens on these display values.</li>
+  <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation#lighter">MDN: globalCompositeOperation, lighter and source-over</a> — Why: the two blend modes that the layer list names. <code>stack_check.py</code> must use the same math as the canvas.</li>
+  <li><a href="https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new-sdk-templates#web">.NET: dotnet new templates, web, xunit, sln</a> — Why: the skeleton uses the empty web template. The <code>webapp</code> template adds Bootstrap, which <code>CLAUDE.md</code> forbids.</li>
+  <li><a href="https://docs.github.com/en/repositories/working-with-files/managing-large-files/configuring-git-large-file-storage">GitHub: configuring Git Large File Storage</a> — Why: the tracking line in <code>.gitattributes</code> must exist before the first commit of the images.</li>
+</ul>
+
+<h3>Patterns to Follow</h3>
+
+<p><strong>Use of the shared kit.</strong> From <code>/mnt/storage/Blender/town/scripts/build.py</code>. The <code>art/</code> scripts read the kit from outside the repository and write nothing there.</p>
+<pre><code>ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.dirname(ROOT)
+sys.path.insert(0, os.path.join(BASE, 'shared'))
+sys.path.insert(0, os.path.join(BASE, 'streets', 'scripts'))
+import town_kit
+town_kit.ROOT = ROOT
+from town_kit import *
+from street_parts import *</code></pre>
+
+<p><strong>Appending a model.</strong> From the same file. Keep this shape and add the tags.</p>
+<pre><code>before = set(bpy.data.objects)
+with bpy.data.libraries.load(os.path.join(BASE, path), link=False) as (src, dst):
+    dst.collections = [c for c in src.collections if c != 'COL_Stage' and (wanted is None or c in wanted)]
+...
+off = Vector((gx * G + 0.5, gy * G + 1.4, 0))
+for o in set(bpy.data.objects) - before:
+    if o.parent is None:
+        o.location += off
+    if o.type in ('CAMERA',) or (o.type == 'LIGHT' and o.data.type == 'SUN'):
+        bpy.data.objects.remove(o)</code></pre>
+
+<p><strong>Placing a street piece.</strong> From the same file. A piece is never turned.</p>
+<pre><code>def place(fn, *a):
+    """Make one street piece and give its collection and root a unique name, so the next call starts clean."""
+    global n
+    root = fn(*a)
+    c = cur(); n += 1
+    c.name = f'{c.name}_{n:02d}'; root.name = f'{root.name}_{n:02d}'
+    return root
+
+def sq(gx, gy):
+    return (gx * G + 3, gy * G + 3, 0)</code></pre>
+
+<p><strong>Naming conventions.</strong> Python in <code>art/</code>: <code>snake_case</code> functions, <code>UPPER_CASE</code> tables, one short docstring at the top of each file and each function, as the kit does. Blender names keep the prefixes of the map design: <code>SM_</code>, <code>RIG_</code>, <code>PIECE_</code>, <code>MAT_</code>, <code>COL_</code>, <code>LGT_</code>, <code>CAM_</code>. New objects of this phase use <code>SM_Lit_</code> for a lit strip, <code>PLACE_</code> for a placement empty, and <code>MAT_Code_</code> for a material that the render step changes. C#: a brief doc comment at the top of every class, and tests named <code>MethodName_Condition_ExpectedResult</code>.</p>
+
+<p><strong>Error handling.</strong> A Blender script stops with <code>raise SystemExit('message')</code> or an <code>assert</code> with a message that names the lot and the part. Every Blender command uses <code>--python-exit-code 1</code>. A plain Python script ends with <code>sys.exit(1)</code> after it prints each failed check on its own line. A check never prints a warning and continues.</p>
+
+<p><strong>Logging.</strong> The art scripts print one line for each stage, in the form <code>CHECK &lt;stage&gt; OK</code>, and one line for each render, in the form <code>RENDERED &lt;file&gt;</code>, as the kit prints <code>RENDERED</code>. The C# app uses <code>ILogger&lt;T&gt;</code> and never <code>Console.WriteLine</code>. This phase adds no C# class that logs.</p>
+
+<p><strong>Tags in place of names.</strong> Each object gets two custom properties when it enters the scene: <code>ob['lot']</code> and <code>ob['part']</code>. <code>ob['part']</code> is the name with a trailing <code>.001</code> style number removed. All later lookups use <code>find(lot, part)</code> from <code>town_scene.py</code>. No script reads <code>bpy.data.objects['SM_Beacon']</code>.</p>
+
+<h3>The Layer List Format</h3>
+<p>This phase sets the format. Phase 1b reads it. All positions are pixels from the top left of the canvas.</p>
+<pre><code>{
+  "version": 1,
+  "canvas": { "width": 3840, "height": 2160 },
+  "camera": { "azimuth": 30, "elevation": 29, "lens": 70, "distance": 0.0, "target": [0.0, 0.0, 0.0] },
+  "base": "base.png",
+  "lots": [ { "id": "News", "station": "news", "name": "Galaxy News" } ],
+  "providers": [ { "id": "anthropic", "robot": "R3" } ],
+  "layers": [
+    { "id": "News.SM_Beacon.green", "lot": "News", "part": "SM_Beacon", "kind": "status_lamp",
+      "state": "green", "blend": "lighter", "image": "layers/news/sm_beacon.green.png",
+      "x": 0, "y": 0, "w": 0, "h": 0, "depth": 0.0 },
+    { "id": "News.SM_Pad0.anthropic.work", "lot": "News", "part": "SM_Pad0", "kind": "robot",
+      "state": "work", "provider": "anthropic", "blend": "source-over",
+      "image": "layers/news/sm_pad0.anthropic.work.png", "x": 0, "y": 0, "w": 0, "h": 0, "depth": 0.0,
+      "frames": 24, "cols": 6, "rows": 4, "fps": 12 },
+    { "id": "Line.Wide.B_News-P_News.blue", "lot": "Street", "part": "SM_LotFront_GlassWide", "kind": "line",
+      "state": "blue", "width": "wide", "edge": "B_News-P_News", "blend": "lighter",
+      "image": "layers/street/wide.b_news-p_news.blue.png", "x": 0, "y": 0, "w": 0, "h": 0, "depth": 0.0,
+      "path": [[0, 0], [0, 0]], "length_m": 0.0, "covers": ["LotFront_05/SM_LotFront_GlassWide", "News/SM_Platform_Channel0"] }
+  ],
+  "graph": { "nodes": [ { "id": "B_News", "x": 0, "y": 0 } ],
+             "edges": [ { "id": "B_News-P_News", "width": "wide", "a": "B_News", "b": "P_News", "length_m": 0.0 } ],
+             "bends": [ { "id": "J_c7r0.NE", "width": "wide", "node": "J_c7r0", "arms": ["N", "E"] } ] },
+  "routes": { "robot": { "0": { "News": ["..."] } }, "data_in": { "News": ["..."] }, "data_out": { "News": ["..."] } },
+  "surfaces": [ { "lot": "News", "part": "SM_Terminal_Display", "quad": [[0,0],[0,0],[0,0],[0,0]] } ],
+  "anchors": [ { "lot": "Hub", "part": "SM_Pad3", "x": 0, "y": 0, "east": [0.0, 0.0], "north": [0.0, 0.0] } ],
+  "hidden_parts": [ "Agency.SM_StationLight_Slit13" ]
+}</code></pre>
+<ul>
+  <li><code>blend</code> is <code>lighter</code> for a light layer and <code>source-over</code> for an object layer. The page draws the base picture, then the object layers from the largest <code>depth</code> to the smallest, then the light layers.</li>
+  <li>A layer with <code>frames</code> is one sprite sheet. Frame <code>i</code> is at column <code>i % cols</code> and row <code>i // cols</code>. Each cell has the size <code>w</code> by <code>h</code>.</li>
+  <li><code>quad</code> lists the corners in the order bottom left, bottom right, top right, top left of the surface. For <code>SM_Marquee_Board</code>, <code>top</code> and <code>bottom</code> hold nine points each in place of <code>quad</code>, because the board is curved.</li>
+  <li><code>east</code> and <code>north</code> are the pixel steps of 1 m on the ground at the anchor.</li>
+  <li><code>hidden_parts</code> lists station lights that the camera cannot see. They have no layer.</li>
+</ul>
+
+<h3>The Layer Set</h3>
+<table>
+  <tr><th>Kind</th><th>Part</th><th>Where</th><th>States</th><th>Blend</th></tr>
+  <tr><td><code>status_lamp</code></td><td><code>SM_Beacon</code></td><td>5 station lots</td><td>green, amber, red</td><td>lighter</td></tr>
+  <tr><td><code>light_bar</code></td><td><code>SM_Terminal_LightBar</code></td><td>5 station lots</td><td>green, amber, red</td><td>lighter</td></tr>
+  <tr><td><code>station_light</code></td><td>each <code>SM_StationLight_*</code></td><td>5 station lots</td><td>bright</td><td>lighter</td></tr>
+  <tr><td><code>line</code></td><td>each wide edge and bend</td><td>streets and lot slots</td><td>blue, red</td><td>lighter</td></tr>
+  <tr><td><code>line</code></td><td>each thin edge and bend</td><td>streets and lot slots</td><td>cyan</td><td>lighter</td></tr>
+  <tr><td><code>effect</code></td><td><code>PIECE_TransportEffect</code></td><td><code>SM_Pad0</code> to <code>4</code> of the hub, <code>SM_Pad0</code> of Comet, News, Paradox, Agency</td><td>24 frames at 24 fps</td><td>lighter</td></tr>
+  <tr><td><code>robot</code></td><td>R1 to R5, pose Ready</td><td><code>SM_Pad0</code> to <code>9</code> of the hub, <code>SM_Pad0</code> of the 4 lots with a robot</td><td>ready</td><td>source-over</td></tr>
+  <tr><td><code>robot</code></td><td>R1 to R5, pose Off</td><td><code>SM_Pad5</code> to <code>9</code> of the hub</td><td>off</td><td>source-over</td></tr>
+  <tr><td><code>robot</code></td><td>R1 to R5, pose Work</td><td><code>SM_Pad0</code> of the 4 lots with a robot</td><td>work, 24 frames at 12 fps</td><td>source-over</td></tr>
+  <tr><td><code>stack</code></td><td><code>PIECE_Crate1</code>, <code>PIECE_Stack3</code>, <code>PIECE_Stack6</code>, <code>PIECE_Stack10</code></td><td>bay 01 of the 4 lots with a robot</td><td>1, 3, 6, 10</td><td>source-over</td></tr>
+  <tr><td><code>badge</code></td><td><code>PIECE_BackupBadge</code></td><td>the terminal of the 4 lots with a robot</td><td>on</td><td>source-over</td></tr>
+  <tr><td><code>machine</code></td><td>8 loops: Nimbus Anemometer and Vane, Comet Crane, News Dish, Paradox Dish, Agency DishA, Hub Fan0 and Fan1</td><td>roofs</td><td>120 frames at 12 fps</td><td>source-over</td></tr>
+</table>
+
+<h2>Implementation Plan</h2>
+
+<p><strong>Rendering:</strong> Milestones — see Step 6. Default Flat.</p>
+<p><strong>Rationale:</strong> The phase has 18 tasks in four layers of work: the skeleton, the scene, the layer pipeline, and the full run. The tasks inside one layer depend on each other, and each layer has a check that no single task gives.</p>
+
+<p><strong>Rules for all tasks.</strong></p>
+<ul>
+  <li>Run each command from the repository root.</li>
+  <li>No task renders at full size except Task 15. Every other check uses <code>--mode dry</code>.</li>
+  <li>No task writes under <code>/mnt/storage/Blender/</code>. No task changes a model file.</li>
+  <li>No task commits a file under <code>src/Switchyard/wwwroot/map/</code> before Task 16 has measured the size.</li>
+  <li>A foreground command of the execution agent ends after 10 minutes. Each command in this plan stays under that. The long runs use <code>--budget-minutes</code> and repeat.</li>
+  <li>No commit message, code comment, or document names an AI tool.</li>
+</ul>
+
+<h3 class="milestone" data-milestone="1">Milestone 1: Repository Skeleton</h3>
+<p>The solution, the two projects, and the folders of the decision <code>layout</code> exist, and the build is green.</p>
+<p><strong>Validation checkpoint:</strong> from a clean clone state, the three commands pass in one line: <code>dotnet build &amp;&amp; dotnet test &amp;&amp; dotnet format --verify-no-changes &amp;&amp; dotnet sln list | grep -c csproj | grep -qx 2</code>. This proves that the one solution joins both projects and that the format rules hold for both.</p>
+
+<h4 class="task" data-task="1">Task 1: Create The Solution, The App Project, And The Layout Folders</h4>
+<p>The repository gets its one solution file, the one app project, and each folder of the decision <code>layout</code>.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>dotnet new sln -n Switchyard</code> at the root. Keep the file type that the SDK writes.</li>
+  <li><strong>CREATE:</strong> <code>dotnet new gitignore</code> and <code>dotnet new editorconfig</code> at the root. ADD the lines <code>art/out/</code> and <code>__pycache__/</code> to <code>.gitignore</code>.</li>
+  <li><strong>CREATE:</strong> <code>dotnet new web -n Switchyard -o src/Switchyard --framework net10.0</code>, then <code>dotnet sln add src/Switchyard</code>.</li>
+  <li><strong>UPDATE:</strong> <code>src/Switchyard/Program.cs</code> to four statements: create the builder, build the app, <code>app.UseStaticFiles();</code>, <code>app.Run();</code>. REMOVE the <code>MapGet("/")</code> line of the template. ADD <code>public partial class Program;</code> at the end, with a brief doc comment, so that a test can reach the app later.</li>
+  <li><strong>CREATE:</strong> one empty <code>.gitkeep</code> file in each of <code>src/Switchyard/Features/{Weather,GitHub,News,Video,Digest,Briefing,Status,Configuration,Map}</code>, <code>src/Switchyard/Shared/{Providers,Scheduling,State,Data,Config}</code>, <code>src/Switchyard/wwwroot/map</code>, <code>art</code>, and <code>deploy</code>.</li>
+  <li><strong>GOTCHA:</strong> do not use <code>dotnet new webapp</code>. It adds Bootstrap and jQuery. Do not add a page, a package, or a <code>DbContext</code>. Phase 2 owns them.</li>
+  <li><strong>GOTCHA:</strong> keep <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code> and <code>&lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</code> from the template.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>dotnet build &amp;&amp; ls Switchyard.sln* &amp;&amp; for d in Features/Weather Features/GitHub Features/News Features/Video Features/Digest Features/Briefing Features/Status Features/Configuration Features/Map Shared/Providers Shared/Scheduling Shared/State Shared/Data Shared/Config wwwroot/map; do test -d src/Switchyard/$d || exit 1; done; test -d art &amp;&amp; test -d deploy &amp;&amp; ! grep -rqi bootstrap src/Switchyard</code></li>
+</ul>
+
+<h4 class="task" data-task="2">Task 2: Create The Test Project And The Layout Test</h4>
+<p>The test project exists, and one real test guards the folders of the decision <code>layout</code>.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>dotnet new xunit -n Switchyard.Tests -o tests/Switchyard.Tests --framework net10.0</code>, then <code>dotnet sln add tests/Switchyard.Tests</code> and <code>dotnet add tests/Switchyard.Tests reference src/Switchyard</code>.</li>
+  <li><strong>REMOVE:</strong> the file <code>UnitTest1.cs</code> of the template.</li>
+  <li><strong>CREATE:</strong> <code>tests/Switchyard.Tests/RepositoryPaths.cs</code>. A static class with <code>Root</code>: it walks up from <code>AppContext.BaseDirectory</code> to the first folder that holds a file named <code>Switchyard.sln</code> or <code>Switchyard.slnx</code>, and throws when none is found.</li>
+  <li><strong>CREATE:</strong> <code>tests/Switchyard.Tests/LayoutTests.cs</code> with the test <code>Root_AfterSkeleton_HasEachFolderOfTheLayoutDecision</code>. It asserts that each folder of Task 1 exists under <code>RepositoryPaths.Root</code>. Use a <code>[Theory]</code> with one <code>[InlineData]</code> line for each folder.</li>
+  <li><strong>GOTCHA:</strong> plain <code>Assert</code> only. No extra test package.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>dotnet build &amp;&amp; dotnet test &amp;&amp; dotnet format --verify-no-changes</code></li>
+</ul>
+
+<h3 class="milestone" data-milestone="2">Milestone 2: Town Scene</h3>
+<p>One Blender scene holds the whole town at dusk, with each controlled part named and each changing object in place and hidden.</p>
+<p><strong>Validation checkpoint:</strong> <code>blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --stop-after actors --preview 2&gt;&amp;1 | tee art/out/dry/m2.log | grep -c '^CHECK .* OK$' | grep -qx 6 &amp;&amp; test -s art/out/dry/preview_actors.png</code>. All six stages pass in one session on one scene, and the preview shows the town with every hidden object still hidden. The preview must show no robot, no stack, and no lit strip.</p>
+
+<h4 class="task" data-task="3">Task 3: Add The Art Settings, The Line Graph, And The Stage Runner</h4>
+<p>The two plain Python modules hold every table and number of the phase. The runner gives each later task one command.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>art/town_config.py</code>, with no import of <code>bpy</code>:
+    <ul>
+      <li><code>BLENDER_ROOT = os.environ.get('SWITCHYARD_BLENDER_ROOT', '/mnt/storage/Blender')</code>, <code>REPO</code> as the parent of <code>art/</code>, and <code>out_dir(mode)</code> as <code>art/out/&lt;mode&gt;</code>.</li>
+      <li><code>MODES = {'full': dict(width=3840, height=2160, samples=192, loop_step=2, max_frames=None, map_dir='src/Switchyard/wwwroot/map'), 'dry': dict(width=960, height=540, samples=64, loop_step=2, max_frames=2, map_dir='art/out/dry/map')}</code>.</li>
+      <li><code>G = 6.0</code>, <code>LOWER = 0</code>, <code>UPPER = 5</code>, <code>NS_COLS = (0, 7, 14)</code>, and <code>LAYOUT</code> copied from the draft script.</li>
+      <li><code>OUTSIDE = {'GrassLot': ('COL_Filler_GrassLot', -3, 1), 'TwoBuildings': ('COL_Filler_TwoBuildings', -3, 6), 'Yard': ('COL_Filler_Yard', 15, 1), 'LowBuilding': ('COL_Filler_LowBuilding', 15, 6)}</code>. The numbers are the grid column and row of the front left square.</li>
+      <li><code>LOTS</code>, one entry for each of Nimbus, Comet, News, Paradox, Agency, Hub, with the keys <code>station</code>, <code>name</code>, <code>robot</code>, <code>beacon</code>, <code>station_lights</code>, <code>machines</code>. The values are in the table below.</li>
+      <li><code>PROVIDERS = [('anthropic', 'R3'), ('openai', 'R4'), ('openrouter', 'R2'), ('deepseek', 'R5'), ('llamacpp', 'R1')]</code>. The order is the order of the hub bays from left to right.</li>
+      <li><code>LIGHTS</code>: <code>green (0.105, 0.672, 0.254)</code>, <code>amber (0.913, 0.434, 0.053)</code>, <code>red (0.871, 0.122, 0.114)</code>, <code>line_blue (0.05, 0.3, 1.0)</code>, <code>line_red (1.0, 0.03, 0.01)</code>, <code>line_cyan (0.05, 0.6, 1.0)</code>, with the strengths <code>beacon 20</code>, <code>light_bar 8</code>, <code>line 8</code>, and <code>station_light_factor 3.0</code>.</li>
+      <li><code>DUSK = dict(sun_energy=0.5, sun_color=(1.0, 0.55, 0.35), sun_angle_deg=25, sun_elevation_deg=14, world_color=(0.10, 0.14, 0.30), world_strength=0.35)</code>.</li>
+      <li><code>CAMERA = dict(az=30.0, el=29.0, lens=70.0, margin=0.02)</code>.</li>
+      <li><code>MARGIN_M = dict(status_lamp=4.0, light_bar=2.5, station_light=2.0, line=1.5, effect=2.0, robot=1.5, stack=2.5, badge=0.6, machine=1.5)</code>.</li>
+      <li><code>COMPOSE = dict(light_floor=2, object_threshold=6, dilate_px=1, feather_px=1.5, edge_touch_max=0.02, sheet_max_px=4096)</code>. The pixel values are on the scale 0 to 255.</li>
+      <li><code>TOLERANCE = {'full': dict(mean=2.0, outlier_level=16, outlier_share=0.005), 'dry': dict(mean=3.0, outlier_level=16, outlier_share=0.015)}</code>.</li>
+      <li><code>SIZE_LIMIT_BYTES = 100_000_000</code>.</li>
+    </ul>
+  </li>
+  <li><strong>The values of <code>LOTS</code>.</strong>
+    <table>
+      <tr><th>Lot</th><th>station</th><th>robot</th><th>beacon (source object)</th><th>station_lights</th><th>machines</th></tr>
+      <tr><td>Nimbus</td><td>weather</td><td>False</td><td><code>SM_Beacon</code></td><td>prefix <code>SM_StationLight_</code></td><td>Anemometer: <code>RIG_Anemometer</code>. Vane: <code>RIG_Vane</code></td></tr>
+      <tr><td>Comet</td><td>github</td><td>True</td><td><code>SM_Beacon</code></td><td>prefix</td><td>Crane: <code>RIG_Crane_Pan</code></td></tr>
+      <tr><td>News</td><td>news</td><td>True</td><td><code>SM_Pylon_Beacon</code></td><td><code>Pylon0</code> to <code>3</code>: <code>SM_Pylon_Strip_LED00</code>, <code>LED01</code>, <code>LED10</code>, <code>LED11</code>. <code>Poster0</code>, <code>Poster1</code>: <code>SM_Poster_LED0</code>, <code>SM_Poster_LED1</code>. <code>Newsroom</code>: <code>SM_Newsroom_WallScreens</code></td><td>Dish: <code>RIG_Dish_Pan</code>, <code>RIG_Dish_Tilt</code></td></tr>
+      <tr><td>Paradox</td><td>video</td><td>True</td><td><code>SM_Spire_Beacon</code></td><td><code>RingL0</code> to <code>4</code>: <code>SM_CornerL_Ring0</code> to <code>4</code>. <code>RingR0</code> to <code>4</code>: <code>SM_CornerR_Ring0</code> to <code>4</code>. <code>Marquee</code>: <code>SM_Marquee_Bulbs</code></td><td>Dish: <code>RIG_Dish_Pan</code>, <code>RIG_Dish_Tilt</code></td></tr>
+      <tr><td>Agency</td><td>digest</td><td>True</td><td><code>SM_Beacon</code></td><td>prefix</td><td>DishA: <code>RIG_DishA_Pan</code>, <code>RIG_DishA_Tilt</code></td></tr>
+      <tr><td>Hub</td><td>None</td><td>False</td><td>None</td><td>None</td><td>Fan0: <code>RIG_Fan0</code>. Fan1: <code>RIG_Fan1</code></td></tr>
+    </table>
+  </li>
+  <li><strong>CREATE:</strong> <code>art/town_graph.py</code>, with no import of <code>bpy</code>. It builds the wide and the thin network in world meters from <code>town_config</code> and from four numbers copied from <code>street_parts.py</code> with a comment that names the source: the wide node offset (-0.9, +0.9), the thin node offset (+0.9, -0.9), <code>LOT_WIDE_X = 3.6</code>, <code>LOT_THIN_X = 11.2</code>, and <code>HUB_WIDE_X = [5.6 + 5.6 * (i + .5) + 0.5 for i in range(5)]</code>.
+    <ul>
+      <li>Node ids: <code>J_c&lt;col&gt;r&lt;row&gt;</code> for the six junctions at columns 0, 7, 14 and rows 0, 5. <code>B_&lt;Lot&gt;</code> for the point where a branch leaves the street, and <code>B_Hub0</code> to <code>B_Hub4</code>. <code>P_&lt;Lot&gt;</code> and <code>P_Hub0</code> to <code>4</code> for the pad end of a wide branch. <code>D_&lt;Lot&gt;</code> for the lot end of a thin branch. <code>X_W0</code>, <code>X_E0</code>, <code>X_W5</code>, <code>X_E5</code> for the points where the thin line of Lower Street and Upper Street leaves the picture to the west and the east. Give the <code>X_</code> nodes the x values -60 and 150. The crop cuts them at the picture edge.</li>
+      <li>Wide edges. Upper Street: <code>J_c0r5</code>, <code>B_Hub0</code> to <code>B_Hub4</code>, <code>J_c7r5</code>, <code>B_Paradox</code>, <code>B_Agency</code>, <code>J_c14r5</code>, joined in this order. Lower Street: <code>J_c0r0</code>, <code>B_Nimbus</code>, <code>B_Comet</code>, <code>J_c7r0</code>, <code>B_News</code>, <code>J_c14r0</code>. Three streets from front to back: <code>J_c0r0-J_c0r5</code>, <code>J_c7r0-J_c7r5</code>, <code>J_c14r0-J_c14r5</code>. Ten branches <code>B_*-P_*</code>. This gives 27 wide edges.</li>
+      <li>Thin edges. Lower Street: <code>X_W0</code>, <code>J_c0r0</code>, <code>B_Nimbus</code>, <code>B_Comet</code>, <code>J_c7r0</code>, <code>B_News</code>, <code>J_c14r0</code>, <code>X_E0</code>. Upper Street: <code>X_W5</code>, <code>J_c0r5</code>, <code>J_c7r5</code>, <code>B_Paradox</code>, <code>B_Agency</code>, <code>J_c14r5</code>, <code>X_E5</code>. The three streets from front to back. Five branches <code>B_*-D_*</code>. The hub has no thin branch. This gives 21 thin edges.</li>
+      <li>Bends. At each junction, one bend for each pair of arms at a right angle that both carry an edge of that width. The id is <code>&lt;node&gt;.&lt;arm&gt;&lt;arm&gt;</code> with the arms in the order N, E, S, W. This gives 8 wide bends and 12 thin bends.</li>
+      <li>Each edge and bend has <code>points</code>: the world polyline of its center line before rounding, and <code>radius</code>: 0.75 for a wide junction bend, 0.6 for a thin junction bend, 0.5 and 0.45 for the two curves of a wide and a thin branch. A branch edge holds both curves, from the west and from the east, as <code>front_piece()</code> builds them.</li>
+      <li><code>route(width, a, b)</code> returns the ids of the edges and the bends on the shortest path by length. A bend is on the route when the path turns at that junction.</li>
+      <li><code>routes()</code> returns three tables: <code>robot[bay][lot]</code> from <code>P_Hub&lt;bay&gt;</code> to <code>P_&lt;lot&gt;</code> for Comet, News, Paradox, Agency; <code>data_in[lot]</code> from the nearest <code>X_</code> node to <code>D_&lt;lot&gt;</code> for the five station lots; <code>data_out[lot]</code> from <code>D_&lt;lot&gt;</code> to <code>D_Agency</code> for Nimbus, Comet, News, Paradox.</li>
+    </ul>
+  </li>
+  <li><strong>CREATE:</strong> <code>art/tests/test_graph.py</code> with <code>unittest</code>: 27 wide edges, 21 thin edges, 8 wide bends, 12 thin bends, no id twice, each route starts and ends at the right node, the route from bay 0 to Agency holds no edge of Lower Street, and the route from bay 4 to News holds the bends <code>J_c7r5.SW</code> and <code>J_c7r0.NE</code>.</li>
+  <li><strong>CREATE:</strong> <code>art/render_town.py</code>. It inserts its own folder into <code>sys.path</code>, reads the arguments after <code>--</code>, and runs the stages of a list <code>STAGES</code> in order. Each stage is a pair of a name and a function. After each stage it calls the check of that stage and prints <code>CHECK &lt;name&gt; OK</code>. Options: <code>--mode dry|full</code>, <code>--stop-after &lt;stage&gt;</code>, <code>--preview</code>, <code>--only &lt;glob&gt;</code>, <code>--budget-minutes &lt;n&gt;</code>, <code>--check-state &lt;name&gt;</code>. In this task <code>STAGES</code> holds one stage, <code>config</code>, which makes <code>out_dir(mode)</code> and checks that <code>BLENDER_ROOT</code> holds <code>shared/town_kit.py</code> and each file of <code>LAYOUT</code>.</li>
+  <li><strong>GOTCHA:</strong> an unknown option must stop the script with an error. A typing error in an option must not start a full run.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>python3 -m py_compile art/*.py &amp;&amp; python3 -m unittest discover -s art/tests -p 'test_graph.py' &amp;&amp; blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --stop-after config 2&gt;&amp;1 | grep -q '^CHECK config OK$'</code></li>
+</ul>
+
+<h4 class="task" data-task="4">Task 4: Assemble The Town Scene From The Accepted Layout</h4>
+<p>The scene holds all seven lots of the layout, the streets, the four outside lots, and grass to the edge of the picture.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>art/town_scene.py</code> and ADD the stage <code>scene</code> to <code>STAGES</code>.</li>
+  <li><strong>MIRROR:</strong> the imports, the append loop, <code>place()</code>, <code>sq()</code>, and the street loops of <code>/mnt/storage/Blender/town/scripts/build.py</code> (lines 13-84). Set <code>town_kit.ROOT = out_dir(mode)</code>.</li>
+  <li><strong>IMPLEMENT:</strong> <code>append_lot(name, path, wanted, gx, gy)</code>. After the move, set <code>ob['lot'] = name</code> and <code>ob['part']</code> on each new object. <code>ob['part']</code> is <code>re.sub(r'\.\d{3}$', '', ob.name)</code>.</li>
+  <li><strong>IMPLEMENT:</strong> <code>find(lot, part)</code> returns the one object with these tags and raises with both names when there is none or more than one. <code>find_all(lot, prefix)</code> returns the sorted list.</li>
+  <li><strong>IMPLEMENT:</strong> the four lots of <code>OUTSIDE</code>. Append the one collection from <code>filler-lots/filler-lots.blend</code>. Set the location of its root <code>PIECE_&lt;Name&gt;</code> to <code>(gx * G + 9.0, gy * G + 9.0, 0)</code>. Tag the objects with the lot name.</li>
+  <li><strong>UPDATE:</strong> the street loops. A junction square at a column of <code>NS_COLS</code> always gets the edges of the other street plus both <code>E</code> and <code>W</code>. So the four corners of the ring become <code>Tee_NEW</code> on Lower Street and <code>Tee_ESW</code> on Upper Street. Lay <code>unit_piece('EW', sq(gx, row))</code> on both streets for <code>gx</code> from -1 down to -14 and from 15 up to 28. Tag each object of a piece with <code>ob['lot'] = 'Street'</code> and <code>ob['piece']</code> as the unique name of the piece without <code>PIECE_</code>, such as <code>LotFront_05</code>.</li>
+  <li><strong>MIRROR:</strong> the five lawns of the draft (lines 86-93). Tag the lawns and the outside lawn with <code>ob['lot'] = 'Ground'</code>.</li>
+  <li><strong>IMPLEMENT:</strong> <code>outside_lawn()</code>. Mark each grid square that a lot, a street piece, or a lawn fills. For columns -40 to 55 and rows -40 to 50, join the free squares of each row into runs. Make one mesh object <code>SM_OutsideLawn</code> with <code>boxes()</code>, one box for each run, from z 0 to <code>GRASS_Z</code>, with <code>M['grass']</code>. One object keeps the grass pattern free of seams.</li>
+  <li><strong>IMPLEMENT:</strong> call <code>stage(target=(45, 24, 0), dist=178)</code> for the camera and the render settings. Then remove <code>SM_Ground</code>. Task 5 sets the light and the distance.</li>
+  <li><strong>IMPLEMENT:</strong> the check of the stage: 7 lots and 4 outside lots present; each station lot and the hub has exactly one <code>SM_Terminal_Display</code>, <code>SM_Terminal_LightBar</code>, <code>SM_Pad0</code>; the hub has <code>SM_Pad0</code> to <code>SM_Pad9</code>; no camera and no sun except <code>CAM_Iso</code> and <code>LGT_Key</code>; no object without a <code>lot</code> tag except those two; the mesh bounds of the seven lots stay inside x 0 to 90 and y 0 to 54.</li>
+  <li><strong>IMPLEMENT:</strong> <code>--preview</code> writes <code>art/out/&lt;mode&gt;/preview_&lt;stage&gt;.png</code> at 960 by 540 with 16 samples after the last stage that ran.</li>
+  <li><strong>GOTCHA:</strong> the import of <code>town_kit</code> resets Blender to an empty file. Import it one time, at the top of <code>town_scene.py</code>, before any object exists.</li>
+  <li><strong>GOTCHA:</strong> do not call <code>finish()</code>. It saves a file into <code>ROOT</code> and has its own render path. The appended models hold no text objects.</li>
+  <li><strong>GOTCHA:</strong> a street piece is never turned. A lot stands on the back side of its street, so an outside lot has its row one above the row of the street.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --stop-after scene --preview 2&gt;&amp;1 | grep -q '^CHECK scene OK$' &amp;&amp; test -s art/out/dry/preview_scene.png</code></li>
+</ul>
+
+<h4 class="task" data-task="5">Task 5: Set The Dusk Light And Fit The Camera</h4>
+<p>The scene gets the dusk light of the settled decision, and the camera moves back until the whole town fits.</p>
+<ul>
+  <li><strong>ADD:</strong> the stage <code>look</code> in <code>art/town_scene.py</code>.</li>
+  <li><strong>IMPLEMENT:</strong> <code>dusk()</code>. Set <code>LGT_Key</code> from <code>DUSK</code>: energy, color, angle. Keep the compass direction of the sun from <code>stage()</code> and lower it to <code>sun_elevation_deg</code> above the ground. Set the world color and strength. The lamps, the signs, and the windows of the models are emissive meshes and light the scene by themselves.</li>
+  <li><strong>IMPLEMENT:</strong> <code>fit_camera()</code>. Keep the angles and the lens of <code>CAMERA</code>. Take the corners of the mesh bounds of the seven lots and of the street pieces inside x 0 to 90 and y 0 to 54. Repeat three times: project the corners with <code>world_to_camera_view</code>; move the target along the right and the up vector of the camera until the projected box is centered; then find the distance by bisection between 120 and 400 so that the box touches <code>margin</code> on its tightest side. Store the target and the distance for the layer list.</li>
+  <li><strong>IMPLEMENT:</strong> the render settings for both modes: size and samples from <code>MODES</code>, <code>scene.cycles.seed = 0</code>, <code>scene.cycles.use_animated_seed = False</code>, denoising on, <code>scene.render.use_persistent_data = True</code>, PNG, RGB, 8 bit, <code>film_transparent = False</code>, frame 1.</li>
+  <li><strong>IMPLEMENT:</strong> the check: each fitted corner lies between 0.02 and 0.98 in both directions; at least one corner lies within 0.02 to 0.05 of a frame side; the four frame corners hit <code>SM_OutsideLawn</code>, a lot, or a street when a ray is cast from the camera (<code>scene.ray_cast</code>), so no empty ground shows.</li>
+  <li><strong>IMPLEMENT:</strong> with <code>--preview</code>, also print <code>PREVIEW_MEAN &lt;value&gt;</code>, the mean of the preview pixels on the scale 0 to 1, read back with <code>bpy.data.images.load</code>.</li>
+  <li><strong>GOTCHA:</strong> if a frame corner misses the ground, widen the column and row range of <code>outside_lawn()</code> and the range of the street extension. Do not move the camera.</li>
+  <li><strong>GOTCHA:</strong> the dusk values are a first setting. If <code>PREVIEW_MEAN</code> is outside 0.06 to 0.35, change <code>sun_energy</code> and <code>world_strength</code> in <code>DUSK</code> in steps of 1.5 times, at most three steps, and record the final values in the Notes of the pull request. Phase 1b holds the approval of the look.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --stop-after look --preview 2&gt;&amp;1 | tee art/out/dry/look.log | grep -q '^CHECK look OK$' &amp;&amp; awk '/^PREVIEW_MEAN/ { ok = ($2 &gt; 0.06 &amp;&amp; $2 &lt; 0.35) } END { exit ok ? 0 : 1 }' art/out/dry/look.log</code></li>
+</ul>
+
+<h4 class="task" data-task="6">Task 6: Name The Parts That Code Controls And Set The Base State</h4>
+<p>Each lamp that code controls becomes one object with the name of the map design and a material of its own. The base state shows each of them off.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>art/town_parts.py</code> and ADD the stage <code>parts</code>.</li>
+  <li><strong>IMPLEMENT:</strong> <code>own_material(ob, name)</code>. Copy the first material of the object, name the copy <code>MAT_Code_&lt;lot&gt;_&lt;part&gt;</code>, and assign it to the object. Return the Principled BSDF node of the copy.</li>
+  <li><strong>IMPLEMENT:</strong> beacons. For each station lot, take the object that <code>LOTS[lot]['beacon']</code> names, set <code>ob['part'] = 'SM_Beacon'</code> and <code>ob['source'] = &lt;old part&gt;</code>, and give it its own copy of <code>M['beacon']</code> (<code>MAT_BeaconGlass</code>) with emission strength 0.</li>
+  <li><strong>IMPLEMENT:</strong> other red lamps. On News and Paradox, each object that still uses a material whose name starts with <code>MAT_GlowRed</code> gets <code>M['white']</code> (<code>MAT_GlowWhite</code>). This covers <code>SM_Mast_Beacon</code>, <code>SM_Dish_Feed</code>, <code>SM_Cabinet0_Lamp</code>, and <code>SM_Cabinet1_Lamp</code>.</li>
+  <li><strong>IMPLEMENT:</strong> light bars. Each of the six <code>SM_Terminal_LightBar</code> objects gets its own material with emission strength 0 and the base color <code>(0.05, 0.05, 0.05)</code>.</li>
+  <li><strong>IMPLEMENT:</strong> station lights. For a lot with the prefix rule, take <code>find_all(lot, 'SM_StationLight_')</code>. For News and Paradox, set <code>ob['part'] = 'SM_StationLight_&lt;key&gt;'</code> and <code>ob['source']</code> on each object of the table. Give each station light its own material and store its model strength in <code>ob['base_strength']</code>. The base state keeps the model strength.</li>
+  <li><strong>IMPLEMENT:</strong> three functions that the render step calls: <code>set_lamp(ob, color, strength)</code>, <code>set_station_light(ob, bright)</code>, and <code>reset_parts()</code>, which puts every controlled part back to the base state.</li>
+  <li><strong>IMPLEMENT:</strong> the check: 5 objects with part <code>SM_Beacon</code>, one on each station lot, and each is the highest emissive lamp of its lot or within 1 m of the top of its lot; 6 light bars; at least 5 station lights on each station lot; no two controlled parts share a material; no object of the scene uses a material whose name starts with <code>MAT_GlowRed</code>.</li>
+  <li><strong>GOTCHA:</strong> the hub has no status lamp. Its light bar stays off in every state, because yellow is close to a status color.</li>
+  <li><strong>GOTCHA:</strong> the model files do not change. The names and the materials change only in the scene of this run.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --stop-after parts 2&gt;&amp;1 | grep -q '^CHECK parts OK$'</code></li>
+</ul>
+
+<h4 class="task" data-task="7">Task 7: Build One Lit Strip For Each Edge And Bend Of The Line Graph</h4>
+<p>Each edge and each bend of the line graph gets its own glowing strip just above the glass, hidden in the base state. So code can light the part between the hub and one station.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>art/town_lines.py</code> and ADD the stage <code>lines</code>.</li>
+  <li><strong>IMPLEMENT:</strong> for each edge and bend of <code>town_graph</code>, round its <code>points</code> with <code>fillet()</code> of <code>street_parts.py</code> and build one mesh with <code>strip()</code>. The width is 0.82 m for wide and 0.22 m for thin. The bottom is at <code>RZ + 0.026</code> and the top at <code>RZ + 0.028</code>, so the steel bars of the slot stay in front of the light. Name it <code>SM_Lit_&lt;Wide|Thin&gt;_&lt;id&gt;</code>, tag it with <code>ob['lot'] = 'Street'</code>, <code>ob['part']</code>, and <code>ob['edge'] = &lt;id&gt;</code>, and give it its own emissive material <code>MAT_Code_Line_&lt;id&gt;</code>.</li>
+  <li><strong>IMPLEMENT:</strong> the part of a branch on the lot. A wide branch continues over <code>SM_Platform_Channel&lt;k&gt;</code> to the far end of that channel. A thin branch continues over <code>SM_Platform_Channel1</code>. Take the end from the bounds of the channel object, and make this part 0.1 m narrower than the channel.</li>
+  <li><strong>IMPLEMENT:</strong> bridges. Where a thin strip passes a <code>SM_*_GlassThinBridge*</code> object within 0.2 m of its center line, add a copy of the top face of that bridge glass, 0.002 m higher, to the mesh of the same strip.</li>
+  <li><strong>IMPLEMENT:</strong> <code>ob['covers']</code>: the list of <code>&lt;piece&gt;/&lt;part&gt;</code> for each glass object and <code>&lt;lot&gt;/&lt;part&gt;</code> for each channel that the strip lies on. Find them with a bounds test of the strip against the glass objects of the matching width.</li>
+  <li><strong>IMPLEMENT:</strong> set <code>hide_render = True</code> on every lit strip. <code>set_line(ob, color)</code> shows the strip with that color and the strength of <code>LIGHTS</code>. <code>reset_parts()</code> hides all strips again.</li>
+  <li><strong>IMPLEMENT:</strong> the check: 35 wide and 33 thin strips; each strip lies on at least one glass object or channel; each strip stays within 0.06 m of the glass below it at 20 sample points (ray cast down from the strip onto the tagged glass and channel objects); each <code>SM_*_GlassWide</code> and <code>SM_*_GlassThin</code> object of a piece in columns 0 to 14 appears in the <code>covers</code> of at least one strip; each <code>SM_Platform_Channel*</code> object appears in one.</li>
+  <li><strong>GOTCHA:</strong> the graph and the street pieces must give the same center lines. If the check of 0.06 m fails, correct the numbers in <code>town_graph.py</code> from <code>street_parts.py</code>. Do not widen the limit.</li>
+  <li><strong>GOTCHA:</strong> <code>strip()</code> takes a list of paths. Pass one path for an edge on a street, two paths for the two curves of a branch, and one more for the straight part.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --stop-after lines 2&gt;&amp;1 | grep -q '^CHECK lines OK$'</code></li>
+</ul>
+
+<h4 class="task" data-task="8">Task 8: Place The Robots, Stacks, Badges, And Transport Effects As Hidden Objects</h4>
+<p>Each object that appears and leaves gets one hidden copy at each place where the layer set needs it.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>art/town_actors.py</code> and ADD the stage <code>actors</code>.</li>
+  <li><strong>IMPLEMENT:</strong> <code>append_actor(blend, collection, key)</code>. Append the collection, rename it to <code>ACT_&lt;key&gt;</code>, link it to the scene, tag each object with <code>ob['actor'] = key</code> and <code>ob['lot']</code>, and set <code>collection.hide_render = True</code>. Return the root object, the one with no parent.</li>
+  <li><strong>IMPLEMENT:</strong> <code>put(root, target)</code>. Make an empty <code>PLACE_&lt;key&gt;</code> at <code>target - root.matrix_world.translation</code> and set it as the parent of the root with no parent inverse. So the keys on the location of a root stay valid.</li>
+  <li><strong>IMPLEMENT:</strong> pad targets. The target of a pad is the center of the bounds of the pad object in x and y. The floor of a pad is the top of its bounds minus 0.10, because the rim of <code>transport_pad()</code> ends 0.10 above the floor. The robots and the effect stand on a pad with its floor at z 0 in their own files, so the target height is the floor of the town pad plus the height that the root has in its file.</li>
+  <li><strong>IMPLEMENT:</strong> robots, from <code>robots/robots.blend</code>, with the key <code>&lt;lot&gt;.&lt;pad&gt;.&lt;provider&gt;.&lt;pose&gt;</code>: <code>COL_R&lt;n&gt;_Ready</code> on <code>SM_Pad0</code> to <code>SM_Pad9</code> of the hub and on <code>SM_Pad0</code> of each lot with <code>robot = True</code>; <code>COL_R&lt;n&gt;_Off</code> on <code>SM_Pad5</code> to <code>SM_Pad9</code> of the hub; <code>COL_R&lt;n&gt;_Work</code> on <code>SM_Pad0</code> of each lot with <code>robot = True</code>. This gives 70 Ready, 25 Off, and 20 Work placements.</li>
+  <li><strong>IMPLEMENT:</strong> transport effects, from <code>props/props.blend</code>, <code>COL_Prop_TransportEffect</code>, key <code>&lt;lot&gt;.&lt;pad&gt;.effect</code>: on <code>SM_Pad0</code> to <code>SM_Pad4</code> of the hub and on <code>SM_Pad0</code> of each lot with a robot. 9 placements.</li>
+  <li><strong>IMPLEMENT:</strong> stacks, key <code>&lt;lot&gt;.SM_Bay0.stack&lt;n&gt;</code>: <code>COL_Prop_Crate1</code>, <code>Stack3</code>, <code>Stack6</code>, <code>Stack10</code> on each lot with a robot. The target is the center of <code>SM_Bay0_Surface</code> in x and y, and the height that the root has in its file. 16 placements.</li>
+  <li><strong>IMPLEMENT:</strong> badges, key <code>&lt;lot&gt;.SM_Terminal.badge</code>: <code>COL_Prop_BackupBadge</code> on each lot with a robot. Move it so that the center of its bounds lies at the top right corner of <code>SM_Terminal_Display</code>: the largest x of the display minus 0.15, the smallest y of the display minus 0.12, the top of the display minus 0.10. 4 placements.</li>
+  <li><strong>IMPLEMENT:</strong> <code>show_actor(key)</code> and <code>hide_actors()</code>, which set <code>hide_render</code> on the collections.</li>
+  <li><strong>IMPLEMENT:</strong> the check: 144 actor collections, all hidden; for each robot, the center of its mesh bounds lies within 0.5 m of the pad center in x and y, and its lowest point lies between the pad top minus 0.12 and the pad top plus 0.30; each stack lies inside the bounds of its bay surface; each badge lies within 0.3 m of its target.</li>
+  <li><strong>GOTCHA:</strong> an appended material action comes with its material. Each placement of the same robot shares the materials, and that is correct.</li>
+  <li><strong>GOTCHA:</strong> the same collection is appended many times. Blender adds a number to the names. Use the returned objects and the tags, never a name.</li>
+  <li><strong>GOTCHA:</strong> Nimbus has no robot. It gets no robot, no effect, no stack, and no badge.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --stop-after actors 2&gt;&amp;1 | grep -q '^CHECK actors OK$'</code></li>
+</ul>
+
+<h3 class="milestone" data-milestone="3">Milestone 3: Layer Pipeline</h3>
+<p>One command chain turns the scene into the layer set and the layer list at dry size, and the checks pass on it.</p>
+<p><strong>Validation checkpoint:</strong> Task 14 is the compound check. It runs the whole chain on every layer at dry size and then runs all three checks on the result. No earlier task covers every layer.</p>
+
+<h4 class="task" data-task="9">Task 9: Write The Layer Plan With One Crop Rectangle For Each Layer</h4>
+<p>One file lists every layer before any render: its id, its state, and the rectangle of the picture that it can change.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>art/layer_plan.py</code> and ADD the stage <code>plan</code>. It writes <code>art/out/&lt;mode&gt;/plan.json</code>.</li>
+  <li><strong>IMPLEMENT:</strong> one entry for each layer of the table "The Layer Set". The ids follow these forms: <code>&lt;Lot&gt;.SM_Beacon.&lt;color&gt;</code>, <code>&lt;Lot&gt;.SM_Terminal_LightBar.&lt;color&gt;</code>, <code>&lt;Lot&gt;.&lt;SM_StationLight_X&gt;.bright</code>, <code>Line.&lt;Wide|Thin&gt;.&lt;edge id&gt;.&lt;color&gt;</code>, <code>&lt;Lot&gt;.&lt;pad&gt;.effect</code>, <code>&lt;Lot&gt;.&lt;pad&gt;.&lt;provider&gt;.&lt;pose&gt;</code>, <code>&lt;Lot&gt;.SM_Bay0.stack&lt;n&gt;</code>, <code>&lt;Lot&gt;.SM_Terminal.badge</code>, <code>&lt;Lot&gt;.Machine_&lt;key&gt;.loop</code>.</li>
+  <li><strong>IMPLEMENT:</strong> each entry holds <code>id</code>, <code>lot</code>, <code>part</code>, <code>kind</code>, <code>state</code>, <code>blend</code>, <code>region</code>, <code>rect</code> as x, y, w, h in pixels from the top left, <code>emitter_rect</code>, <code>frames</code> as the list of scene frames, <code>fps</code>, <code>depth</code>, and the extra keys of its kind (<code>provider</code>, <code>width</code>, <code>edge</code>, <code>path</code>, <code>length_m</code>, <code>covers</code>).</li>
+  <li><strong>IMPLEMENT:</strong> <code>rect</code>. Take the world bounds of the objects of the layer, grow them by <code>MARGIN_M[kind]</code> in x and y and by the same value upward, project the eight corners, take the pixel box, clip it to the canvas, and round outward to whole pixels. <code>emitter_rect</code> is the same box with no margin. For a machine, take the bounds of every child of its rigs at eight frames of the loop. For a robot at work, take the bounds at four frames.</li>
+  <li><strong>IMPLEMENT:</strong> <code>region</code>. Layers with the same rectangle and the same off state share one region id, so the off crop renders one time. The three colors of one lamp share a region. The two colors of one wide edge share a region.</li>
+  <li><strong>IMPLEMENT:</strong> <code>frames</code>. A machine uses the frames 1, 1 + <code>loop_step</code>, and so on below 241. A robot at work uses the frames 1, 1 + <code>loop_step</code>, and so on below 49. An effect uses the frames 1 to 24. All other layers use frame 1. In dry mode, keep only the first <code>max_frames</code> frames. <code>fps</code> is 24 divided by <code>loop_step</code> for a machine and a robot, and 24 for an effect.</li>
+  <li><strong>IMPLEMENT:</strong> <code>depth</code> is the distance from the camera to the center of the bounds. <code>path</code> is the projected center line of the edge, one point for each 0.5 m, in pixels with one decimal.</li>
+  <li><strong>IMPLEMENT:</strong> the top of <code>plan.json</code> holds <code>mode</code>, <code>canvas</code>, <code>camera</code>, <code>lots</code>, <code>providers</code>, <code>graph</code> with the projected node positions, <code>routes</code> from <code>town_graph.routes()</code>, <code>surfaces</code> for the six <code>SM_Terminal_Display</code> objects and for <code>SM_Marquee_Board</code> of Paradox, and <code>anchors</code> for the 15 pads with the pixel steps of 1 m to the east and the north. It also holds <code>spec_hash</code>, the SHA-256 of the sorted plan entries and the mode settings.</li>
+  <li><strong>IMPLEMENT:</strong> the check: no id twice; each rect has a width and a height of at least 4 pixels in dry mode; each rect lies inside the canvas; the counts are 15 status lamps, 15 light bars, 70 wide line layers, 33 thin line layers, 9 effects, 115 robots, 16 stacks, 4 badges, 8 machines, and one station light layer for each station light of Task 6.</li>
+  <li><strong>GOTCHA:</strong> the quad of a display comes from the four vertices of its mesh in world space, ordered by their UV values. Do not use the bounds, because the display leans back by 10 degrees.</li>
+  <li><strong>GOTCHA:</strong> a border in Blender counts from the bottom left. <code>plan.json</code> counts from the top left. Convert in one function only, in <code>layer_render.py</code>.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --stop-after plan 2&gt;&amp;1 | grep -q '^CHECK plan OK$' &amp;&amp; python3 -c "import json; p = json.load(open('art/out/dry/plan.json')); k = [e['kind'] for e in p['layers']]; assert k.count('status_lamp') == 15 and k.count('robot') == 115 and k.count('machine') == 8 and len(p['anchors']) == 15 and len(p['surfaces']) == 7, k"</code></li>
+</ul>
+
+<h4 class="task" data-task="10">Task 10: Render The Base Picture And The Crops With A Runner That Can Continue</h4>
+<p>The render stage makes the base picture and, for each layer, the crop with the part off and the crop with the part on. It can stop at a time limit and continue on the next call.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>art/layer_render.py</code> and ADD the stage <code>render</code> as the last stage.</li>
+  <li><strong>IMPLEMENT:</strong> <code>render_rect(rect, path)</code>. Set <code>use_border</code> and <code>use_crop_to_border</code>, set the four border values from the pixel rect, render with <code>bpy.ops.render.render(write_still=True)</code>, load the file, and stop with an error when its size is not exactly w by h. With <code>rect = None</code> it renders the full frame.</li>
+  <li><strong>IMPLEMENT:</strong> <code>apply(entry, frame)</code>. Call <code>reset_parts()</code> and <code>hide_actors()</code>, set the scene frame, and then set the one state of the entry: <code>set_lamp</code> for a status lamp and a light bar, <code>set_station_light</code>, <code>set_line</code>, or <code>show_actor</code>. A machine needs only the frame.</li>
+  <li><strong>IMPLEMENT:</strong> the outputs under <code>art/out/&lt;mode&gt;/raw/</code>: <code>base.png</code> for the full frame in the base state at frame 1; <code>off/&lt;region&gt;.png</code> for each region in the base state at frame 1; <code>on/&lt;layer id&gt;/&lt;frame&gt;.png</code> for each layer and frame.</li>
+  <li><strong>IMPLEMENT:</strong> <code>manifest.json</code> beside <code>plan.json</code>. It holds <code>spec_hash</code> and the list of finished files. Write it after each render, to a temporary file that is then renamed. On start, when the <code>spec_hash</code> of the manifest differs from the plan, delete <code>raw/</code> and start again. Skip each file that the manifest lists and that exists.</li>
+  <li><strong>IMPLEMENT:</strong> <code>--only &lt;glob&gt;</code> limits the layers by id with <code>fnmatch</code>. The base picture and the needed off crops still render. <code>--budget-minutes &lt;n&gt;</code> stops before the next render when the time is used and prints <code>RENDER PARTIAL &lt;done&gt;/&lt;total&gt;</code>. When nothing is left, print <code>RENDER DONE &lt;total&gt;</code>. Both end with exit code 0.</li>
+  <li><strong>IMPLEMENT:</strong> <code>--check-state &lt;name&gt;</code>. With this option the stage renders only this one picture and no layer. Read the layer ids and frames of <code>CHECK_STATES[name]</code> in <code>town_config.py</code>, apply all of them in one scene, render the full frame to <code>art/out/&lt;mode&gt;/check/&lt;name&gt;.png</code>, and print <code>RENDERED</code> with the path. ADD to <code>town_config.py</code>: <code>CHECK_STATES</code> with three states. <code>single</code>: <code>Comet.SM_Beacon.green</code>. <code>m3_robot_at_work</code>: green lamp and light bar on News, the robot of <code>llamacpp</code> at work on the pad of News at frame 1, the wide route from bay 4 to News in blue, the four other robots ready on <code>SM_Pad5</code> to <code>SM_Pad8</code>, and <code>Comet.SM_Bay0.stack3</code>. <code>m4_failure_queue</code>: amber lamp and light bar and <code>stack10</code> on Paradox, red lamp and light bar on Agency with the wide route from bay 0 to Agency in red, and green lamps on Nimbus, Comet, and News. Build the route ids with <code>town_graph.route()</code>.</li>
+  <li><strong>GOTCHA:</strong> sort the layers by region before the loop. Fewer changes between two renders keep the scene update of Cycles short.</li>
+  <li><strong>GOTCHA:</strong> never change the seed, the samples, or the denoiser between the off crop and the on crop of one region.</li>
+  <li><strong>GOTCHA:</strong> a station light that the camera cannot see still renders. Task 11 finds it and drops it.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --only 'Comet.*' --budget-minutes 8 2&gt;&amp;1 | tee art/out/dry/render_comet.log | grep -Eq '^RENDER (DONE|PARTIAL) ' &amp;&amp; test -s art/out/dry/raw/base.png &amp;&amp; test -s art/out/dry/raw/on/Comet.SM_Beacon.green/1.png &amp;&amp; python3 -c "from PIL import Image; import json; p = json.load(open('art/out/dry/plan.json')); e = next(x for x in p['layers'] if x['id'] == 'Comet.SM_Beacon.green'); assert Image.open('art/out/dry/raw/on/Comet.SM_Beacon.green/1.png').size == (e['rect'][2], e['rect'][3]); assert Image.open('art/out/dry/raw/base.png').size == (960, 540)"</code></li>
+</ul>
+
+<h4 class="task" data-task="11">Task 11: Compose The Layers, The Sprite Sheets, And The Layer List</h4>
+<p>A plain Python step turns the crops into the final images and writes <code>layers.json</code>. It needs no Blender, so it runs again in seconds.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>art/compose_layers.py</code> with the command <code>python3 art/compose_layers.py --mode dry|full [--only &lt;glob&gt;]</code>. It reads <code>plan.json</code>, <code>manifest.json</code>, and <code>raw/</code>, and writes into <code>MODES[mode]['map_dir']</code>.</li>
+  <li><strong>IMPLEMENT:</strong> <code>light_layer(on, off)</code>. On arrays of 8 bit RGB as signed integers: <code>d = on - off - light_floor</code>, clipped to 0 to 255. The result is RGB on black with no alpha channel.</li>
+  <li><strong>IMPLEMENT:</strong> <code>object_layer(on, off)</code>. The mask is 1 where the largest channel difference is at least <code>object_threshold</code>. Grow the mask by <code>dilate_px</code>, blur it with a Gaussian of <code>feather_px</code>, and keep it at 1 inside the first mask. The result is the RGB of <code>on</code> with the mask as alpha.</li>
+  <li><strong>IMPLEMENT:</strong> <code>trim(frames)</code>. Find the smallest box that holds every pixel above 0 (light) or every alpha above 0 (object) in all frames of the layer. Cut each frame to it and set <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code> of the layer to the new box. A <code>path</code> does not change, because it is in canvas pixels.</li>
+  <li><strong>IMPLEMENT:</strong> the edge check. Before the trim, measure the share of border pixels of the crop that the layer touches. Above <code>edge_touch_max</code>, the layer fails with the line <code>EDGE &lt;id&gt; &lt;share&gt;</code>. A layer whose crop is cut by the canvas edge skips the check on that side.</li>
+  <li><strong>IMPLEMENT:</strong> empty layers. A <code>station_light</code> layer with no pixel above 0 is dropped and its <code>&lt;Lot&gt;.&lt;part&gt;</code> goes to <code>hidden_parts</code>. An empty layer of any other kind fails with the line <code>EMPTY &lt;id&gt;</code>.</li>
+  <li><strong>IMPLEMENT:</strong> sprite sheets. A layer with more than one frame becomes one image with <code>cols = ceil(sqrt(n * h / w))</code> clamped to 1 to n, and <code>rows = ceil(n / cols)</code>. A sheet wider or higher than <code>sheet_max_px</code> fails with the line <code>SHEET &lt;id&gt; &lt;w&gt;x&lt;h&gt;</code>.</li>
+  <li><strong>IMPLEMENT:</strong> the files. <code>base.png</code> is a copy of <code>raw/base.png</code>. A layer goes to <code>layers/&lt;lot in lower case&gt;/&lt;id without the lot, in lower case&gt;.png</code>, saved with <code>optimize=True</code>. A line layer uses the folder <code>street</code>.</li>
+  <li><strong>IMPLEMENT:</strong> <code>layers.json</code> in the format of the section "The Layer List Format", with two spaces of indent and the keys in a fixed order. The layers are sorted by id. A layer entry holds no <code>rect</code>, <code>region</code>, or <code>emitter_rect</code>. Write a second file <code>art/out/&lt;mode&gt;/compose_report.json</code> with the <code>emitter_rect</code> and the final box of each layer, for Task 12.</li>
+  <li><strong>IMPLEMENT:</strong> with <code>--only</code>, compose only the layers that match and whose crops exist, and write <code>layers.json</code> with only these. Without <code>--only</code>, a missing crop is an error.</li>
+  <li><strong>CREATE:</strong> <code>art/tests/test_compose.py</code> with <code>unittest</code> and made-up arrays: a light layer of equal crops is all black; a light layer of a brighter square gives that square minus the floor; an object layer of a changed square has alpha 255 inside and 0 far outside; the trim moves x and y by the right values; an object that touches the crop border fails the edge check; the sheet of 24 frames of 10 by 20 pixels has 7 columns and 4 rows; stacking a light layer on its off crop with clipped addition gives the on crop within the floor.</li>
+  <li><strong>GOTCHA:</strong> use integer math with a signed type. A subtraction of two <code>uint8</code> arrays wraps around.</li>
+  <li><strong>GOTCHA:</strong> clear <code>map_dir/layers/</code> before a run without <code>--only</code>, so that no old image stays. Never clear a folder outside <code>map_dir</code>.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>python3 -m unittest discover -s art/tests &amp;&amp; python3 art/compose_layers.py --mode dry --only 'Comet.*' &amp;&amp; python3 -c "import json, os; m = json.load(open('art/out/dry/map/layers.json')); assert m['canvas'] == {'width': 960, 'height': 540}; ids = [l['id'] for l in m['layers']]; assert 'Comet.SM_Beacon.green' in ids, ids; assert all(os.path.getsize(os.path.join('art/out/dry/map', l['image'])) &gt; 0 for l in m['layers'])"</code></li>
+</ul>
+
+<h4 class="task" data-task="12">Task 12: Check The Layer List Against The Part Names Of The Map Design</h4>
+<p>One script proves that the layer list names each part that the map design gives to code, and that each lit layer holds a glow.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>art/check_layers.py</code> with the command <code>python3 art/check_layers.py --mode dry|full [--partial]</code>. It reads <code>layers.json</code> and <code>compose_report.json</code> and prints one line for each failed rule.</li>
+  <li><strong>IMPLEMENT:</strong> the required parts, as a table in the script that follows <code>docs/robot-hub-network.html</code>:
+    <ul>
+      <li>For each of the five station lots: <code>SM_Beacon</code> and <code>SM_Terminal_LightBar</code> in green, amber, and red.</li>
+      <li>Station lights: <code>SM_StationLight_Hatch0</code> to <code>4</code> on Comet; <code>SM_StationLight_Gauge0</code> to <code>4</code> on Nimbus; <code>SM_StationLight_Slit0</code> to <code>13</code> and at least one <code>SM_StationLight_Panel*</code> on Agency; at least five on News and on Paradox. A part in <code>hidden_parts</code> counts as present. Each lot needs at least three station lights with a layer.</li>
+      <li>Surfaces: <code>SM_Terminal_Display</code> on all six lots and <code>SM_Marquee_Board</code> on Paradox.</li>
+      <li>Anchors: <code>SM_Pad0</code> to <code>SM_Pad9</code> on the hub and <code>SM_Pad0</code> on each station lot.</li>
+      <li>Robots: for each of the five providers, pose ready on the ten hub pads and on the pad of Comet, News, Paradox, Agency; pose off on <code>SM_Pad5</code> to <code>9</code>; pose work on the four station pads.</li>
+      <li>Effects on <code>SM_Pad0</code> to <code>4</code> of the hub and on the four station pads. Stacks 1, 3, 6, 10 and one badge on the four lots with a robot.</li>
+      <li>Machines: the eight loops of the table "The Layer Set".</li>
+      <li>Lines: each wide edge and bend in blue and red, each thin edge and bend in cyan. Each <code>SM_Platform_Channel0</code> and <code>1</code> of a station lot and <code>SM_Platform_Channel0</code> to <code>4</code> of the hub in the <code>covers</code> of a line layer. At least one line layer covers a part whose name ends in <code>_GlassWide</code> and one a part that ends in <code>_GlassThin</code> for each of the piece kinds <code>LotFront</code>, <code>HubFront</code>, <code>Tee_NEW</code>, <code>Tee_ESW</code>, <code>Straight_NS</code>.</li>
+      <li>Routes: <code>robot</code> has five bays with four lots each, <code>data_in</code> has five lots, <code>data_out</code> has four lots, and each id in a route is the <code>edge</code> of a line layer.</li>
+    </ul>
+  </li>
+  <li><strong>IMPLEMENT:</strong> the file rules: each image exists; its pixel size is <code>w * cols</code> by <code>h * rows</code>, or <code>w</code> by <code>h</code> with no frames; each layer lies inside the canvas; a <code>lighter</code> image has no alpha channel and a <code>source-over</code> image has one; no id twice; <code>base.png</code> has the size of the canvas.</li>
+  <li><strong>IMPLEMENT:</strong> the glow rule: for each layer of the kinds <code>status_lamp</code>, <code>light_bar</code>, and <code>line</code>, the final box is larger than <code>emitter_rect</code> by at least 2 pixels in full mode, or 1 pixel in dry mode, on at least one side.</li>
+  <li><strong>IMPLEMENT:</strong> <code>--partial</code> runs only the file rules and the glow rule on the layers that exist. Without it, every rule runs. On success the script prints <code>LAYERS OK &lt;count&gt;</code>.</li>
+  <li><strong>GOTCHA:</strong> when the glow rule fails for a lamp or a line, raise its strength in <code>LIGHTS</code> by 1.5 times and render that layer again. Do this at most three times. Do not lower the rule.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>python3 art/check_layers.py --mode dry --partial | grep -q '^LAYERS OK ' &amp;&amp; ! python3 art/check_layers.py --mode dry &gt; /dev/null 2&gt;&amp;1</code>. The second part proves that the full rule set fails on the partial layer set of Task 11.</li>
+</ul>
+
+<h4 class="task" data-task="13">Task 13: Compare A Stacked Image With A Direct Render Of The Same State</h4>
+<p>One script stacks the base picture and a chosen set of layers, with the math of the browser canvas, and compares the result with a direct render of that state.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>art/stack_check.py</code> with the command <code>python3 art/stack_check.py --mode dry|full --state &lt;name&gt;</code>.</li>
+  <li><strong>IMPLEMENT:</strong> read <code>CHECK_STATES[name]</code> from <code>town_config.py</code>. Start from <code>base.png</code>. Draw the <code>source-over</code> layers of the state from the largest <code>depth</code> to the smallest: <code>out = layer * alpha + out * (1 - alpha)</code>. Then add each <code>lighter</code> layer and clip at 255. For a sheet, cut the cell of the frame that the state names. Save the result as <code>art/out/&lt;mode&gt;/check/&lt;name&gt;.stack.png</code> and the absolute difference, times 8, as <code>&lt;name&gt;.diff.png</code>.</li>
+  <li><strong>IMPLEMENT:</strong> compare with <code>art/out/&lt;mode&gt;/check/&lt;name&gt;.png</code> from <code>--check-state</code>. <code>mean</code> is the mean absolute difference over all pixels and channels. <code>share</code> is the part of the pixels whose largest channel difference is above <code>outlier_level</code>. Print <code>STACK &lt;name&gt; mean=&lt;v&gt; share=&lt;v&gt;</code>. Exit with 0 only when both stay inside <code>TOLERANCE[mode]</code>.</li>
+  <li><strong>IMPLEMENT:</strong> a guard against an empty test: the direct render must differ from <code>base.png</code> in at least 50 pixels by more than <code>outlier_level</code>, or the script fails with <code>STACK &lt;name&gt; NO CHANGE</code>.</li>
+  <li><strong>GOTCHA:</strong> a failed compare means a wrong layer. Look at the difference image, then correct the margin, the floor, or the placement. Do not change <code>TOLERANCE</code> without a line in the Notes of the pull request that gives the old value, the new value, and the reason.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --check-state single 2&gt;&amp;1 | grep -q '^RENDERED .*check/single.png$' &amp;&amp; python3 art/stack_check.py --mode dry --state single &amp;&amp; test -s art/out/dry/check/single.diff.png</code>. The layers of Comet come from Task 11.</li>
+</ul>
+
+<h4 class="task" data-task="14">Task 14: Run The Complete Dry Run And Pass All Three Checks</h4>
+<p>The whole chain runs on every layer at 960 by 540. This is the proof before the slow full run.</p>
+<ul>
+  <li><strong>IMPLEMENT:</strong> run the render until it is done: <code>until blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --budget-minutes 8 2&gt;&amp;1 | tee -a art/out/dry/render.log | grep -q '^RENDER DONE '; do tail -n 1 art/out/dry/render.log | grep -q '^RENDER PARTIAL ' || exit 1; done</code>. Each pass of the loop is one command of at most 9 minutes. Run it again until it ends with 0.</li>
+  <li><strong>IMPLEMENT:</strong> run <code>python3 art/compose_layers.py --mode dry</code>. Correct each <code>EDGE</code>, <code>EMPTY</code>, and <code>SHEET</code> line: an <code>EDGE</code> line needs a larger value in <code>MARGIN_M</code> for that kind; a <code>SHEET</code> line needs a larger <code>loop_step</code>; an <code>EMPTY</code> line means a wrong placement or a hidden emitter. A changed value changes <code>spec_hash</code>, so the render starts again.</li>
+  <li><strong>IMPLEMENT:</strong> render the two scene states: <code>--check-state m3_robot_at_work</code> and <code>--check-state m4_failure_queue</code>, each as its own command.</li>
+  <li><strong>IMPLEMENT:</strong> look at <code>art/out/dry/map/base.png</code>, the two <code>.stack.png</code> files, and the two <code>.diff.png</code> files. The base picture must show the town at dusk with lit windows and signs, grass to each edge, the streets to the left and right edge, no robot, no stack, no lit line, and each status lamp dark.</li>
+  <li><strong>IMPLEMENT:</strong> print the time of the dry render from the log and the total size of <code>art/out/dry/map</code>. Sixteen times that size is the first estimate for the full run.</li>
+  <li><strong>GOTCHA:</strong> in dry mode a loop has two frames. The full run has 120 and 24. The sheet rule of 4096 pixels is checked again in Task 15.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>grep -q '^RENDER DONE ' art/out/dry/render.log &amp;&amp; python3 art/compose_layers.py --mode dry &amp;&amp; python3 art/check_layers.py --mode dry | grep -q '^LAYERS OK ' &amp;&amp; python3 art/stack_check.py --mode dry --state single &amp;&amp; python3 art/stack_check.py --mode dry --state m3_robot_at_work &amp;&amp; python3 art/stack_check.py --mode dry --state m4_failure_queue</code></li>
+</ul>
+
+<h3 class="milestone" data-milestone="4">Milestone 4: Full Run And Contract</h3>
+<p>The full layer set is in <code>wwwroot/map/</code>, its storage in Git is decided, and a test of the app guards the layer list.</p>
+<p><strong>Validation checkpoint:</strong> <code>python3 art/check_layers.py --mode full | grep -q '^LAYERS OK ' &amp;&amp; dotnet test &amp;&amp; test -z "$(git ls-files --others --exclude-standard src/Switchyard/wwwroot/map)"</code>. The Python check and the C# test agree on the same files, and no file of the layer set is left out of Git.</p>
+
+<h4 class="task" data-task="15">Task 15: Run The Full Render At 3840 By 2160</h4>
+<p>The one full run writes the base picture and every layer into <code>src/Switchyard/wwwroot/map/</code>.</p>
+<ul>
+  <li><strong>IMPLEMENT:</strong> run the render until it is done, with the same loop as Task 14 and <code>--mode full</code>, and the log <code>art/out/full/render.log</code>. The run continues after each stop. Expect one to four hours.</li>
+  <li><strong>IMPLEMENT:</strong> run <code>python3 art/compose_layers.py --mode full</code>. Correct each <code>EDGE</code>, <code>EMPTY</code>, and <code>SHEET</code> line by the rules of Task 14. For a <code>SHEET</code> line, set <code>loop_step</code> of the mode <code>full</code> to 3, then 4.</li>
+  <li><strong>IMPLEMENT:</strong> render <code>--check-state m3_robot_at_work</code> and <code>--check-state m4_failure_queue</code> in mode <code>full</code>, then run <code>stack_check.py</code> for both.</li>
+  <li><strong>IMPLEMENT:</strong> remove <code>src/Switchyard/wwwroot/map/.gitkeep</code>.</li>
+  <li><strong>GOTCHA:</strong> do not commit in this task. Task 16 decides how Git stores the images. Leave the files in the working tree. If the task tracker asks for a commit, commit only the changed files under <code>art/</code>.</li>
+  <li><strong>GOTCHA:</strong> do not start a second Blender process while one renders. Both would share the same two cards.</li>
+  <li><strong>GOTCHA:</strong> do not edit an image by hand. Change the script and render again.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>grep -q '^RENDER DONE ' art/out/full/render.log &amp;&amp; python3 art/check_layers.py --mode full | grep -q '^LAYERS OK ' &amp;&amp; python3 -c "from PIL import Image; assert Image.open('src/Switchyard/wwwroot/map/base.png').size == (3840, 2160)" &amp;&amp; python3 art/stack_check.py --mode full --state m3_robot_at_work &amp;&amp; python3 art/stack_check.py --mode full --state m4_failure_queue</code></li>
+</ul>
+
+<h4 class="task" data-task="16">Task 16: Measure The Layer Set And Decide Git LFS</h4>
+<p>The size of the full layer set decides between the normal Git history and Git LFS, by the rule of <code>docs/architecture.html</code>, section 11.</p>
+<ul>
+  <li><strong>IMPLEMENT:</strong> measure with <code>du -sb src/Switchyard/wwwroot/map | cut -f1</code> and find the largest file with <code>find src/Switchyard/wwwroot/map -type f -printf '%s %p\n' | sort -n | tail -1</code>.</li>
+  <li><strong>IMPLEMENT:</strong> the rule. When the total is above <code>SIZE_LIMIT_BYTES</code> (100,000,000), or one file is above 50,000,000 bytes: run <code>git lfs install --local</code> and CREATE <code>.gitattributes</code> with the one line <code>src/Switchyard/wwwroot/map/**/*.png filter=lfs diff=lfs merge=lfs -text</code>. In every other case: create no <code>.gitattributes</code>, and the images go into the normal history.</li>
+  <li><strong>UPDATE:</strong> <code>docs/architecture.html</code>. In section 11, replace the row of the Git LFS question with one row that gives the measured size in MB, the number of files, and the result. In section 12, add one line with the date. It starts with the words "The open question on Git LFS is closed." and then gives the size, the result, and "No decision changed."</li>
+  <li><strong>UPDATE:</strong> <code>docs/prd.html</code>, section 14, "Open questions that the phases must close": remove the row of the Git LFS question.</li>
+  <li><strong>IMPLEMENT:</strong> stage the images after the rule is applied: <code>git add .gitattributes 2&gt;/dev/null; git add src/Switchyard/wwwroot/map</code>. This is the first commit of the map layers.</li>
+  <li><strong>GOTCHA:</strong> <code>.gitattributes</code> must be staged before the images, or Git stores them in the normal history.</li>
+  <li><strong>GOTCHA:</strong> <code>layers.json</code> stays in the normal history in both cases. The pattern names only PNG files.</li>
+  <li><strong>GOTCHA:</strong> write the two documents in plain, short sentences, as the rest of those files.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>S=$(du -sb src/Switchyard/wwwroot/map | cut -f1); B=$(find src/Switchyard/wwwroot/map -type f -printf '%s\n' | sort -n | tail -1); A=$(git check-attr filter src/Switchyard/wwwroot/map/base.png | awk '{print $3}'); if [ "$S" -gt 100000000 ] || [ "$B" -gt 50000000 ]; then [ "$A" = lfs ] &amp;&amp; git lfs ls-files | grep -q base.png; else [ "$A" = unspecified ] &amp;&amp; [ ! -e .gitattributes ]; fi &amp;&amp; git ls-files --error-unmatch src/Switchyard/wwwroot/map/layers.json src/Switchyard/wwwroot/map/base.png &gt; /dev/null &amp;&amp; grep -q 'The open question on Git LFS is closed' docs/architecture.html &amp;&amp; ! grep -q 'Normal Git history or Git LFS' docs/prd.html</code></li>
+</ul>
+
+<h4 class="task" data-task="17">Task 17: Add The Layer List Contract Test</h4>
+<p>A test of the app guards the layer list, so a later change to the files under <code>wwwroot/map/</code> cannot break the map page without a red build.</p>
+<ul>
+  <li><strong>CREATE:</strong> <code>tests/Switchyard.Tests/LayerListTests.cs</code>. It reads <code>src/Switchyard/wwwroot/map/layers.json</code> under <code>RepositoryPaths.Root</code> with <code>System.Text.Json</code> and <code>JsonDocument</code>. It defines no model class of the app.</li>
+  <li><strong>IMPLEMENT:</strong> the tests:
+    <ul>
+      <li><code>LayerList_AfterFullRun_HasTheCanvasOf3840By2160</code></li>
+      <li><code>LayerList_EachLayer_HasAnImageFileInsideTheMapFolder</code></li>
+      <li><code>LayerList_EachLayer_LiesInsideTheCanvas</code></li>
+      <li><code>LayerList_EachLayer_HasAKnownBlendMode</code>, for <code>lighter</code> and <code>source-over</code></li>
+      <li><code>LayerList_EachStationLot_HasTheStatusLampAndTheLightBarInThreeColors</code>, as a <code>[Theory]</code> over Nimbus, Comet, News, Paradox, Agency</li>
+      <li><code>LayerList_EachProvider_HasARobotOnEachHubPad</code>, as a <code>[Theory]</code> over the five provider ids</li>
+      <li><code>LayerList_EachRouteId_IsTheEdgeOfALineLayer</code></li>
+      <li><code>LayerList_Surfaces_HoldTheTerminalDisplayOfAllSixLots</code></li>
+    </ul>
+  </li>
+  <li><strong>GOTCHA:</strong> the test reads files and needs no network, no key, and no Blender. With Git LFS, a clone without <code>git lfs pull</code> holds pointer files. The test checks that an image file exists and is not empty. It does not decode the image.</li>
+  <li><strong>GOTCHA:</strong> do not add a class under <code>src/Switchyard/</code> in this task. Phase 1b owns the map feature.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>dotnet build &amp;&amp; dotnet test &amp;&amp; dotnet format --verify-no-changes</code></li>
+</ul>
+
+<h3 class="milestone" data-milestone="5">Milestone 5: Commit, Push, And Open PR</h3>
+<p>The phase ends with one open pull request.</p>
+<p><strong>Validation checkpoint:</strong> <code>test -z "$(git status --porcelain)" &amp;&amp; gh pr view --json state,headRefName --jq '.state + " " + .headRefName' | grep -qx 'OPEN phase-1-map-layers'</code>. The working tree is clean and the pull request shows the whole phase.</p>
+
+<h4 class="task" data-task="18">Task 18: Commit, Push, And Open PR</h4>
+<p>After every prior validation checkpoint has passed:</p>
+<ul>
+  <li><strong>IMPLEMENT:</strong> stage and commit uncommitted changes with a descriptive message summarizing the phase; push with <code>git push -u origin phase-1-map-layers</code>; open a PR with <code>gh pr create --head phase-1-map-layers --title "Phase 1: Map layers" --body "&lt;body&gt;"</code> (omitting <code>--base</code> targets the repo's default branch; pass <code>--base main</code> explicitly if needed).</li>
+  <li><strong>PR title format:</strong> <code>Phase 1: Map layers</code> — names the phase, not any individual feature.</li>
+  <li><strong>PR body format:</strong> copy the Acceptance Criteria as a checklist with each box checked off, followed by a <code>Notes</code> section listing assumptions/trade-offs decided during execution. The Notes give the measured size of the layer set, the Git LFS result, the fitted camera distance, the final <code>DUSK</code> values, the render time, and each changed margin, strength, or tolerance.</li>
+  <li><strong>GOTCHA:</strong> if <code>gh</code> is not installed/authenticated, this step fails. <code>gh</code> is installed and logged in on this machine.</li>
+  <li><strong>GOTCHA:</strong> the user is the only author. Add no <code>Co-Authored-By</code> line, no session link, and no line that names an AI tool, in the commit message or in the PR body. Write both in the voice of the repository owner: what changed and why.</li>
+  <li><strong>GOTCHA:</strong> with Git LFS, the push sends the images to the LFS store first. A push that fails on the LFS quota is a blocker to report. Do not move the images to the normal history to get around it.</li>
+  <li><strong>GOTCHA:</strong> never commit <code>art/out/</code>.</li>
+  <li><span class="validate"><strong>VALIDATE:</strong></span> <code>gh pr view --json number,title,state,headRefName</code> returns the new PR with <code>"state": "OPEN"</code> and the correct <code>headRefName</code>.</li>
+</ul>
+
+<h2>Testing Strategy</h2>
+
+<h3>Unit Tests</h3>
+<ul>
+  <li><strong>xUnit, <code>tests/Switchyard.Tests</code>.</strong> <code>LayoutTests</code> guards the folders of the decision <code>layout</code>. <code>LayerListTests</code> guards the layer list. Plain <code>Assert</code>. Names follow <code>MethodName_Condition_ExpectedResult</code>.</li>
+  <li><strong><code>unittest</code>, <code>art/tests</code>.</strong> <code>test_graph.py</code> covers the counts, the ids, and the routes of the line graph. <code>test_compose.py</code> covers the light layer, the object layer, the trim, the edge check, and the sheet grid, with made-up arrays. Both run with no Blender and no model files.</li>
+</ul>
+
+<h3>Integration Tests</h3>
+<ul>
+  <li><strong>The stage checks.</strong> Each stage of <code>art/render_town.py</code> has a check that runs inside Blender on the real models: <code>config</code>, <code>scene</code>, <code>look</code>, <code>parts</code>, <code>lines</code>, <code>actors</code>, <code>plan</code>.</li>
+  <li><strong>The dry run.</strong> Task 14 runs the whole chain at 960 by 540 and then <code>check_layers.py</code> and <code>stack_check.py</code> for three states.</li>
+  <li><strong>The full run.</strong> Task 15 repeats the checks on the final files.</li>
+</ul>
+
+<h3>Edge Cases</h3>
+<ul>
+  <li>Two objects with the same name in the scene. The tags <code>lot</code> and <code>part</code> give the one object.</li>
+  <li>A station light on the far side of a building. It has no layer and stands in <code>hidden_parts</code>.</li>
+  <li>A crop that the picture edge cuts, such as a line to an <code>X_</code> node. The rect is clipped and the edge check skips that side.</li>
+  <li>A shadow or a glow that is wider than the margin. The edge check fails and names the layer.</li>
+  <li>Two lit layers whose glows meet. Their sum in display values differs a little from the true render. The compare of the states <code>m3_robot_at_work</code> and <code>m4_failure_queue</code> holds this inside the tolerance.</li>
+  <li>A robot on a pad inside a work bay. The bay wall hides part of it. The mask of the object layer holds only the pixels that change.</li>
+  <li>A render run that stops in the middle. The manifest lists the finished crops and the next call continues.</li>
+  <li>A changed setting after a part of the run. The <code>spec_hash</code> differs and the run starts again, so no layer mixes two settings.</li>
+  <li>A sprite sheet above 4096 pixels. The compose step fails and names the layer.</li>
+  <li>A clone with Git LFS pointer files. <code>LayerListTests</code> still passes, because it does not decode an image.</li>
+</ul>
+
+<h2>Validation Commands</h2>
+
+<h3>Level 1: Syntax &amp; Style</h3>
+<pre><code>dotnet build
+dotnet format --verify-no-changes
+python3 -m py_compile art/*.py art/tests/*.py</code></pre>
+
+<h3>Level 2: Unit Tests</h3>
+<pre><code>dotnet test
+python3 -m unittest discover -s art/tests</code></pre>
+
+<h3>Level 3: Integration Tests</h3>
+<pre><code>blender -b --python-exit-code 1 -P art/render_town.py -- --mode dry --stop-after plan 2&gt;&amp;1 | grep -c '^CHECK .* OK$' | grep -qx 7
+python3 art/compose_layers.py --mode dry
+python3 art/check_layers.py --mode dry | grep -q '^LAYERS OK '
+python3 art/stack_check.py --mode dry --state single
+python3 art/stack_check.py --mode dry --state m3_robot_at_work
+python3 art/stack_check.py --mode dry --state m4_failure_queue</code></pre>
+<p>The last five lines need the finished dry render of Task 14.</p>
+
+<h3>Level 4: Manual Validation</h3>
+<pre><code>set -e
+python3 art/check_layers.py --mode full | grep -q '^LAYERS OK '
+python3 art/stack_check.py --mode full --state m3_robot_at_work
+python3 art/stack_check.py --mode full --state m4_failure_queue
+python3 - &lt;&lt;'EOF'
+import json, os
+from PIL import Image
+root = 'src/Switchyard/wwwroot/map'
+m = json.load(open(os.path.join(root, 'layers.json')))
+assert Image.open(os.path.join(root, m['base'])).size == (3840, 2160)
+assert m['canvas'] == {'width': 3840, 'height': 2160}
+total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(root) for f in fs)
+print('LAYERS', len(m['layers']), 'BYTES', total)
+EOF
+dotnet test</code></pre>
+
+<h3>Level 5: Additional Validation (Optional)</h3>
+<pre><code>git check-attr filter src/Switchyard/wwwroot/map/base.png
+git lfs ls-files | head -3
+gh pr view --json number,title,state,headRefName</code></pre>
+
+<h2>Acceptance Criteria</h2>
+<ul class="checklist">
+  <li data-checked="false">One solution file at the root holds the app project and the test project, and <code>dotnet build</code> and <code>dotnet test</code> pass.</li>
+  <li data-checked="false">Each folder of the decision <code>layout</code> exists, and a test guards them.</li>
+  <li data-checked="false">The scripts in <code>art/</code> build the town from the layout table of <code>docs/robot-hub-network.html</code>: seven lots, two streets, three cross streets, and the lawns.</li>
+  <li data-checked="false">The light is dusk. Grass reaches each edge of the picture. Lower Street and Upper Street run off the picture to the west and the east. The four unused filler lots stand along them.</li>
+  <li data-checked="false">The camera has 30 degrees, 29 degrees, and a 70 mm lens, and the whole town with its masts fits with a margin of 2 percent.</li>
+  <li data-checked="false"><code>src/Switchyard/wwwroot/map/base.png</code> has 3840 by 2160 pixels and shows no robot, no stack, no lit line, and no lit status lamp.</li>
+  <li data-checked="false">The layer set holds the status lamps and the light bars in three colors, the station lights, each line strip, each robot in each needed pose on each needed pad, the stacks, the backup badge, the transport effects, and the machine loops.</li>
+  <li data-checked="false">Each lamp, light bar, and line layer holds light outside its emitter, and <code>check_layers.py</code> proves it.</li>
+  <li data-checked="false"><code>layers.json</code> gives the image, the position, and the part name of each layer, and names each part that the map design gives to code.</li>
+  <li data-checked="false"><code>stack_check.py</code> matches a stacked image with a direct render for the states <code>m3_robot_at_work</code> and <code>m4_failure_queue</code> at full size, inside the tolerance.</li>
+  <li data-checked="false">The dry mode runs the whole chain at 960 by 540, and no check needs the full size.</li>
+  <li data-checked="false">The Git LFS question is closed from the measured size, before the first commit of the images, and <code>docs/architecture.html</code> records the result.</li>
+  <li data-checked="false">No file under <code>/mnt/storage/Blender/</code> changed, and the running app has no link to Blender.</li>
+  <li data-checked="false">No commit, comment, or document names an AI tool.</li>
+</ul>
+
+<h2>Completion Checklist</h2>
+<ul class="checklist">
+  <li data-checked="false">Level 1 passes: <code>dotnet build</code>, <code>dotnet format --verify-no-changes</code>, and <code>py_compile</code>.</li>
+  <li data-checked="false">Level 2 passes: <code>dotnet test</code> and the <code>unittest</code> run in <code>art/tests</code>.</li>
+  <li data-checked="false">Level 3 passes: seven stage checks, the dry compose, <code>check_layers.py</code>, and three dry compares.</li>
+  <li data-checked="false">Level 4 passes: the full checks and the two full compares.</li>
+  <li data-checked="false">Each of the 18 tasks passed its own VALIDATE at the moment it was done.</li>
+  <li data-checked="false">Each milestone checkpoint passed.</li>
+  <li data-checked="false"><code>art/out/</code> is ignored and not in a commit.</li>
+  <li data-checked="false">The pull request "Phase 1: Map layers" is open from <code>phase-1-map-layers</code>, with the Notes filled in.</li>
+</ul>
+
+<h2>Notes</h2>
+
+<h3>Architecture Decisions That This Phase Follows</h3>
+<ul>
+  <li><code>layout</code> — the folders, <code>art/</code> for the render scripts, <code>wwwroot/map/</code> for the output.</li>
+  <li><code>runtime</code> — .NET 10 and ASP.NET Core for the skeleton.</li>
+  <li><code>pattern</code>, <code>import-rule</code> — the feature folders exist and stay empty. The model folders stay outside the repository, and <code>art/</code> holds only the scripts.</li>
+  <li><code>map-rendering</code> — one base picture from one camera, one cropped layer for each part that changes, and a layer list as JSON with the image, the position, and the part name. The app and the scripts share this data and no code.</li>
+  <li><code>map-camera</code> — 30 degrees, 29 degrees, 70 mm, moved back until the town fits.</li>
+  <li><code>map-resolution</code> — 3840 by 2160.</li>
+  <li><code>map-page</code> — the layer list names the two blend modes of a browser canvas. The server draws nothing.</li>
+  <li><code>boundary-art</code> — the output is files only. The app has no link to Blender.</li>
+  <li><code>deploy-environments</code> — xUnit for the tests. The render run happens on the machine with Blender, and its output is committed.</li>
+  <li><code>ui-pages</code> — no Bootstrap in the app project, so the skeleton uses the empty web template.</li>
+</ul>
+<p>No decision of this phase has <code>data-status="open"</code>. The question on Git LFS is an open question of section 11 with a fixed rule, and Task 16 applies the rule.</p>
+
+<h3>Design Decisions Of This Plan</h3>
+<ul>
+  <li><strong>Two crops for each layer.</strong> A layer comes from a render with the part off and one with the part on, at the same crop, seed, and samples. This needs no special render pass and gives the same method for every kind.</li>
+  <li><strong>Two blend modes.</strong> A light layer is added light on black for <code>lighter</code>. An object layer is the changed pixels with an alpha mask for <code>source-over</code>. One light layer over the base picture is exact up to the floor. Two glows that meet are a close estimate.</li>
+  <li><strong>Lit strips above the glass.</strong> The glass strip of a street piece is one object for the whole piece. So this plan builds one thin glowing strip for each edge and bend of a line graph. Code can then light the exact part between the hub and one station.</li>
+  <li><strong>Scene changes, not model changes.</strong> The names <code>SM_Beacon</code> and <code>SM_StationLight_*</code> on News and Paradox, and the change of the red lamps to white, happen in the scene of each run. The model files stay as they are.</li>
+  <li><strong>Sprite sheets.</strong> A moving part is one image, so the map page loads about 350 files in place of about 2,000.</li>
+  <li><strong>Plain Python for the compose step.</strong> The Python of Blender has no Pillow. The compose step and the checks run with the system Python and can run again with no render.</li>
+  <li><strong>A runner that can continue.</strong> The full run is longer than one command of the execution agent. A manifest and a time budget let the run continue.</li>
+</ul>
+
+<h3>Assumptions</h3>
+<p>This plan was made with no question to the user. Each line gives the question, the answer, and the authority.</p>
+<ul>
+  <li>ASSUMPTION: The slug is <code>map-layers</code> and the branch is <code>phase-1-map-layers</code>. Authority: the phase name in <code>docs/prd.html</code>.</li>
+  <li>ASSUMPTION: The streets that run off the picture are Lower Street and Upper Street, to the west and to the east. The four corners of the ring become T junctions. Authority: <code>docs/robot-hub-network.html</code>, "Outside the town", read with the rule that a lot stands on the back side of a street that runs left to right. The streets from front to back do not continue, because lawns fill columns 0 and 14 in rows 6 to 8.</li>
+  <li>ASSUMPTION: The four outside lots stand at these front left squares: the grass lot at column -3, row 1; the two buildings at column -3, row 6; the yard at column 15, row 1; the low building at column 15, row 6. The tall lot is far from the camera and the low lots are near it, so no station is hidden. Authority: the same section, and the rule "Low buildings in front". The smallest option that can change: four lines in <code>OUTSIDE</code>.</li>
+  <li>ASSUMPTION: The dusk light starts with a sun of energy 0.5 at 14 degrees above the ground with a warm color, and a dim blue world of strength 0.35. The execution may change the two strengths inside a fixed range. The user approves the look in phase 1b. Authority: <code>docs/robot-hub-network.html</code>, "Open items", dusk; <code>docs/prd.html</code>, phase 1b.</li>
+  <li>ASSUMPTION: The status lamp of Galaxy News is <code>SM_Pylon_Beacon</code>, the highest lamp at 14.64 m. The status lamp of Paradox Pictures is <code>SM_Spire_Beacon</code>. Authority: <code>docs/robot-hub-network.html</code>, "Status light" and "Changes to the two models".</li>
+  <li>ASSUMPTION: The other red lamps of News and Paradox become white in the scene: <code>SM_Mast_Beacon</code>, <code>SM_Dish_Feed</code>, <code>SM_Cabinet0_Lamp</code>, <code>SM_Cabinet1_Lamp</code>. Authority: <code>docs/robot-hub-network.html</code>, "Changes to the two models" and "Red paint and red light".</li>
+  <li>ASSUMPTION: The station lights of Galaxy News are the four pylon strips, the two poster strips, and the wall screens of the newsroom. The station lights of Paradox Pictures are the ten corner rings and the marquee bulbs. Authority: <code>docs/robot-hub-network.html</code>, "Lights for code", and the objects that exist in the two models.</li>
+  <li>ASSUMPTION: The base picture shows each status lamp and light bar off, each station light at its model strength, each line dark, each pad empty, no stack, no badge, and each machine at frame 1. Authority: the decision <code>map-rendering</code>.</li>
+  <li>ASSUMPTION: The light bar of the hub is off in every state and has no layer. Authority: <code>docs/robot-hub-network.html</code>, "It has no status light", and the rule that yellow is close to a status color.</li>
+  <li>ASSUMPTION: The status colors come from <code>status.green</code> <code>#5BD68A</code>, <code>status.amber</code> <code>#F5B041</code>, and <code>status.red</code> <code>#FF7A6E</code> of <code>docs/design-system.html</code>, changed to linear values. So the map and the Status page use the same three colors. Authority: <code>docs/design-system.html</code>; <code>CLAUDE.md</code>, "Status colors are reserved".</li>
+  <li>ASSUMPTION: A wide line has a blue and a red layer. A thin line has one cyan layer. Authority: <code>docs/robot-hub-network.html</code>, "Light types" and "Light effects".</li>
+  <li>ASSUMPTION: A line layer is the whole edge, lit. It also gives the path of the edge in pixels. The map page of phase 1b makes the pulse and the moving strip by showing a moving part of that layer along the path. Authority: the decision <code>map-rendering</code>, and "Code draws every light that has a meaning" in <code>docs/robot-hub-network.html</code>.</li>
+  <li>ASSUMPTION: The layer list also holds the graph, the routes, the quads of the terminal displays and the marquee board, and the anchors of the pads. Phase 1b needs them to draw text and symbols, and it has no Blender. The routes are the shortest paths; phase 1b may choose others from the graph. Authority: <code>docs/prd.html</code>, section 13, "the later phases need no Blender".</li>
+  <li>ASSUMPTION: "Each robot in each pose on each pad" means the poses that the design uses at each pad: ready on all ten hub pads and on the four station pads, off on the five inside pads of the hub, and at work on the four station pads. All five robots get all these places, because the bay order and the provider of a station are in the configuration. Authority: <code>docs/robot-hub-network.html</code>, B6 and "Robots and models".</li>
+  <li>ASSUMPTION: Nimbus Weather Bureau gets no robot, no transport effect, no stack, and no backup badge. Its wide branch still gets a line layer, because the glass is there. Authority: <code>docs/robot-hub-network.html</code>, B4, "No robot goes to this station".</li>
+  <li>ASSUMPTION: The machine loops and the work loops use each second frame: 120 frames and 24 frames, played at 12 frames each second. The transport effect keeps its 24 frames at 24 frames each second. This halves the size and the render time. One number, <code>loop_step</code>, changes it. Authority: the smallest option that can change; the map design sets the loop length of the model, not the count of rendered frames.</li>
+  <li>ASSUMPTION: The backup badge sits at the top right corner of the terminal display, 0.12 m in front of it. Authority: <code>docs/robot-hub-network.html</code>, O3.</li>
+  <li>ASSUMPTION: The full run uses 192 samples and the dry run uses 64 samples at 960 by 540, both with the denoiser and a fixed seed. Authority: the build rules of the map design use 128 samples for one model; the town is larger and each layer is a difference of two renders.</li>
+  <li>ASSUMPTION: The match of a stacked image with a direct render means a mean difference of at most 2 of 255 and at most 0.5 percent of the pixels off by more than 16, at full size. Authority: <code>docs/prd.html</code>, phase 1, Validation; the numbers are this plan's.</li>
+  <li>ASSUMPTION: Git LFS is also used when one file is above 50 MB, even when the total is below 100 MB. Authority: <code>docs/architecture.html</code>, section 11, plus the file size warning of GitHub.</li>
+  <li>ASSUMPTION: Task 16 records the result of the Git LFS question in <code>docs/architecture.html</code> and removes the row from <code>docs/prd.html</code>. This records a result and changes no decision. Authority: the earlier lines in section 12 of <code>docs/architecture.html</code> that closed open questions in the same way.</li>
+  <li>ASSUMPTION: The app project comes from the empty web template and serves static files only. It has no page and no endpoint. Authority: <code>CLAUDE.md</code>, "Do not add Bootstrap"; phase 2 owns the pages.</li>
+  <li>ASSUMPTION: The solution file keeps the type that .NET SDK 10 writes, <code>.slnx</code> or <code>.sln</code>. Authority: <code>CLAUDE.md</code>, "One solution file at the repo root".</li>
+  <li>ASSUMPTION: The art scripts have <code>unittest</code> tests in <code>art/tests</code>. Authority: the decision <code>deploy-environments</code> names xUnit for the app; the art scripts are Python and share no code with the app.</li>
+  <li>ASSUMPTION: The GitHub Actions check is not part of this phase. Authority: <code>docs/prd.html</code>, phase 2.</li>
+</ul>
+
+<h3>Risks</h3>
+<ul>
+  <li><strong>Noise in the difference of two renders.</strong> The floor and the threshold in <code>COMPOSE</code> remove it. If a faint box shows around a layer, raise the samples before the floor.</li>
+  <li><strong>The render time.</strong> About 600 layers and about 2,500 crops. Task 14 gives the first measured time.</li>
+  <li><strong>The center lines of the graph.</strong> They repeat numbers of <code>street_parts.py</code>. The check of 0.06 m in Task 7 finds a drift.</li>
+  <li><strong>The look at dusk.</strong> No person sees the full picture before phase 1b. A change of <code>DUSK</code> costs one full run.</li>
+  <li><strong>The size.</strong> The estimate is 40 to 90 MB. The measured size decides.</li>
+</ul>
+
+<h3>After This Phase</h3>
+<ul>
+  <li><code>CLAUDE.md</code> says "No application code exists yet" and "Phase 1 creates them". Both lines are out of date after this phase. This plan does not change <code>CLAUDE.md</code>. The user can refresh it with <code>dev-claud-md</code>.</li>
+  <li>Phase 1b reads <code>src/Switchyard/wwwroot/map/layers.json</code> and the section "The Layer List Format" of this document.</li>
+</ul>
+
+</body>
+</html>
