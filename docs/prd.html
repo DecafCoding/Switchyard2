@@ -213,7 +213,7 @@ docs/</code></pre>
   <li><b>Lines.</b> A wide strip is a robot line from the hub to a station. A thin strip is a data line.</li>
   <li><b>Robots.</b> A robot appears on the pad of a station while its job runs. A pulse on the robot line shows the transport.</li>
   <li><b>Stack.</b> Waiting items show as a crate stack in parking bay 01, in four sizes.</li>
-  <li><b>Source kiosks.</b> Each source is a kiosk that shows the result of its last pull.</li>
+  <li><b>Sources.</b> The map has no object for a source. A data line starts at the edge of the picture. When a source fails, the first row of the terminal shows the count of failed sources.</li>
   <li><b>Backup badge.</b> It shows when the backup model did the run.</li>
 </ul>
 <p>The map page asks for the state file every 2 seconds and draws the layers that the state calls for. It shows a "no data" mark when it cannot read the file for 30 seconds.</p>
@@ -326,9 +326,9 @@ docs/</code></pre>
 <p><b>Goal.</b> The town exists as a base picture and a full set of layers that the map page can stack.</p>
 <ul class="checklist">
   <li data-checked="false">The repository skeleton: the solution, the app project, the test project, and the folders of the decision <code>layout</code>.</li>
-  <li data-checked="false">The town scene script in <code>art/</code>, from the accepted layout in <a href="robot-hub-network.html">robot-hub-network.html</a>, with the final camera framing and the ground outside the town.</li>
+  <li data-checked="false">The town scene script in <code>art/</code>, from the accepted layout in <a href="robot-hub-network.html">robot-hub-network.html</a>, at dusk, with grass to the edge of the picture, the streets that run off the picture, and the four unused filler lots along them.</li>
   <li data-checked="false">The base picture at 3840 by 2160.</li>
-  <li data-checked="false">One cropped layer for each part that changes: status lamps in three colors, terminal light bars, station lights, each line strip, each robot in each pose on each pad, source kiosks, crate stacks, the backup badge, and the machine loops.</li>
+  <li data-checked="false">One cropped layer for each part that changes: status lamps in three colors, terminal light bars, station lights, each line strip, each robot in each pose on each pad, crate stacks, the backup badge, and the machine loops.</li>
   <li data-checked="false">Each lit layer includes the glow on the ground near it.</li>
   <li data-checked="false">The layer list as a JSON file, with the image, the position, and the part name of each layer.</li>
   <li data-checked="false">The decision on Git LFS, from the size of the full layer set.</li>
@@ -342,7 +342,7 @@ docs/</code></pre>
   <li data-checked="false">The map page: one full-screen canvas that loads the layer list and the images.</li>
   <li data-checked="false">The final fields of the state file, with its version number and write time.</li>
   <li data-checked="false">The draw rules for each light type: moving strip, station lights, pulse, solid line, and red blinking line.</li>
-  <li data-checked="false">The terminal text, the countdown bar, the stacks, the robots, the kiosks, and the backup badge.</li>
+  <li data-checked="false">The terminal text, the countdown bar, the stacks, the robots, the "Sources Failed" row, and the backup badge.</li>
   <li data-checked="false">The rule for a street part that two robot lines share.</li>
   <li data-checked="false">A fake-state mode that plays the full run sequence, one failure, one backup model run, and one growing stack.</li>
   <li data-checked="false">The "no data" mark after 30 seconds with no state file.</li>
@@ -385,13 +385,13 @@ docs/</code></pre>
 <p class="meta">Size: medium.</p>
 <p><b>Goal.</b> The news room runs on RSS feeds.</p>
 <ul class="checklist">
-  <li data-checked="false">RSS pulls, with one source kiosk state for each feed.</li>
+  <li data-checked="false">RSS pulls, with the result of the last pull kept for each feed.</li>
   <li data-checked="false">Removal of items with the same link or the same title.</li>
   <li data-checked="false">Scores from the interest note, and the "filtered out" state.</li>
   <li data-checked="false">Briefing page: the News room section.</li>
   <li data-checked="false">Configuration page: the News room section.</li>
 </ul>
-<p><b>Validation.</b> One failed feed shows a red kiosk, and the other feeds continue. No story shows two times. A second pull of the same feed adds no item.</p>
+<p><b>Validation.</b> One failed feed shows in the count on the terminal and by name on the Status page, and the other feeds continue. No story shows two times. A second pull of the same feed adds no item.</p>
 
 <h3 class="phase" data-phase="5">Phase 5: Video station</h3>
 <p class="meta">Size: large.</p>
@@ -436,6 +436,7 @@ docs/</code></pre>
 <ul>
   <li>Clicks, zoom, and pan on the map. The decision <code>map-rendering</code> shows that layered renders permit them.</li>
   <li>Cars on fixed routes and people in the town.</li>
+  <li>Light that follows the real time of day. It needs one base picture and one layer set for each time of day.</li>
   <li>More stations: web search from a query list, and MCP server sources.</li>
   <li>One digest item for several stories about one event.</li>
   <li>Ratings for news stories and GitHub releases.</li>
@@ -470,8 +471,6 @@ docs/</code></pre>
 <table>
   <tr><th>Question</th><th>Phase</th></tr>
   <tr><td>Normal Git history or Git LFS for the map layers</td><td>1</td></tr>
-  <tr><td>Which pad each provider robot gets at the hub</td><td>1b</td></tr>
-  <tr><td>The proposals in the "Open items" of the map design: the place of the status light, the kiosks, the marquee text, and day or dusk light</td><td>1</td></tr>
   <tr><td>Where the user changes the theme and the mode. No control is designed.</td><td>2</td></tr>
   <tr><td>The values of the four Blueprint-only token roles in the other three modes. Only Blueprint can be built in full.</td><td>2</td></tr>
 </table>

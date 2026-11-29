@@ -83,7 +83,7 @@
 
 <h3 class="decision" data-decision="map-rendering" data-status="settled" data-reversible="moderate">Map rendering: layered renders of the whole town</h3>
 <p>Blender renders the full town one time from one fixed camera. This is the base picture.</p>
-<p>Blender also renders one layer for each part that changes. The parts are each status lamp, each station light, each line strip, each robot pose on each pad, each source kiosk, and each machine loop. Each layer is cropped to the small area that it covers.</p>
+<p>Blender also renders one layer for each part that changes. The parts are each status lamp, each station light, each line strip, each robot pose on each pad, and each machine loop. Each layer is cropped to the small area that it covers.</p>
 <p>The render step writes a layer list as a JSON file. The list gives the image, the position, and the part name of each layer. The map page reads the list. The app and the render scripts share this data and share no code.</p>
 <p>The map page stacks the layers that the state file calls for. It plays the moving parts frame by frame.</p>
 <p>Reasons: the plan gives the map no clicks and the buildings no free placement, so a fixed picture costs no function. The approved look exists only in the Blender renders.</p>
@@ -212,7 +212,7 @@ docs/</code></pre>
 
 <h3 class="decision" data-decision="state-file" data-status="settled" data-reversible="moderate">State file: JSON, read every 2 seconds</h3>
 <p>The state file is one JSON file. The app serves it at a fixed address. The map page asks for it every 2 seconds.</p>
-<p>The file holds a version number, the write time, and the state of each station, each source kiosk, each line, each provider robot, and each pad. The phase plan for the map prototype sets the exact fields.</p>
+<p>The file holds a version number, the write time, and the state of each station, each source, each line, each provider robot, and each pad. The phase plan for the map prototype sets the exact fields.</p>
 <p>When the map page cannot read the file for 30 seconds, it shows a clear "no data" mark. It does not show old colors as current.</p>
 
 <h3 class="decision" data-decision="scheduler" data-status="settled" data-reversible="moderate">Scheduler: the built-in background service with our own rules</h3>
@@ -337,7 +337,6 @@ docs/</code></pre>
   <tr><th>Question</th><th>What settles it</th><th>Settle before</th></tr>
   <tr><td>Do the map layers go in the normal Git history or in Git LFS? Git LFS is a Git add-on that stores large files outside the normal history.</td><td>The size of the first full render run. Above about 100 MB, use Git LFS.</td><td>The first commit of map layers</td></tr>
   <tr><td><a href="design-system.html">design-system.html</a> still describes the circuit board map. Which parts change?</td><td>A pass with <code>dev-ui-update</code> for the map section. The three UI pages are not affected.</td><td><code>dev-create-prd</code></td></tr>
-  <tr><td>Which pad does each provider robot get at the hub?</td><td>A user decision. The map design lists it as open.</td><td>The phase plan for the map prototype</td></tr>
   <tr><td>Do cars and people stand still or move, and what do they look like?</td><td>A user decision, then <code>dev-add-feature</code> if they move. The MVP needs neither.</td><td>No date. Not in the MVP.</td></tr>
   <tr><td>Does the graphics hardware of the server reach 30 frames each second at 3840 by 2160?</td><td>A test of the map prototype on the server.</td><td>The end of milestone 1</td></tr>
 </table>
@@ -346,6 +345,7 @@ docs/</code></pre>
 <h2 id="amendments">12. Amendments</h2>
 <p class="meta">November 28, 2026. First version. Written from the architecture interview.</p>
 <p class="meta">November 28, 2026. Amendment of <code>config-format</code>. The configuration file is TOML in place of JSON, read and written with Tomlyn so that the comments stay. The cause: the first decision contradicted a rule of November 23, 2026 in the design system and the plan. No PRD, no project guidance file, and no phase document exists yet, so no other document is stale.</p>
+<p class="meta">November 28, 2026. The map has no source kiosks, so the text of <code>map-rendering</code> and <code>state-file</code> no longer names them. The open question about the hub pads is closed: each provider has one work bay. Both are in <a href="robot-hub-network.html">robot-hub-network.html</a>. No decision changed.</p>
 <p class="meta">November 28, 2026. The open question about the town layout is closed. The user accepted the layout from a draft render. It is in <a href="robot-hub-network.html">robot-hub-network.html</a>, section "Town layout". No decision changed.</p>
 
 </body>

@@ -171,7 +171,7 @@
 <h3>Configuration page</h3>
 <p>The page has one section for each station, one for the model providers, and one for the transcripts. A change is saved only when the user selects "Check and save". The app checks all values first, and it saves nothing when the check fails. The page keeps the comments in the configuration file.</p>
 <h3>Map</h3>
-<p>The map follows <code>docs/robot-hub-network.html</code>: stations, lines, light types, signs, stacks, countdowns, source kiosks, robots, and the backup badge. The map is a high-tech town, and each station is a building on its own lot. Code draws all lights and all things that change.</p>
+<p>The map follows <code>docs/robot-hub-network.html</code>: stations, lines, light types, signs, stacks, countdowns, robots, and the backup badge. The map is a high-tech town, and each station is a building on its own lot. Code draws all lights and all things that change.</p>
 
 <h2>6. Architecture</h2>
 <p>This section records only what the interview settled. The interview <code>/dev-architecture</code> decides all other technical design.</p>
@@ -195,7 +195,7 @@
 <h2>7. State and failure</h2>
 <table>
   <tr><th>Event</th><th>What the app does</th></tr>
-  <tr><td>One source fails, and others work</td><td>The source kiosk shows red. The robot runs on the data that arrived.</td></tr>
+  <tr><td>One source fails, and others work</td><td>The terminal of the station shows the count of failed sources. The Status page names each one. The robot runs on the data that arrived.</td></tr>
   <tr><td>All sources of a station fail</td><td>The station shows red. The Briefing page shows the notice.</td></tr>
   <tr><td>The main model has an error</td><td>The backup model does the run. The station shows the backup badge.</td></tr>
   <tr><td>The main model and the backup model fail</td><td>The station shows red and the line from the hub blinks red. The items stay in the queue.</td></tr>
@@ -293,6 +293,7 @@
 <p class="meta">November 23, 2026. The map view is low top-down, settled in <code>docs/architecture.html</code>. The map design <code>docs/robot-hub-network.html</code> was updated to match the plan, so the list of its missing changes was removed from section 11.</p>
 <p class="meta">November 27, 2026. The map theme changed from a circuit board to a high-tech town. The user decided this and made the first two models in Blender: Paradox Pictures for the video station and Galaxy News for the news room. <code>docs/robot-hub-network.html</code> was written again to match them. In section 3, "A town map with free placement" became "Free placement of buildings", and the circuit board theme joined the "Never" list. A source chip is now a source kiosk. The map behavior, the scope, and the milestones did not change. The view angle and the choice between renders and a live 3D scene are open for the next architecture interview. No <code>docs/architecture.html</code> is in this repository. The copy in <code>docs/design-handoff/reference/</code> is from the first attempt, and its map view and map tool are out of date.</p>
 <p class="meta">November 28, 2026. The architecture interview settled the open inputs of section 6 again, for the town map. See <a href="architecture.html">docs/architecture.html</a>. The map is layered renders of the whole town on a browser canvas. The app is C# with .NET 10, Razor Pages, and SQLite. The weather service is Open-Meteo. The scope did not change.</p>
+<p class="meta">November 28, 2026. The map has no source kiosks. The user decided this. A failed source shows as a count on the terminal of its station, and the Status page names it. Section 7 and section 5 were changed to match. The light of the town is dusk, and each provider has one work bay at the robot hub. See <a href="robot-hub-network.html">docs/robot-hub-network.html</a>.</p>
 
 </body>
 </html>

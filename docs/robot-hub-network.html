@@ -149,13 +149,12 @@
 <h2 id="sources">Source nodes</h2>
 <p>A source is any place that data comes from or goes to. Examples are an API, a web search, an RSS feed, an MCP server, and a weather service.</p>
 <ul>
-<li><b>Node.</b> Each source is a small kiosk at the side of the street, near its station. A thin strip in the street joins it to the lot of the station. <b>Proposed.</b></li>
-<li><b>Icon.</b> The screen of the kiosk shows an icon for its source. Code draws the icon, so a logo can take its place later.</li>
-<li><b>Light.</b> The kiosk keeps a green or red lamp from its last pull. The lamp is off before the first pull. During a pull, the moving strip shows the work.</li>
+<li><b>No kiosks.</b> The map shows no object for a source. The user decided this on November 28, 2026, because the terminal of each lot already shows the state of the station. The kiosk model is made and is not used.</li>
+<li><b>Start of a data line.</b> A data line starts at the edge of the picture, where a street leaves the town. It runs along the street and into the data slot of the lot. Data comes from outside the town.</li>
+<li><b>Failed source.</b> When one or more sources of a station fail, the first row of the terminal shows the count, for example "Sources Failed 1 of 50". The status light stays green while some sources work. The Status page names each failed source. During a pull, the moving strip shows the work.</li>
 <li><b>Direction.</b> The strip moves toward the station for incoming data. It moves away from the station for outgoing data.</li>
 <li><b>Searches.</b> Plain code runs web searches from a query list that you write. No AI is used for the pull.</li>
-<li><b>First version.</b> The news room pulls RSS feeds only. Web search and MCP sources come later. Code can draw their icons on the same kiosk.</li>
-<li><b>Large lists.</b> A station can have up to 100 sources. The number of kiosks that the map shows for one station is open.</li>
+<li><b>First version.</b> The news room pulls RSS feeds only. Web search and MCP sources come later. They use the same data line.</li>
 </ul>
 
 <h2 id="robots">Robots and models</h2>
@@ -196,7 +195,7 @@
 <tr><th>Sign on the map</th><th>Meaning</th></tr>
 <tr><td><span class="dot r"></span>Red status light on a station</td><td>The last run of that station failed. Every source failed, or the main model and the backup model failed</td></tr>
 <tr><td><span class="dot a"></span>Amber light on a station</td><td>The station waits for a robot</td></tr>
-<tr><td><span class="dot r"></span>Red lamp on a source kiosk</td><td>The last pull from that source failed. If other sources of the station worked, the robot still runs on the data that arrived, and the station light stays green when that run works</td></tr>
+<tr><td>"Sources Failed" row on the terminal</td><td>The last pull from one or more sources failed. If other sources of the station worked, the robot still runs on the data that arrived, and the station light stays green when that run works</td></tr>
 <tr><td>Backup badge on a terminal</td><td>The main model had an error, and the backup model did the run</td></tr>
 <tr><td><span class="dot r"></span>Red blinking line to a station</td><td>The main model and the backup model failed. It shows with the red status light and tells you that the models failed, not the pull. It blinks, so it differs from the solid line, which means a robot is at work. The items stay in the stack. The line clears when the next run at that station works</td></tr>
 <tr><td>Morning list with no report text on the Briefing page</td><td>Both models failed at the digest station. Plain code built the digest. The station sections keep their summaries</td></tr>
@@ -207,7 +206,7 @@
 <h2 id="sequence">Run sequence</h2>
 <p>One run of the news room has six steps. The news room has three sources.</p>
 <ol>
-<li>The schedule starts the pull. Strips flow from the three source kiosks to Galaxy News, and the lights of the building blink.</li>
+<li>The schedule starts the pull. A strip flows along the street from the edge of the town to Galaxy News, and the lights of the building blink.</li>
 <li>The pull ends with new items, and the news room requests a robot. With no new items, the run ends here. The amber light is on while the robot of its provider is busy at another station.</li>
 <li>The robot dissolves at the robot hub. A pulse travels along the street from the robot hub to the news room. The robot forms on the transport pad of the lot.</li>
 <li>The line stays lit while the robot filters and summarizes.</li>
@@ -250,19 +249,20 @@
 <li><b>Low buildings in front.</b> The camera looks from the front left to the back right, so the two lowest stations and the park are in the front row.</li>
 <li><b>Script.</b> <code>/mnt/storage/Blender/town/scripts/build.py</code> places the models from one table and renders the town. The draft render is <code>/mnt/storage/Blender/town/renders/town.png</code>.</li>
 </ul>
-<p>Open: the ground outside the town and the final framing of the camera.</p>
+<p><b>Outside the town.</b> The ground is grass to the edge of the picture. The streets continue off the picture at the four corners of the street ring. The four filler lots that the town does not use stand along the outside of those streets: the low building, the two buildings, the yard, and the grass lot. The camera is moved back until the whole town and its masts fit with a small margin. The user decided this on November 28, 2026.</p>
 
 <h2 id="open">Open items</h2>
 <p>This update proposed the first eight items. The user decides each one.</p>
+<p class="note"><b>Settled on November 28, 2026.</b> The status light is the lamp at the top of the tallest mast, and the light bar of the terminal shows the same color. The marquee board of a station shows the title of its newest item, and code draws that text. The light is dusk. The map has no source kiosks. Each provider has one work bay at the hub. The ground outside the town is grass, and the streets run off the picture.</p>
 <ol>
 <li>The building, the name, and the paint color of the GitHub station, the weather station, the digest station, and the robot hub.</li>
 <li>The one camera. Settled on November 28, 2026: 30 degrees to the left of the front, 29 degrees down, a 70 mm lens with perspective.</li>
 <li>The place of the status light. The proposal: the lamp at the top of the tallest mast, and the light bar of the terminal.</li>
 <li>Lines as strips of light in the street, with the left conduit slot of a lot for the robot line and the right slot for data lines.</li>
-<li>A source as a street kiosk, and the number of kiosks for a station with many sources.</li>
+<li>A source as a street kiosk. Settled on November 28, 2026: the map has no kiosks.</li>
 <li>The text on a marquee board and the pictures in poster frames.</li>
 <li>Cars and people. The town is made for them, but no car and no person is modeled. Open: what they look like, where they stand, and if they move. A robot still does not walk.</li>
-<li>Day or night. The first two renders have neutral studio light. The proposal: dusk, so that lamps, signs, and lines show well.</li>
+<li>Day or night. Settled on November 28, 2026: dusk, so that lamps, signs, and lines show well. A later version can follow the real time of day. That needs one base picture and one layer set for each time of day.</li>
 <li>Renders or a live 3D scene on the map. Settled on November 28, 2026: layered renders of the whole town on a browser canvas. See <a href="architecture.html">docs/architecture.html</a>.</li>
 <li>More stations after the first set are not chosen.</li>
 <li>Clicks or touch on the map are not decided. The first version is display only.</li>
@@ -341,7 +341,7 @@
 <tr><td>Street pieces</td><td>Blender. Made</td><td>T1</td></tr>
 <tr><td>Filler lots</td><td>Blender. Made</td><td>T2</td></tr>
 <tr><td>Street objects</td><td>Blender</td><td>T3</td></tr>
-<tr><td>Source kiosk</td><td>Blender. Made, and code draws the icon</td><td>P1</td></tr>
+<tr><td>Source kiosk</td><td>Blender. Made. Not used on the map</td><td>P1</td></tr>
 <tr><td>Robot for llama.cpp</td><td>Blender. Made</td><td>R1</td></tr>
 <tr><td>Robot for OpenRouter</td><td>Blender. Made</td><td>R2</td></tr>
 <tr><td>Robot for Anthropic</td><td>Blender. Made</td><td>R3</td></tr>
@@ -448,7 +448,7 @@ One intelligence agency headquarters on a square paved lot with rounded corners.
 <p>Moving machine: one listening dish turns. Station lights: the slit windows and the lights of the switch panels.</p>
 
 <h3>B6. Robot hub: Atomic Robot Works</h3>
-<p>The hub lot is two standard lots wide, 36 by 18 m, and has the same deck height and rim. It has no parking bays. It has ten transport pads, each the same as the pad of a station lot. Five pads are in a row along the front, one in front of each work bay, and five pads are inside the work bays, one in each. The user added the inside pads on November 27, 2026, so that more robots have a place. The terminal stands at the left end of the outside row. Each outside pad has its own conduit slot to the front edge, so five robot lines can leave the lot. Which pad a provider gets is open.</p>
+<p>The hub lot is two standard lots wide, 36 by 18 m, and has the same deck height and rim. It has no parking bays. It has ten transport pads, each the same as the pad of a station lot. Five pads are in a row along the front, one in front of each work bay, and five pads are inside the work bays, one in each. The user added the inside pads on November 27, 2026, so that more robots have a place. The terminal stands at the left end of the outside row. Each outside pad has its own conduit slot to the front edge, so five robot lines can leave the lot. Each provider has one work bay. The order from left to right is Anthropic, OpenAI, OpenRouter, DeepSeek, and the local model. The order is in the configuration. A free robot stands on the pad inside its bay. When a job starts, the robot goes from the inside pad, the transport effect plays on the outside pad, and the pulse runs from the slot of that pad to the station. The return is the same in the opposite direction. An empty bay shows that the robot of that provider is at work. A robot stands on its inside pad in the powered-down pose when its provider reached its dollar limit or has an error. At a limit it stays until the next calendar month. After an error it stays until the provider answers on a later run. The user decided this on November 28, 2026.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
 One large robot garage on a wide paved lot with rounded corners, two times as wide as it is deep. A long building of warm gray-beige metal plates with charcoal paint and white bands, a curved roof like a hangar, and rounded corners. Five tall open work bays with rounded tops along the front, each with warm light inside, a tool arm on the back wall, and one round transport pad with blue arcs on its floor. Above the doors, a long rounded charcoal sign with the raised cream letters ATOMIC ROBOT WORKS and a small atom shape with three rings. On the roof, large cooling fans in round housings, a row of vent stacks, and a tall mast. In front of the doors, a sidewalk with street lamps, then a row of five round transport pads with blue arcs, one in front of each door. A short charging post with a blue lamp stands behind each pad. A wide blank screen on two legs stands at the left end of the row of pads. No parking bays.</pre></div>
 <p>Moving machine: the cooling fans. The hub has no status lamp.</p>
