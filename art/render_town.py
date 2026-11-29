@@ -73,6 +73,7 @@ def _stage(module, fn):
 STAGES = [
     ('config', stage_config, check_config),
     ('scene', _stage('town_scene', 'build_scene'), _stage('town_scene', 'check_scene')),
+    ('look', _stage('town_scene', 'build_look'), _stage('town_scene', 'check_look')),
 ]
 
 

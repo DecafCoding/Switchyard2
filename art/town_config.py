@@ -102,8 +102,8 @@ STATUS_COLORS = ('green', 'amber', 'red')
 LINE_COLORS = {'wide': ('blue', 'red'), 'thin': ('cyan',)}
 LINE_WIDTH_M = {'wide': 0.82, 'thin': 0.22}
 
-DUSK = dict(sun_energy=0.5, sun_color=(1.0, 0.55, 0.35), sun_angle_deg=25, sun_elevation_deg=14,
-            world_color=(0.10, 0.14, 0.30), world_strength=0.35)
+DUSK = dict(sun_energy=1.6875, sun_color=(1.0, 0.55, 0.35), sun_angle_deg=25, sun_elevation_deg=14,
+            world_color=(0.10, 0.14, 0.30), world_strength=1.18125)
 CAMERA = dict(az=30.0, el=29.0, lens=70.0, margin=0.02)
 
 # Meters added around the parts of a layer before the crop rectangle is taken.
