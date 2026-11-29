@@ -62,6 +62,7 @@
   <a href="#failures">Failures</a>
   <a href="#sequence">Run sequence</a>
   <a href="#ruledout">Ruled out</a>
+  <a href="#layout">Town layout</a>
   <a href="#open">Open items</a>
   <strong>Models</strong>
   <a href="#howto">How to use</a>
@@ -98,9 +99,9 @@
 <p><b>Names.</b> The network is everything together: the stations, the robot hub, the robots, and the lines. The map is the screen that shows the network.</p>
 <p>The map is a small town. Each station is one building on its own lot, and streets join the lots. The network stays a network: each line follows a street, so the flow between stations stays easy to see.</p>
 <p><b>Theme.</b> The theme is a high-tech town in the style of old science fiction: rounded buildings of riveted metal plates, large signs with raised letters, rows of bulbs, satellite dishes, and antenna masts. Each building is a business with its own name and one paint color. A station must look like a place that a robot can go to. The town is a city where robots, cars, and people live together. The user decided this on November 28, 2026. So the streets are asphalt roads with painted lines and crosswalks, the parking bays are for cars, and the town has lawns and trees.</p>
-<p><b>View.</b> The camera is in front of each building and above it, and the lot runs from the front left of the picture to the back right. You see the front wall, the right side wall, and the roof. Put the details of a building on these three faces. Each model has the same angle, scale, and light. <b>Proposed:</b> one camera for all models, 30 degrees to the left of the front and 30 degrees down, with no perspective. The two first renders use 26 and 33 degrees to the left, 28 and 29 degrees down, and a 70 mm lens with perspective. The architecture interview settles the final camera and decides if the map shows renders or a live 3D scene. The models serve both.</p>
+<p><b>View.</b> The camera is in front of each building and above it, and the lot runs from the front left of the picture to the back right. You see the front wall, the right side wall, and the roof. Put the details of a building on these three faces. Each model has the same angle, scale, and light. The town has one camera: 30 degrees to the left of the front, 29 degrees down, and a 70 mm lens with perspective. This is the view of the model renders. The map shows layered renders of the whole town from this camera. The architecture interview settled both on November 28, 2026. See <a href="architecture.html">docs/architecture.html</a>.</p>
 <p><b>Lots and streets.</b> Every station stands on a lot of the same size. The building is at the back of the lot, and the front of the lot has a transport pad, a terminal, and two parking bays. The front edge of the lot meets a street. Streets run in a grid. Lots with no station hold plain buildings, a small park, or a parking area, so the town looks complete and the stations stand out.</p>
-<p><b>Lines.</b> A line is a strip of light set into the street. There are two widths. A thin strip is a data line. It joins a source to a station, or a station to the digest station. A wide strip is a robot line. It joins the robot hub to a station. Each station has its own robot line. Robot lines share the one wide strip of a street. The user decided this on November 28, 2026. Code lights only the part between the robot hub and the station, so a pulse or a lit line always ends at one station. When two stations on one street have a robot at work at the same time, the part that they share is lit for both. Data lines can join into one strip on the way to the digest station, because all results go to the same place. Each lot has two conduit slots in its deck, from the front edge to the sidewalk. The left slot takes the robot line and the right slot takes the data lines. <b>Proposed.</b></p>
+<p><b>Lines.</b> A line is a strip of light set into the street. There are two widths. A thin strip is a data line. It joins a source to a station, or a station to the digest station. A wide strip is a robot line. It joins the robot hub to a station. Each station has its own robot line. Robot lines share the one wide strip of a street. The user decided this on November 28, 2026. Code lights only the part between the robot hub and the station, so a pulse or a lit line always ends at one station. When two stations on one street have a robot at work at the same time, the part that they share is lit for both. Data lines can join into one strip on the way to the digest station, because all results go to the same place. Each station lot has two conduit slots in its deck. The left slot runs from the front edge into the transport pad, so a robot line ends at the pad where the robot forms. The right slot runs from the front edge to the sidewalk. The left slot takes the robot line and the right slot takes the data lines. <b>Proposed.</b></p>
 
 <h2 id="rule">Main rule</h2>
 <p><b>Lights mean plain computer work. A robot means AI work.</b></p>
@@ -231,18 +232,38 @@
 </table>
 <p>"A town map with free placement" was in this table until November 27, 2026. The user chose a town on that date. The reason of that line stays in force as the street grid rule.</p>
 
+<h2 id="layout">Town layout</h2>
+<p>The user accepted this layout on November 28, 2026, from a draft render. One grid square is 6 m. The town is 15 squares wide and 9 squares deep. The column and the row give the front left square of each lot, counted from 0 at the front left corner of the town.</p>
+<table>
+<tr><th>Lot</th><th>Column</th><th>Row</th><th>Size in squares</th><th>Street</th></tr>
+<tr><td>Nimbus Weather Bureau</td><td>1</td><td>1</td><td>3 by 3</td><td>Lower Street</td></tr>
+<tr><td>Comet Cargo</td><td>4</td><td>1</td><td>3 by 3</td><td>Lower Street</td></tr>
+<tr><td>Galaxy News</td><td>8</td><td>1</td><td>3 by 3</td><td>Lower Street</td></tr>
+<tr><td>Park, a filler lot</td><td>11</td><td>1</td><td>3 by 3</td><td>Lower Street</td></tr>
+<tr><td>Atomic Robot Works</td><td>1</td><td>6</td><td>6 by 3</td><td>Upper Street</td></tr>
+<tr><td>Paradox Pictures</td><td>8</td><td>6</td><td>3 by 3</td><td>Upper Street</td></tr>
+<tr><td>Intelligence Agency</td><td>11</td><td>6</td><td>3 by 3</td><td>Upper Street</td></tr>
+</table>
+<ul>
+<li><b>Streets.</b> Lower Street is row 0. Upper Street is row 5. Three streets run from the front to the back in columns 0, 7, and 14, from row 0 to row 5.</li>
+<li><b>Lawns.</b> A lawn band fills row 4, between the back of the front lots and Upper Street. It keeps the lines of Upper Street in view. Lawns also fill columns 0, 7, and 14 in rows 6 to 8.</li>
+<li><b>Low buildings in front.</b> The camera looks from the front left to the back right, so the two lowest stations and the park are in the front row.</li>
+<li><b>Script.</b> <code>/mnt/storage/Blender/town/scripts/build.py</code> places the models from one table and renders the town. The draft render is <code>/mnt/storage/Blender/town/renders/town.png</code>.</li>
+</ul>
+<p>Open: the ground outside the town, the gap between two lots that stand side by side, and the final framing of the camera.</p>
+
 <h2 id="open">Open items</h2>
 <p>This update proposed the first eight items. The user decides each one.</p>
 <ol>
 <li>The building, the name, and the paint color of the GitHub station, the weather station, the digest station, and the robot hub.</li>
-<li>The one camera. The proposal: 30 degrees to the left of the front, 30 degrees down, no perspective.</li>
+<li>The one camera. Settled on November 28, 2026: 30 degrees to the left of the front, 29 degrees down, a 70 mm lens with perspective.</li>
 <li>The place of the status light. The proposal: the lamp at the top of the tallest mast, and the light bar of the terminal.</li>
 <li>Lines as strips of light in the street, with the left conduit slot of a lot for the robot line and the right slot for data lines.</li>
 <li>A source as a street kiosk, and the number of kiosks for a station with many sources.</li>
 <li>The text on a marquee board and the pictures in poster frames.</li>
 <li>Cars and people. The town is made for them, but no car and no person is modeled. Open: what they look like, where they stand, and if they move. A robot still does not walk.</li>
 <li>Day or night. The first two renders have neutral studio light. The proposal: dusk, so that lamps, signs, and lines show well.</li>
-<li>Renders or a live 3D scene on the map. The architecture interview decides this, with the map tool. <code>docs/design-handoff/reference/architecture.html</code> holds the architecture of the first attempt, which used renders on a 2D canvas.</li>
+<li>Renders or a live 3D scene on the map. Settled on November 28, 2026: layered renders of the whole town on a browser canvas. See <a href="architecture.html">docs/architecture.html</a>.</li>
 <li>More stations after the first set are not chosen.</li>
 <li>Clicks or touch on the map are not decided. The first version is display only.</li>
 </ol>
@@ -372,7 +393,7 @@
 <tr><td>Transport pad</td><td>Front left, with its center 3.6 from the left edge of the base and 2.7 from the front edge. A steel disc with a radius of 1.7, four blue arcs, a dark hub, and bolts around the rim. A robot forms here</td><td><code>SM_Pad0</code> and its parts</td></tr>
 <tr><td>Terminal</td><td>Behind the pad, as wide as the pad, 3.4 wide. A dark screen on two legs, leaned back by 10 degrees, with a light bar on top. Its display is blank. Code draws the sign on it</td><td><code>SM_Terminal_Display</code>, <code>SM_Terminal_LightBar</code></td></tr>
 <tr><td>Parking bays</td><td>Two bays to the right of the pad, each 3.1 wide and 4.5 deep, with cream lines, a wheel stop, a post with a blue lamp, and the numbers 01 and 02 on the ground</td><td><code>SM_Bay0_*</code>, <code>SM_Bay1_*</code>, <code>TXT_Bay0</code>, <code>TXT_Bay1</code></td></tr>
-<tr><td>Conduit slots</td><td>Two dark slots with steel bars, 0.4 wide, from the front edge to the sidewalk. One is between the pad and bay 01, and one is between the bays. Lines enter the lot here</td><td><code>SM_Platform_Channel0</code>, <code>SM_Platform_Channel1</code></td></tr>
+<tr><td>Conduit slots</td><td>Two dark slots with steel bars. Slot 0 is for the robot line. It is 0.9 wide, the same as the wide street slot. It runs from the front edge into the transport pad, 3.6 from the left edge of the base. Slot 1 is for the data lines. It is 0.4 wide. It runs between the bays from the front edge to the sidewalk, 11.2 from the left edge of the base</td><td><code>SM_Platform_Channel0</code>, <code>SM_Platform_Channel1</code></td></tr>
 <tr><td>Sidewalk</td><td>A band of light paving, 3.5 deep, between the bays and the building, with a cream curb at its front and three street lamps of 2.5 high</td><td><code>SM_Sidewalk</code>, <code>SM_StreetLamp0</code> to <code>2</code></td></tr>
 <tr><td>Building area</td><td>Behind the sidewalk, from 9.4 behind the front edge of the base. The area is 8 deep. The building of Paradox Pictures is 13.8 wide, 5.6 deep, and 5.6 high to the roof. The deck behind a building is a plain service strip. A sign, a tower, or a mast can go higher, to about 12</td><td>Collection <code>COL_Building</code></td></tr>
 <tr><td>Planters and side machines</td><td>Four planters with bushes along the front wall. Cabinets and pipes at the two sides of the building</td><td>Collection <code>COL_Props</code></td></tr>
