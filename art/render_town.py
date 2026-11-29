@@ -74,6 +74,8 @@ STAGES = [
     ('config', stage_config, check_config),
     ('scene', _stage('town_scene', 'build_scene'), _stage('town_scene', 'check_scene')),
     ('look', _stage('town_scene', 'build_look'), _stage('town_scene', 'check_look')),
+    ('parts', _stage('town_parts', 'build_parts'), _stage('town_parts', 'check_parts')),
+    ('lines', _stage('town_lines', 'build_lines'), _stage('town_lines', 'check_lines')),
 ]
 
 
