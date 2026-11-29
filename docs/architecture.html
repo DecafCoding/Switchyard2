@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switchyard: Architecture</title>
+  <style>
+    :root { --fg:#1a1a1a; --muted:#666; --accent:#2563eb; --done:#16a34a; --rule:#e5e7eb; }
+    body { font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--fg); max-width:60rem; margin:2rem auto; padding:0 1.25rem; }
+    h1 { font-size:2rem; border-bottom:2px solid var(--rule); padding-bottom:.3rem; }
+    h2 { font-size:1.5rem; margin-top:2.5rem; border-bottom:1px solid var(--rule); padding-bottom:.2rem; }
+    h3 { font-size:1.2rem; margin-top:1.75rem; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    pre { background:#f6f8fa; padding:1rem; border-radius:6px; overflow:auto; }
+    table { border-collapse:collapse; width:100%; margin:1rem 0; }
+    th, td { border:1px solid var(--rule); padding:.5rem .75rem; text-align:left; vertical-align:top; }
+    th { background:#f6f8fa; }
+    ul.checklist { list-style:none; padding-left:0; }
+    ul.checklist > li::before { content:"☐ "; color:var(--muted); }
+    ul.checklist > li[data-checked="true"]::before { content:"☑ "; color:var(--done); }
+    .meta { color:var(--muted); font-size:.9rem; }
+  </style>
+</head>
+<body>
+
+<h1>Switchyard: Architecture</h1>
+<p class="meta">Written on November 28, 2026, from the architecture interview. This document records how the app is built. The scope is in <a href="mvp-plan.html">mvp-plan.html</a>.</p>
+
+<h2 id="context">1. Context</h2>
+<p>This design serves the 27 in-scope items of <a href="mvp-plan.html">mvp-plan.html</a>, section 3. The user confirmed on November 28, 2026 that the scope is settled.</p>
+<p>The map design is in <a href="robot-hub-network.html">robot-hub-network.html</a>. The page design is in <a href="design-system.html">design-system.html</a>.</p>
+<p>The copy of an earlier architecture in <code>docs/design-handoff/reference/</code> is not in force. No decision in this document comes from it.</p>
+<h3>Inherited constraints</h3>
+<ul>
+  <li>The jobs, the pages, and the map run on one Ubuntu server on the home network.</li>
+  <li>The map shows on a monitor that is connected to that server. The map takes no clicks.</li>
+  <li>A state file is the one join between the jobs and the map.</li>
+  <li>The map and the Status page must agree at all times.</li>
+  <li>The database must find a seen link or video fast when the list is large.</li>
+  <li>One configuration file is checked at start. The Configuration page edits it, and a saved change takes effect at once.</li>
+  <li>The provider keys are in a file that only root can read, outside the project folder. No page shows or writes a key.</li>
+  <li>The pages have no login. Any device on the home network can open them.</li>
+  <li>The town has a street grid. Buildings have no free placement.</li>
+  <li>An AI agent writes all the code.</li>
+</ul>
+<h3>Open architecture inputs from the plan</h3>
+<table>
+  <tr><th>Input</th><th>Answer</th><th>Decision</th></tr>
+  <tr><td>The tool for the map animation</td><td>A browser page with a JavaScript canvas</td><td><code>map-page</code></td></tr>
+  <tr><td>The tools for the art</td><td>Blender. The plan already settled this.</td><td><code>map-rendering</code></td></tr>
+  <tr><td>The database product</td><td>SQLite with EF Core</td><td><code>storage-engine</code></td></tr>
+  <tr><td>The language</td><td>C# with .NET 10</td><td><code>runtime</code></td></tr>
+  <tr><td>The format of the configuration file</td><td>JSON</td><td><code>config-format</code></td></tr>
+  <tr><td>The install method</td><td>A <code>systemd</code> service with a self-contained publish</td><td><code>deploy-target</code></td></tr>
+  <tr><td>The source of video transcripts</td><td>Apify. The plan already settled this.</td><td><code>boundary-transcripts</code></td></tr>
+  <tr><td>The view angle of the town</td><td>The view of the model renders</td><td><code>map-camera</code></td></tr>
+  <tr><td>Renders or a live 3D scene</td><td>Layered renders of the whole town</td><td><code>map-rendering</code></td></tr>
+</table>
+
+<h2 id="stack">2. Stack</h2>
+
+<h3 class="decision" data-decision="runtime" data-status="settled" data-reversible="expensive">Runtime: C# with .NET 10 and ASP.NET Core</h3>
+<p>The app is one ASP.NET Core process on .NET 10, the current version with long term support. That process runs the scheduled jobs and serves all pages.</p>
+<p>This is the house default. The interview also compared it with Python and FastAPI on the merits of this project.</p>
+<p>The reasons for C#:</p>
+<ul>
+  <li>An AI agent writes all the code. The compiler gives the agent an exact error for each wrong type or broken call before the program runs.</li>
+  <li>The build pipeline uses the .NET profile as its default, so no skill is redirected.</li>
+  <li>.NET has a built-in pattern for scheduled work inside the web process.</li>
+  <li>A self-contained publish needs no runtime install on the server.</li>
+</ul>
+<p>Known gap: .NET has no strong library for video transcripts. The app gets transcripts from a service over HTTP. See <code>boundary-transcripts</code>.</p>
+
+<h3 class="decision" data-decision="ui-pages" data-status="settled" data-reversible="moderate">UI pages: Razor Pages</h3>
+<p>The Briefing, Status and Configuration pages are Razor Pages. The server builds the full HTML for each request. A form sends its values to the server, and the server sends a new page.</p>
+<p>Blazor is not used. The pages show data and submit forms, and none needs a live connection.</p>
+<p>The HTML and CSS of <a href="design-system.html">design-system.html</a> go into the pages with small changes. The Status page refreshes itself with a small script.</p>
+
+<h3 class="decision" data-decision="map-page" data-status="settled" data-reversible="moderate">Map page: one full-screen canvas in plain JavaScript</h3>
+<p>The map is one page with a full-screen canvas. Plain JavaScript in the browser draws it. The page uses no framework and no build step.</p>
+<p>The server does no drawing. It serves the images, the layer list, and the state file.</p>
+<p>Godot is not used. Stacked images need no game engine, and a browser page uses the same server as the other pages.</p>
+
+<h3 class="decision" data-decision="map-rendering" data-status="settled" data-reversible="moderate">Map rendering: layered renders of the whole town</h3>
+<p>Blender renders the full town one time from one fixed camera. This is the base picture.</p>
+<p>Blender also renders one layer for each part that changes. The parts are each status lamp, each station light, each line strip, each robot pose on each pad, each source kiosk, and each machine loop. Each layer is cropped to the small area that it covers.</p>
+<p>The render step writes a layer list as a JSON file. The list gives the image, the position, and the part name of each layer. The map page reads the list. The app and the render scripts share this data and share no code.</p>
+<p>The map page stacks the layers that the state file calls for. It plays the moving parts frame by frame.</p>
+<p>Reasons: the plan gives the map no clicks and the buildings no free placement, so a fixed picture costs no function. The approved look exists only in the Blender renders.</p>
+<h4>What this permits later</h4>
+<table>
+  <tr><th>Later feature</th><th>Result</th></tr>
+  <tr><td>Clicks</td><td>Works. Blender renders one more image with a flat color for each building. The page reads the color under the pointer.</td></tr>
+  <tr><td>Zoom and pan</td><td>Works. The page scales and moves the picture.</td></tr>
+  <tr><td>Cars that move</td><td>Works on fixed routes. A car is a set of images for each travel direction. A mask render lets a car go behind a building.</td></tr>
+  <tr><td>People who walk</td><td>Works with the same method. Each walk cycle needs its own image set.</td></tr>
+  <tr><td>A camera that turns</td><td>Does not work. It needs a live 3D scene.</td></tr>
+</table>
+<p>Each of these later features is outside the MVP scope. A request for one goes to <code>dev-add-feature</code>.</p>
+
+<h3 class="decision" data-decision="map-camera" data-status="settled" data-reversible="cheap">Map camera: the view of the model renders</h3>
+<p>The town camera uses the same view as the model renders. It looks from the front left, 30 degrees to the side and 29 degrees down, with a perspective lens of 70 mm. It is moved back until the whole town fits.</p>
+<p>Reason: the user approved each model in this view. Each building shows its front wall, its sign, and its roof machines.</p>
+
+<h3 class="decision" data-decision="map-resolution" data-status="settled" data-reversible="cheap">Map resolution: 3840 by 2160</h3>
+<p>The town renders at 3840 by 2160 pixels. The map page scales the picture to the screen.</p>
+<p>Reason: one image set serves a 4K monitor and a 1080p monitor, and it stays sharp with zoom. The render run is scripted and happens only when the town changes.</p>
+
+<h2 id="storage">3. Storage</h2>
+
+<h3 class="decision" data-decision="storage-engine" data-status="settled" data-reversible="moderate">Storage engine: SQLite with EF Core</h3>
+<p>The database is one SQLite file. EF Core 10 maps the tables to classes and applies schema changes.</p>
+<p>Reason: the plan sets one server, one user, and about 300 new items on a busy day. One process reads and writes. SQLite handles this size with a wide margin and needs no server.</p>
+<p>SQLite runs in WAL mode. WAL is a write-ahead log that lets a page read while a job writes.</p>
+
+<h3 class="decision" data-decision="storage-schema" data-status="settled" data-reversible="moderate">Schema shape</h3>
+<p>The data model of <a href="mvp-plan.html">mvp-plan.html</a>, section 4, sets the records. The phase plans set the exact columns. These rules apply to all of them.</p>
+<table>
+  <tr><th>Record group</th><th>Rule</th></tr>
+  <tr><td>Seen records</td><td>One row for each link or video. A unique index on the normalized link makes the seen check fast. The rows stay forever.</td></tr>
+  <tr><td>Items and summaries</td><td>One row for each item, with its station, score, summary, and the source of the summary.</td></tr>
+  <tr><td>Work queue</td><td>One row for each waiting job, with its station and its provider. A row stays until the job ends.</td></tr>
+  <tr><td>Run records</td><td>One row for each run of each station, with the start time, the end time, the result, and the error text.</td></tr>
+  <tr><td>Station status</td><td>One row for each station and each source. This is the truth for the map and the Status page.</td></tr>
+  <tr><td>Provider spend</td><td>One row for each model call, with the tokens and the dollars. The sum for the calendar month gives the dollar limit check.</td></tr>
+  <tr><td>Digests</td><td>One row for each digest build, kept for 90 days.</td></tr>
+  <tr><td>Ratings</td><td>Video ratings and channel ratings.</td></tr>
+</table>
+<p>A cleanup job runs each night. It removes digests and run records after 90 days, and transcripts and feed text after 30 days.</p>
+
+<h3 class="decision" data-decision="storage-migrations" data-status="settled" data-reversible="cheap">Migrations and test data</h3>
+<p>EF Core migrations hold each schema change. The app applies them at start. It copies the database file first as a backup.</p>
+<p>Tests use a SQLite database in memory. A fake-data mode fills the state with sample stations for the map prototype, as milestone 1 of the plan requires.</p>
+
+<h2 id="pattern">4. Architecture pattern</h2>
+
+<h3 class="decision" data-decision="pattern" data-status="settled" data-reversible="moderate">Pattern: Vertical Slice</h3>
+<p>The code is grouped by feature under <code>Features/{FeatureName}/</code>. Each folder holds the page or endpoint, the handler, the models, and the validation of that feature. This is the house default.</p>
+<p>Reason: the scope is a list of separate features. An agent that works on one phase reads and changes one folder.</p>
+<p>Code moves to <code>Shared/</code> only when several features need it.</p>
+
+<h2 id="layout">5. Module layout</h2>
+
+<h3 class="decision" data-decision="layout" data-status="settled" data-reversible="moderate">Folder layout</h3>
+<pre><code>src/Switchyard/
+  Features/
+    Weather/  GitHub/  News/  Video/  Digest/     one folder for each station
+    Briefing/  Status/  Configuration/  Map/      one folder for each page
+  Shared/
+    Providers/    model calls, backup model, dollar limits
+    Scheduling/   run times, work queues, catch-up after a restart
+    State/        station status and the state file writer
+    Data/         EF Core context and migrations
+    Config/       configuration classes, checks, reader and writer
+  wwwroot/
+    map/          map layers and the layer list from the render step
+tests/Switchyard.Tests/
+art/              render scripts that build the town scene and its layers
+deploy/           publish script and systemd unit files
+docs/</code></pre>
+
+<h3 class="decision" data-decision="import-rule" data-status="settled" data-reversible="moderate">Import direction</h3>
+<ul>
+  <li>A feature may reference <code>Shared/</code>.</li>
+  <li>A feature does not reference another feature.</li>
+  <li><code>Shared/</code> does not reference a feature.</li>
+</ul>
+<p>The Digest station reads the results of the other stations from the database. It needs no reference to their folders.</p>
+<p>The Blender model folders under <code>/mnt/storage/Blender/</code> stay outside the repository. The <code>art/</code> folder holds only the scripts that assemble and render the town.</p>
+
+<h2 id="boundaries">6. Boundaries</h2>
+
+<h3 class="decision" data-decision="boundary-rule" data-status="settled" data-reversible="moderate">Each outside service has its own interface</h3>
+<p>Each outside service is behind one small interface in the feature that uses it. A test replaces it with a fake. No test needs the network or a key.</p>
+
+<h3 class="decision" data-decision="boundary-providers" data-status="settled" data-reversible="moderate">Model providers: one shared layer</h3>
+<p>All model calls go through <code>Shared/Providers/</code>. No station calls a provider library directly.</p>
+<p>This layer holds the 5-minute limit, the format check, the backup rule, the dollar count, and the move to the local model at the limit.</p>
+<table>
+  <tr><th>Provider</th><th>Client</th></tr>
+  <tr><td>Anthropic</td><td>The official Anthropic library for .NET</td></tr>
+  <tr><td>OpenAI, OpenRouter, DeepSeek, llama.cpp</td><td>One client for the OpenAI format. Each provider has its own address and key.</td></tr>
+</table>
+<p>When a provider is unavailable, the backup model does the run. When the backup also fails, the station shows red and the items stay in the queue.</p>
+
+<h3 class="decision" data-decision="boundary-sources" data-status="settled" data-reversible="cheap">Sources: feeds, YouTube, GitHub</h3>
+<table>
+  <tr><th>Service</th><th>How the app calls it</th><th>When it is unavailable</th></tr>
+  <tr><td>RSS feeds</td><td>HTTP, with a feed parser library</td><td>The source kiosk shows red. The other feeds continue.</td></tr>
+  <tr><td>YouTube</td><td>The official YouTube Data API with an API key, inside the free quota</td><td>The Video station shows red.</td></tr>
+  <tr><td>GitHub releases</td><td>The GitHub REST API with a personal token</td><td>The GitHub station shows red.</td></tr>
+</table>
+
+<h3 class="decision" data-decision="boundary-transcripts" data-status="settled" data-reversible="cheap">Video transcripts: Apify</h3>
+<p>Apify supplies the video transcripts over HTTP. It has a limit of $5 for each calendar month. The plan set this on November 23, 2026.</p>
+<p>When Apify fails or reaches its limit, the robot uses the title and description. The item shows which one the robot used.</p>
+
+<h3 class="decision" data-decision="boundary-weather" data-status="settled" data-reversible="cheap">Weather: Open-Meteo</h3>
+<p>Open-Meteo supplies the weather over HTTP. It needs no key and no account.</p>
+<p>When it is unavailable, the Weather station shows red. The Briefing page shows the last good report with its time.</p>
+
+<h3 class="decision" data-decision="boundary-art" data-status="settled" data-reversible="cheap">Art pipeline: files only</h3>
+<p>The render step runs on the machine that has Blender. Its output is the image files and the layer list under <code>wwwroot/map/</code>. The running app has no link to Blender.</p>
+
+<h2 id="state">7. State and failure</h2>
+
+<h3 class="decision" data-decision="state-truth" data-status="settled" data-reversible="expensive">The database is the truth. The state file is a copy.</h3>
+<p>Each job writes its status, its queue rows, and its run record to the database in one transaction.</p>
+<p>After each change, one writer builds the whole state file from the database. It writes a temporary file and then renames it over the old file. The map never reads half a file.</p>
+<p>The Status page and the map read the same state. They cannot disagree.</p>
+<p>At start, the app builds the state file again from the database.</p>
+
+<h3 class="decision" data-decision="state-file" data-status="settled" data-reversible="moderate">State file: JSON, read every 2 seconds</h3>
+<p>The state file is one JSON file. The app serves it at a fixed address. The map page asks for it every 2 seconds.</p>
+<p>The file holds a version number, the write time, and the state of each station, each source kiosk, each line, each provider robot, and each pad. The phase plan for the map prototype sets the exact fields.</p>
+<p>When the map page cannot read the file for 30 seconds, it shows a clear "no data" mark. It does not show old colors as current.</p>
+
+<h3 class="decision" data-decision="scheduler" data-status="settled" data-reversible="moderate">Scheduler: the built-in background service with our own rules</h3>
+<p>One .NET background service wakes each minute. It reads the schedule from the configuration and compares it with the last run time in the database. A run that is due starts one time.</p>
+<p>The same code does the catch-up after a restart. Each station that missed a run pulls one time. The digest builds at once if a build time passed. Waiting items stay in the queue, because the queue is in the database.</p>
+<p>Quartz.NET and Hangfire are not used. The run records must be in our database in each case, and a library adds a second copy of the same facts.</p>
+
+<h3 class="decision" data-decision="work-queue" data-status="settled" data-reversible="moderate">Work queues: one for each provider</h3>
+<p>Each provider has one work queue in the database and one worker. Each robot does one job at a time, as the plan says. A station that waits for a busy robot shows amber.</p>
+<p>One job has one writer. The jobs of different providers run at the same time.</p>
+
+<h3 class="decision" data-decision="failure-rules" data-status="settled" data-reversible="moderate">Failure rules</h3>
+<p>The table in <a href="mvp-plan.html">mvp-plan.html</a>, section 7, sets what the app does for each failure. This design adds how.</p>
+<table>
+  <tr><th>Event</th><th>How</th></tr>
+  <tr><td>A model call fails</td><td>The provider layer tries the backup model, then the local model. A failed call does not repeat on the same model in the same run.</td></tr>
+  <tr><td>A pull fails</td><td>The station waits for its next scheduled run. The seen records prevent double items.</td></tr>
+  <tr><td>The app stops in the middle of a job</td><td>The queue row is still in the database. The job runs again after the start.</td></tr>
+  <tr><td>The configuration has an error at start</td><td>The app starts with the pages and no jobs. The Status page shows the error and the line.</td></tr>
+  <tr><td>A saved configuration has an error</td><td>The page shows the error and does not write the file.</td></tr>
+  <tr><td>A migration fails</td><td>The app stops. The backup copy of the database stays beside it.</td></tr>
+</table>
+<p>Each error goes to the run record and to the log of <code>systemd</code>.</p>
+
+<h3 class="decision" data-decision="config-format" data-status="settled" data-reversible="cheap">Configuration: one JSON file</h3>
+<p>The configuration is one JSON file. .NET maps it to typed classes and checks all values at start.</p>
+<p>The Configuration page writes the file after the checks pass. .NET reloads the file when it changes, so a saved change takes effect at once.</p>
+<p>YAML and TOML are not used. The page writes the file, so their comments do not survive a save.</p>
+
+<h3 class="decision" data-decision="secrets" data-status="settled" data-reversible="cheap">Keys: a root-owned file that systemd reads</h3>
+<p>The keys are in <code>/etc/switchyard/keys.env</code>. Root owns the file, and no other user can read it.</p>
+<p><code>systemd</code> reads the file and gives the values to the app at start. The app runs as its own user with no login and cannot read the file.</p>
+<p>The keys are for Anthropic, OpenAI, OpenRouter, DeepSeek, YouTube, GitHub, and Apify. No page shows or writes a key. No key is in the repository or in the configuration file.</p>
+
+<h2 id="nfr">8. Non-functional requirements</h2>
+
+<h3 class="decision" data-decision="nfr-targets" data-status="settled" data-reversible="cheap">Targets</h3>
+<p>The first seven rows come from <a href="mvp-plan.html">mvp-plan.html</a>, section 8. The other rows are from this interview.</p>
+<table>
+  <tr><th>Subject</th><th>Target</th></tr>
+  <tr><td>Size</td><td>Up to 100 YouTube channels, 50 feeds, and 100 repositories. About 300 new items on a busy day.</td></tr>
+  <tr><td>YouTube quota</td><td>The video pulls stay inside the free quota.</td></tr>
+  <tr><td>Cost</td><td>Dollar limits for each calendar month from the configuration. Anthropic starts at $100. OpenAI, OpenRouter and DeepSeek start at $5 each. Apify has $5.</td></tr>
+  <tr><td>Model time limit</td><td>An answer after more than 5 minutes is an error.</td></tr>
+  <tr><td>Data kept</td><td>Seen records forever. Digests for 90 days. Transcripts and feed text for 30 days.</td></tr>
+  <tr><td>Access</td><td>Any device on the home network. No login.</td></tr>
+  <tr><td>Status truth</td><td>The map and the Status page agree at all times.</td></tr>
+  <tr><td>Map delay</td><td>A status change shows on the map inside 3 seconds.</td></tr>
+  <tr><td>Map smoothness</td><td>30 frames each second on the graphics of the server.</td></tr>
+  <tr><td>Seen check</td><td>Under 5 milliseconds for each link at 1 million records.</td></tr>
+  <tr><td>Page load</td><td>The Briefing, Status and Configuration pages open in under 1 second on the home network.</td></tr>
+  <tr><td>Memory</td><td>The app stays under 500 MB. The browser that shows the map stays under 1.5 GB.</td></tr>
+  <tr><td>Run records</td><td>Kept for 90 days.</td></tr>
+</table>
+
+<h3 class="decision" data-decision="security" data-status="settled" data-reversible="moderate">Security and privacy</h3>
+<p>The app listens on the home network only. It is not open to the internet. The plan defers access from outside.</p>
+<p>The pages have no login, as the plan says. Any person on the home network can change the configuration. The keys stay out of reach of the pages.</p>
+<p>The app sends item text to the model provider of each station. It sends nothing else to an outside service.</p>
+
+<h2 id="deployment">9. Deployment</h2>
+
+<h3 class="decision" data-decision="deploy-target" data-status="settled" data-reversible="cheap">Target: a systemd service with a self-contained publish</h3>
+<p>A script publishes the app as one folder that includes the .NET runtime. It copies the folder to <code>/opt/switchyard</code> and restarts the service. The server needs no .NET install.</p>
+<p><code>systemd</code> starts the app at boot and restarts it after a failure.</p>
+<table>
+  <tr><th>Path</th><th>Content</th></tr>
+  <tr><td><code>/opt/switchyard</code></td><td>The program. An update replaces it.</td></tr>
+  <tr><td><code>/var/lib/switchyard</code></td><td>The database, the state file, and the backups. An update does not touch them.</td></tr>
+  <tr><td><code>/etc/switchyard/config.json</code></td><td>The configuration file. The app user can write it.</td></tr>
+  <tr><td><code>/etc/switchyard/keys.env</code></td><td>The keys. Only root can read it.</td></tr>
+</table>
+<p>Docker is not used. One app on a home server does not need the isolation, and Docker adds a dependency.</p>
+
+<h3 class="decision" data-decision="deploy-map-display" data-status="settled" data-reversible="cheap">Map display: Chromium in full screen</h3>
+<p>Chromium opens the map page in full screen at login on the monitor of the server. A second small service keeps it in operation.</p>
+
+<h3 class="decision" data-decision="deploy-environments" data-status="settled" data-reversible="cheap">Environments, backup, and checks</h3>
+<table>
+  <tr><th>Part</th><th>Decision</th></tr>
+  <tr><td>Environments</td><td>Two. Development on the work machine with fake data, and the one server.</td></tr>
+  <tr><td>Backup</td><td>A copy of the database file and the configuration file each night. 14 days are kept.</td></tr>
+  <tr><td>Tests</td><td>xUnit. The outside services have fakes.</td></tr>
+  <tr><td>Checks on GitHub</td><td>GitHub Actions builds the app and runs the tests on each push.</td></tr>
+  <tr><td>Map layers</td><td>The render run happens on the machine with Blender. Its output is committed under <code>wwwroot/map/</code>.</td></tr>
+</table>
+
+<h2 id="risks">10. Risks and reversibility</h2>
+<table>
+  <tr><th>Decision</th><th>Cost to undo</th><th>Reason</th></tr>
+  <tr><td><code>runtime</code></td><td>Expensive</td><td>A new language means that all code is written again.</td></tr>
+  <tr><td><code>state-truth</code></td><td>Expensive</td><td>The jobs, the queues, the catch-up, and both views depend on it.</td></tr>
+  <tr><td><code>map-rendering</code>, <code>map-page</code></td><td>Moderate</td><td>Only the map page and the render step change. The state file keeps all other parts apart from the map. A move to live 3D also needs the lighting built again.</td></tr>
+  <tr><td><code>ui-pages</code></td><td>Moderate</td><td>Three pages are built again. The handlers stay.</td></tr>
+  <tr><td><code>storage-engine</code>, <code>storage-schema</code></td><td>Moderate</td><td>EF Core keeps the queries. The data needs one copy step.</td></tr>
+  <tr><td><code>pattern</code>, <code>layout</code>, <code>import-rule</code></td><td>Moderate</td><td>The folders move. The logic stays.</td></tr>
+  <tr><td><code>scheduler</code>, <code>work-queue</code>, <code>failure-rules</code></td><td>Moderate</td><td>Each is one module. The run records stay.</td></tr>
+  <tr><td><code>boundary-rule</code>, <code>boundary-providers</code></td><td>Moderate</td><td>Each station calls the provider layer.</td></tr>
+  <tr><td><code>state-file</code></td><td>Moderate</td><td>The writer and the map page change together.</td></tr>
+  <tr><td><code>security</code></td><td>Moderate</td><td>A login touches each page.</td></tr>
+  <tr><td><code>map-camera</code>, <code>map-resolution</code></td><td>Cheap</td><td>One setting and a new render run.</td></tr>
+  <tr><td><code>boundary-sources</code>, <code>boundary-transcripts</code>, <code>boundary-weather</code>, <code>boundary-art</code></td><td>Cheap</td><td>Each is one small class behind an interface.</td></tr>
+  <tr><td><code>config-format</code>, <code>secrets</code>, <code>storage-migrations</code></td><td>Cheap</td><td>One reader and one writer change.</td></tr>
+  <tr><td><code>nfr-targets</code></td><td>Cheap</td><td>The targets are numbers.</td></tr>
+  <tr><td><code>deploy-target</code>, <code>deploy-map-display</code>, <code>deploy-environments</code></td><td>Cheap</td><td>One script and two unit files.</td></tr>
+</table>
+<h3>Risks from these decisions</h3>
+<ul>
+  <li><b>The town is not one Blender scene yet.</b> The models are separate files. A new scripted step must place all lots and streets in one scene and render the base picture and each layer. This is the largest new work item.</li>
+  <li><b>The number of layers.</b> Each lamp color, line state, and robot pose on each pad is a layer. The count can be large. The render step must make the layers from a list, with no manual work.</li>
+  <li><b>Lit layers on a fixed base.</b> A lit line or lamp also lights the ground near it. Each lit layer must include that glow, or the light looks flat.</li>
+  <li><b>The size of the images in the repository.</b> See Open questions.</li>
+  <li><b>No transcript library.</b> The transcripts depend on one paid service. The fallback to the title and description keeps the station in operation.</li>
+  <li><b>No login.</b> Any person on the home network can change the configuration. The plan accepts this.</li>
+</ul>
+
+<h2 id="open">11. Open questions</h2>
+<table>
+  <tr><th>Question</th><th>What settles it</th><th>Settle before</th></tr>
+  <tr><td>Do the map layers go in the normal Git history or in Git LFS? Git LFS is a Git add-on that stores large files outside the normal history.</td><td>The size of the first full render run. Above about 100 MB, use Git LFS.</td><td>The first commit of map layers</td></tr>
+  <tr><td><a href="design-system.html">design-system.html</a> still describes the circuit board map. Which parts change?</td><td>A pass with <code>dev-ui-update</code> for the map section. The three UI pages are not affected.</td><td><code>dev-create-prd</code></td></tr>
+  <tr><td>Which pad does each provider robot get at the hub?</td><td>A user decision. The map design lists it as open.</td><td>The phase plan for the map prototype</td></tr>
+  <tr><td>Do cars and people stand still or move, and what do they look like?</td><td>A user decision, then <code>dev-add-feature</code> if they move. The MVP needs neither.</td><td>No date. Not in the MVP.</td></tr>
+  <tr><td>Does the graphics hardware of the server reach 30 frames each second at 3840 by 2160?</td><td>A test of the map prototype on the server.</td><td>The end of milestone 1</td></tr>
+</table>
+<p>The stack and the pattern match the house defaults. <code>dev-claud-md</code> needs no redirect.</p>
+
+<h2 id="amendments">12. Amendments</h2>
+<p class="meta">November 28, 2026. First version. Written from the architecture interview.</p>
+<p class="meta">November 28, 2026. The open question about the town layout is closed. The user accepted the layout from a draft render. It is in <a href="robot-hub-network.html">robot-hub-network.html</a>, section "Town layout". No decision changed.</p>
+
+</body>
+</html>
