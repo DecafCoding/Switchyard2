@@ -107,13 +107,45 @@ DUSK = dict(sun_energy=1.6875, sun_color=(1.0, 0.55, 0.35), sun_angle_deg=25, su
 CAMERA = dict(az=30.0, el=29.0, lens=70.0, margin=0.02)
 
 # Meters added around the parts of a layer before the crop rectangle is taken.
-MARGIN_M = dict(status_lamp=4.0, light_bar=2.5, station_light=2.0, line=1.5, effect=2.0, robot=1.5,
-                stack=2.5, badge=0.6, machine=1.5)
+MARGIN_M = dict(status_lamp=4.0, light_bar=4.0, station_light=2.0, line=2.5, effect=5.0, robot=3.0,
+                stack=4.0, badge=0.6, machine=1.5)
 # Pixel values are on the scale 0 to 255.
+# edge_level: the edge check counts a border pixel only when the layer changes it by more than this.
+# taper_px: a layer fades to nothing over this many pixels before each side of its crop.
 COMPOSE = dict(light_floor=2, object_threshold=6, dilate_px=1, feather_px=1.5, edge_touch_max=0.02,
-               sheet_max_px=4096)
+               sheet_max_px=4096, edge_level=16, taper_px={'full': 12, 'dry': 3})
 TOLERANCE = {
     'full': dict(mean=2.0, outlier_level=16, outlier_share=0.005),
     'dry': dict(mean=3.0, outlier_level=16, outlier_share=0.015),
 }
 SIZE_LIMIT_BYTES = 100_000_000
+
+
+# ---------------------------------------------------------------- check states
+def _check_states():
+    """Scene states for the compare of a stacked image with a direct render: name -> [(layer id, frame index)]."""
+    import town_graph
+
+    def route(bay, lot, color):
+        return [f'Line.Wide.{i}.{color}' for i in town_graph.route('wide', f'P_Hub{bay}', f'P_{lot}')]
+
+    def lamps(lot, color):
+        return [f'{lot}.SM_Beacon.{color}', f'{lot}.SM_Terminal_LightBar.{color}']
+
+    idle = [f'Hub.SM_Pad{5 + bay}.{PROVIDERS[bay][0]}.ready' for bay in range(4)]
+    states = {
+        'single': ['Comet.SM_Beacon.green'],
+        'm3_robot_at_work': lamps('News', 'green') + ['News.SM_Pad0.llamacpp.work'] + route(4, 'News', 'blue')
+        + idle + ['Comet.SM_Bay0.stack3'],
+        'm4_failure_queue': lamps('Paradox', 'amber') + ['Paradox.SM_Bay0.stack10'] + lamps('Agency', 'red')
+        + route(0, 'Agency', 'red') + [f'{lot}.SM_Beacon.green' for lot in ('Nimbus', 'Comet', 'News')],
+    }
+    return {name: [(layer_id, 0) for layer_id in ids] for name, ids in states.items()}
+
+
+def __getattr__(name):
+    """CHECK_STATES is built on first use, because it needs the line graph, which reads this module."""
+    if name == 'CHECK_STATES':
+        globals()['CHECK_STATES'] = _check_states()
+        return globals()['CHECK_STATES']
+    raise AttributeError(name)

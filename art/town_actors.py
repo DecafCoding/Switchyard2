@@ -1,7 +1,11 @@
 """Actors: the robots, the stacks, the badges, and the transport effects, each as a hidden copy at its place.
 
-An actor is one appended collection named ACT_<key>. Its root hangs on an empty PLACE_<key>, so the keys on
-the location of a root stay valid. The render step shows one actor at a time.
+An actor is one collection named ACT_<key>. Its root hangs on an empty PLACE_<key>, so the keys on the
+location of a root stay valid. The render step shows one actor at a time.
+
+An actor that is hidden is parked far below the ground, where no ray of the camera and no light can reach
+it. It is not switched off with hide_render, because a change of visibility makes Blender build the whole
+render scene again, which costs five seconds for each crop. A move costs nothing.
 """
 import os
 
@@ -16,6 +20,7 @@ _SOURCES = {}                  # (blend file, collection) -> the objects of the 
 PAD_RIM = 0.10                 # the rim of a transport pad ends this far above its floor
 FILE_FLOOR = {cfg.ROBOTS_BLEND: 0.0, cfg.PROPS_BLEND: 0.9}     # height of the floor in each model file
 POSES = ('ready', 'off', 'work')
+PARK_DROP = 1000.0             # meters below its place where a hidden actor waits
 
 
 def append_actor(blend, collection, key, lot, **info):
@@ -46,7 +51,6 @@ def append_actor(blend, collection, key, lot, **info):
     for o in new:
         o['actor'] = key
         ts.tag(o, lot)
-    col.hide_render = True
     roots = [o for o in new if o.parent is None]
     assert len(roots) == 1, f'actor {key}: {len(roots)} roots in {collection}'
     ACTORS[key] = dict(collection=col, root=roots[0], objects=new, lot=lot, blend=blend, **info)
@@ -63,6 +67,7 @@ def put(root, target):
     ts.tag(place, root['lot'])
     root.parent = place
     root.matrix_parent_inverse.identity()
+    ACTORS[key].update(place=place, home_z=place.location.z)
     return place
 
 
@@ -102,35 +107,62 @@ def build_actors(opts):
         key = f'{lot}.SM_Terminal.badge'
         root = append_actor(cfg.PROPS_BLEND, 'COL_Prop_BackupBadge', key, lot, kind='badge')
         bpy.context.view_layer.update()
-        blo, bhi = ts.world_bounds(ACTORS[key]['objects'])
+        blo, bhi = ts.world_bounds(ACTORS[key]['objects'])      # still at its place in the model file
         target = Vector((dhi.x - 0.15, dlo.y - 0.12, dhi.z - 0.10))
         ACTORS[key]['target'] = tuple(target)
         put(root, root.location + target - (blo + bhi) / 2)
+    hide_actors()
     bpy.context.view_layer.update()
 
 
 def show_actor(key):
-    ACTORS[key]['collection'].hide_render = False
+    a = ACTORS[key]
+    a['place'].location.z = a['home_z']
+
+
+def hide_actor(key):
+    a = ACTORS[key]
+    a['place'].location.z = a['home_z'] - PARK_DROP
 
 
 def hide_actors():
-    for a in ACTORS.values():
-        a['collection'].hide_render = True
+    for key in ACTORS:
+        hide_actor(key)
 
 
-def actor_bounds(key):
-    return ts.world_bounds(ACTORS[key]['objects'])
+def is_hidden(key):
+    a = ACTORS[key]
+    return abs(a['place'].location.z - (a['home_z'] - PARK_DROP)) < 0.01
+
+
+def actor_bounds(key, frames=(1,)):
+    """World bounds of an actor at its place, over the given frames. The actor is parked again after."""
+    a = ACTORS[key]
+    scene = ts.scene
+    show_actor(key)
+    lo, hi = Vector((1e9, 1e9, 1e9)), Vector((-1e9, -1e9, -1e9))
+    for f in frames:
+        scene.frame_set(f)
+        bpy.context.view_layer.update()
+        p, q = ts.world_bounds(a['objects'])
+        for i in range(3):
+            lo[i], hi[i] = min(lo[i], p[i]), max(hi[i], q[i])
+    hide_actor(key)
+    if scene.frame_current != 1:
+        scene.frame_set(1)
+    return lo, hi
 
 
 def check_actors(opts):
     assert len(ACTORS) == 144, f'need 144 actors, have {len(ACTORS)}'
     kinds = {}
     for key, a in ACTORS.items():
-        assert a['collection'].hide_render, f'actor {key} is not hidden'
+        assert is_hidden(key) and not a['collection'].hide_render, f'actor {key} is not parked'
         kinds[a['kind']] = kinds.get(a['kind'], 0) + 1
     assert kinds == dict(robot=115, effect=9, stack=16, badge=4), f'wrong actor counts {kinds}'
     for key, a in ACTORS.items():
         lo, hi = actor_bounds(key)
+        assert is_hidden(key), f'actor {key} is not parked after the bounds were taken'
         mid = (lo + hi) / 2
         if a['kind'] in ('robot', 'effect'):
             plo, phi = ts.world_bounds([ts.find(a['lot'], a['pad'])])

@@ -1,8 +1,11 @@
 """Lit strips: one glowing strip for each edge and each bend of the line graph, just above the glass.
 
 The glass strip of a street piece is one object for the whole piece, so code could light only whole
-pieces. These strips let it light the exact part between the hub and one station. Each strip is hidden in
-the base state.
+pieces. These strips let it light the exact part between the hub and one station.
+
+A strip that is off is parked inside the road slab with no light. It is not switched off with hide_render,
+because a change of visibility makes Blender build the whole render scene again, which costs five seconds
+for each crop. A move costs nothing.
 """
 import bmesh
 import bpy
@@ -17,6 +20,7 @@ import town_scene as ts
 sp = ts.sp
 kit = ts.kit
 STRIPS = {}                    # (width, id) -> object
+PARK_Z = -0.6                  # a strip that is off waits inside the road slab, dark and out of sight
 Z0, Z1 = sp.RZ + 0.026, sp.RZ + 0.028
 STEP = 0.5                     # meters between the points of a center line
 
@@ -151,7 +155,6 @@ def build_lines(opts):
                         covers.append(cover_name(b))
             ts.tag(ob, 'Street', part=name, edge=item['id'], width=width)
             ob['covers'] = covers
-            ob.hide_render = True
             STRIPS[(width, item['id'])] = ob
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
@@ -184,6 +187,8 @@ def build_lines(opts):
             ob['samples'] = len(line)
             ob['covers'] = sorted(hits) + list(ob['covers'])
     parts.RESET_HOOKS.append(hide_lines)
+    hide_lines()
+    bpy.context.view_layer.update()
 
 
 def set_line(ob, color):
@@ -191,12 +196,29 @@ def set_line(ob, color):
     col, power = parts.emission(ob)
     col.default_value = (*color, 1.0)
     power.default_value = cfg.LIGHTS['line']
-    ob.hide_render = False
+    ob.location.z = 0.0
+
+
+def hide_line(ob):
+    """Park a strip inside the road slab and put its light off."""
+    parts.emission(ob)[1].default_value = 0.0
+    ob.location.z = PARK_Z
+
+
+def is_hidden(ob):
+    return abs(ob.location.z - PARK_Z) < 1e-4 and parts.emission(ob)[1].default_value == 0.0
+
+
+def lit_bounds(ob):
+    """World bounds of a strip at the height where it is lit."""
+    lo, hi = ts.world_bounds([ob])
+    lift = Vector((0, 0, -ob.matrix_world.translation.z))
+    return lo + lift, hi + lift
 
 
 def hide_lines():
     for ob in STRIPS.values():
-        ob.hide_render = True
+        hide_line(ob)
 
 
 def check_lines(opts):
@@ -204,7 +226,7 @@ def check_lines(opts):
     assert count == {'wide': 35, 'thin': 33}, f'need 35 wide and 33 thin strips, have {count}'
     covered = set()
     for (width, item_id), ob in STRIPS.items():
-        assert ob.hide_render, f'strip {ob.name} is not hidden'
+        assert is_hidden(ob), f'strip {ob.name} is not hidden'
         assert len(ob['covers']) >= 1, f'strip {ob.name} lies on no glass and no channel'
         assert ob['samples'] >= 2 and ob['gap'] <= 0.06, \
             f"strip {ob.name}: {ob['gap']:.3f} m from the glass below it, the limit is 0.06 m"
