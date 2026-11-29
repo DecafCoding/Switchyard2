@@ -1,0 +1,119 @@
+"""Settings of the town render: paths, the two modes, the layout, the lots, the lights, and the limits.
+
+Plain Python with no bpy, so the Blender scripts and the compose and check scripts read the same numbers.
+"""
+import os
+
+BLENDER_ROOT = os.environ.get('SWITCHYARD_BLENDER_ROOT', '/mnt/storage/Blender')
+ART = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(ART)
+
+
+def out_dir(mode):
+    """Work folder of one mode: art/out/<mode>."""
+    return os.path.join(ART, 'out', mode)
+
+
+def map_dir(mode):
+    """Folder that takes the final images and the layer list of one mode."""
+    return os.path.join(REPO, MODES[mode]['map_dir'])
+
+
+MODES = {
+    'full': dict(width=3840, height=2160, samples=192, loop_step=2, max_frames=None,
+                 map_dir='src/Switchyard/wwwroot/map'),
+    'dry': dict(width=960, height=540, samples=64, loop_step=2, max_frames=2, map_dir='art/out/dry/map'),
+}
+
+# ---------------------------------------------------------------- layout
+G = 6.0                        # one grid square in meters
+LOWER, UPPER = 0, 5            # grid rows of the two streets that run from left to right
+NS_COLS = (0, 7, 14)           # grid columns of the streets that run from front to back
+# name: (blend file, collections wanted or None for all, grid column, grid row, width in squares)
+# Copied from /mnt/storage/Blender/town/scripts/build.py.
+LAYOUT = {
+    'Nimbus':  ('nimbus-weather/nimbus-weather.blend', None, 1, 1, 3),
+    'Comet':   ('comet-cargo/comet-cargo.blend', None, 4, 1, 3),
+    'News':    ('news-outlet/galaxy-news.blend', None, 8, 1, 3),
+    'Park':    ('filler-lots/filler-lots.blend', ['COL_Filler_Park'], 11, 1, 3),
+    'Hub':     ('atomic-robot-works/atomic-robot-works.blend', None, 1, 6, 6),
+    'Paradox': ('theater/paradox-pictures.blend', None, 8, 6, 3),
+    'Agency':  ('intelligence-agency/intelligence-agency.blend', None, 11, 6, 3),
+}
+FILLER_BLEND = 'filler-lots/filler-lots.blend'
+ROBOTS_BLEND = 'robots/robots.blend'
+PROPS_BLEND = 'props/props.blend'
+# The four filler lots outside the town: (collection, grid column, grid row) of the front left square.
+OUTSIDE = {
+    'GrassLot': ('COL_Filler_GrassLot', -3, 1),
+    'TwoBuildings': ('COL_Filler_TwoBuildings', -3, 6),
+    'Yard': ('COL_Filler_Yard', 15, 1),
+    'LowBuilding': ('COL_Filler_LowBuilding', 15, 6),
+}
+STREET_EXT = (-14, 28)         # first and last grid column of Lower Street and Upper Street
+LAWN_COLS = (-40, 55)          # grid columns that the outside lawn fills
+LAWN_ROWS = (-40, 50)          # grid rows that the outside lawn fills
+TOWN_X = (0.0, 90.0)           # the town itself, in meters
+TOWN_Y = (0.0, 54.0)
+
+# ---------------------------------------------------------------- lots
+# station: the id of the station in the state file. beacon: the object that becomes SM_Beacon.
+# station_lights: 'prefix' takes each SM_StationLight_* object; a dict gives new key -> source object.
+# machines: loop key -> the rig empties that move it.
+LOTS = {
+    'Nimbus': dict(station='weather', name='Nimbus Weather Bureau', robot=False, beacon='SM_Beacon',
+                   station_lights='prefix',
+                   machines={'Anemometer': ['RIG_Anemometer'], 'Vane': ['RIG_Vane']}),
+    'Comet': dict(station='github', name='Comet Cargo', robot=True, beacon='SM_Beacon',
+                  station_lights='prefix', machines={'Crane': ['RIG_Crane_Pan']}),
+    'News': dict(station='news', name='Galaxy News', robot=True, beacon='SM_Pylon_Beacon',
+                 station_lights={'Pylon0': 'SM_Pylon_Strip_LED00', 'Pylon1': 'SM_Pylon_Strip_LED01',
+                                 'Pylon2': 'SM_Pylon_Strip_LED10', 'Pylon3': 'SM_Pylon_Strip_LED11',
+                                 'Poster0': 'SM_Poster_LED0', 'Poster1': 'SM_Poster_LED1',
+                                 'Newsroom': 'SM_Newsroom_WallScreens'},
+                 machines={'Dish': ['RIG_Dish_Pan', 'RIG_Dish_Tilt']}),
+    'Paradox': dict(station='video', name='Paradox Pictures', robot=True, beacon='SM_Spire_Beacon',
+                    station_lights={**{f'RingL{i}': f'SM_CornerL_Ring{i}' for i in range(5)},
+                                    **{f'RingR{i}': f'SM_CornerR_Ring{i}' for i in range(5)},
+                                    'Marquee': 'SM_Marquee_Bulbs'},
+                    machines={'Dish': ['RIG_Dish_Pan', 'RIG_Dish_Tilt']}),
+    'Agency': dict(station='digest', name='Intelligence Agency', robot=True, beacon='SM_Beacon',
+                   station_lights='prefix', machines={'DishA': ['RIG_DishA_Pan', 'RIG_DishA_Tilt']}),
+    'Hub': dict(station=None, name='Atomic Robot Works', robot=False, beacon=None, station_lights=None,
+                machines={'Fan0': ['RIG_Fan0'], 'Fan1': ['RIG_Fan1']}),
+}
+STATION_LOTS = [k for k, v in LOTS.items() if v['station']]
+ROBOT_LOTS = [k for k, v in LOTS.items() if v['robot']]
+HUB_PADS_OUT = [f'SM_Pad{i}' for i in range(5)]
+HUB_PADS_IN = [f'SM_Pad{i}' for i in range(5, 10)]
+
+# (provider id, robot). The order is the order of the hub bays from left to right.
+PROVIDERS = [('anthropic', 'R3'), ('openai', 'R4'), ('openrouter', 'R2'), ('deepseek', 'R5'), ('llamacpp', 'R1')]
+STACKS = {1: 'COL_Prop_Crate1', 3: 'COL_Prop_Stack3', 6: 'COL_Prop_Stack6', 10: 'COL_Prop_Stack10'}
+
+# ---------------------------------------------------------------- lights
+# Linear RGB. The status colors are the status tokens of docs/design-system.html.
+LIGHTS = dict(
+    green=(0.105, 0.672, 0.254), amber=(0.913, 0.434, 0.053), red=(0.871, 0.122, 0.114),
+    line_blue=(0.05, 0.3, 1.0), line_red=(1.0, 0.03, 0.01), line_cyan=(0.05, 0.6, 1.0),
+    beacon=20.0, light_bar=8.0, line=8.0, station_light_factor=3.0,
+)
+STATUS_COLORS = ('green', 'amber', 'red')
+LINE_COLORS = {'wide': ('blue', 'red'), 'thin': ('cyan',)}
+LINE_WIDTH_M = {'wide': 0.82, 'thin': 0.22}
+
+DUSK = dict(sun_energy=0.5, sun_color=(1.0, 0.55, 0.35), sun_angle_deg=25, sun_elevation_deg=14,
+            world_color=(0.10, 0.14, 0.30), world_strength=0.35)
+CAMERA = dict(az=30.0, el=29.0, lens=70.0, margin=0.02)
+
+# Meters added around the parts of a layer before the crop rectangle is taken.
+MARGIN_M = dict(status_lamp=4.0, light_bar=2.5, station_light=2.0, line=1.5, effect=2.0, robot=1.5,
+                stack=2.5, badge=0.6, machine=1.5)
+# Pixel values are on the scale 0 to 255.
+COMPOSE = dict(light_floor=2, object_threshold=6, dilate_px=1, feather_px=1.5, edge_touch_max=0.02,
+               sheet_max_px=4096)
+TOLERANCE = {
+    'full': dict(mean=2.0, outlier_level=16, outlier_share=0.005),
+    'dry': dict(mean=3.0, outlier_level=16, outlier_share=0.015),
+}
+SIZE_LIMIT_BYTES = 100_000_000
