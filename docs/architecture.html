@@ -50,7 +50,7 @@
   <tr><td>The tools for the art</td><td>Blender. The plan already settled this.</td><td><code>map-rendering</code></td></tr>
   <tr><td>The database product</td><td>SQLite with EF Core</td><td><code>storage-engine</code></td></tr>
   <tr><td>The language</td><td>C# with .NET 10</td><td><code>runtime</code></td></tr>
-  <tr><td>The format of the configuration file</td><td>JSON</td><td><code>config-format</code></td></tr>
+  <tr><td>The format of the configuration file</td><td>TOML</td><td><code>config-format</code></td></tr>
   <tr><td>The install method</td><td>A <code>systemd</code> service with a self-contained publish</td><td><code>deploy-target</code></td></tr>
   <tr><td>The source of video transcripts</td><td>Apify. The plan already settled this.</td><td><code>boundary-transcripts</code></td></tr>
   <tr><td>The view angle of the town</td><td>The view of the model renders</td><td><code>map-camera</code></td></tr>
@@ -237,10 +237,13 @@ docs/</code></pre>
 </table>
 <p>Each error goes to the run record and to the log of <code>systemd</code>.</p>
 
-<h3 class="decision" data-decision="config-format" data-status="settled" data-reversible="cheap">Configuration: one JSON file</h3>
-<p>The configuration is one JSON file. .NET maps it to typed classes and checks all values at start.</p>
-<p>The Configuration page writes the file after the checks pass. .NET reloads the file when it changes, so a saved change takes effect at once.</p>
-<p>YAML and TOML are not used. The page writes the file, so their comments do not survive a save.</p>
+<h3 class="decision" data-decision="config-format" data-status="amended" data-reversible="cheap">Configuration: one TOML file</h3>
+<p>The configuration is one TOML file, <code>config.toml</code>. The app maps it to typed classes and checks all values at start.</p>
+<p>The app reads and writes the file with the Tomlyn library. Tomlyn reads the file into a syntax tree and writes the tree back, so the comments and the layout of the file stay after a save.</p>
+<p>The Configuration page writes the file after the checks pass. The app watches the file and loads it again when it changes, so a saved change takes effect at once.</p>
+<p>Each check error holds the TOML key and the line number, because the Configuration page shows both.</p>
+<p>Reason: <a href="design-system.html">design-system.html</a> and <a href="mvp-plan.html">mvp-plan.html</a> set these rules on November 23, 2026. The Configuration page shows the TOML key of each section and of each error. The page must keep the comments in the file.</p>
+<p>First decision, November 28, 2026: one JSON file. The reason was that .NET reads JSON with no added library, and that a page which writes the file removes the comments in each case. That reason was wrong. The plan does not permit the loss of the comments, and the page design uses TOML keys. The amendment of the same day changed the format to TOML.</p>
 
 <h3 class="decision" data-decision="secrets" data-status="settled" data-reversible="cheap">Keys: a root-owned file that systemd reads</h3>
 <p>The keys are in <code>/etc/switchyard/keys.env</code>. Root owns the file, and no other user can read it.</p>
@@ -282,7 +285,7 @@ docs/</code></pre>
   <tr><th>Path</th><th>Content</th></tr>
   <tr><td><code>/opt/switchyard</code></td><td>The program. An update replaces it.</td></tr>
   <tr><td><code>/var/lib/switchyard</code></td><td>The database, the state file, and the backups. An update does not touch them.</td></tr>
-  <tr><td><code>/etc/switchyard/config.json</code></td><td>The configuration file. The app user can write it.</td></tr>
+  <tr><td><code>/etc/switchyard/config.toml</code></td><td>The configuration file. The app user can write it.</td></tr>
   <tr><td><code>/etc/switchyard/keys.env</code></td><td>The keys. Only root can read it.</td></tr>
 </table>
 <p>Docker is not used. One app on a home server does not need the isolation, and Docker adds a dependency.</p>
@@ -342,6 +345,7 @@ docs/</code></pre>
 
 <h2 id="amendments">12. Amendments</h2>
 <p class="meta">November 28, 2026. First version. Written from the architecture interview.</p>
+<p class="meta">November 28, 2026. Amendment of <code>config-format</code>. The configuration file is TOML in place of JSON, read and written with Tomlyn so that the comments stay. The cause: the first decision contradicted a rule of November 23, 2026 in the design system and the plan. No PRD, no project guidance file, and no phase document exists yet, so no other document is stale.</p>
 <p class="meta">November 28, 2026. The open question about the town layout is closed. The user accepted the layout from a draft render. It is in <a href="robot-hub-network.html">robot-hub-network.html</a>, section "Town layout". No decision changed.</p>
 
 </body>
