@@ -204,14 +204,14 @@ def build_scene(opts):
     kit.ROOT = cfg.out_dir(opts['mode'])
     kit.more_mats()
     filled = set()
+    lay_streets(filled)            # first, while the scene is small: the kit updates the scene for each piece
+    lay_lawns(filled)
     for name, (path, wanted, gx, gy, w) in cfg.LAYOUT.items():
         append_lot(name, path, wanted, gx, gy)
         filled.update((c, r) for c in range(gx, gx + w) for r in range(gy, gy + 3))
     for name, (collection, gx, gy) in cfg.OUTSIDE.items():
         append_outside(name, collection, gx, gy)
         filled.update((c, r) for c in range(gx, gx + 3) for r in range(gy, gy + 3))
-    lay_streets(filled)
-    lay_lawns(filled)
     outside_lawn(filled)
     cam = kit.stage(target=(45, 24, 0), dist=178)
     cam.data.clip_start, cam.data.clip_end = 1.0, 2000.0

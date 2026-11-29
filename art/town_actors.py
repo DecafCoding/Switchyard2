@@ -12,21 +12,37 @@ import town_config as cfg
 import town_scene as ts
 
 ACTORS = {}                    # key -> dict(collection, root, objects, kind, lot, ...)
+_SOURCES = {}                  # (blend file, collection) -> the objects of the first actor made from it
 PAD_RIM = 0.10                 # the rim of a transport pad ends this far above its floor
 FILE_FLOOR = {cfg.ROBOTS_BLEND: 0.0, cfg.PROPS_BLEND: 0.9}     # height of the floor in each model file
 POSES = ('ready', 'off', 'work')
 
 
 def append_actor(blend, collection, key, lot, **info):
-    """Append one collection as the hidden actor ACT_<key>. Returns its root, the object with no parent."""
-    before = set(bpy.data.objects)
-    with bpy.data.libraries.load(os.path.join(cfg.BLENDER_ROOT, blend), link=False) as (src, dst):
-        assert collection in src.collections, f'{blend} has no collection {collection}'
-        dst.collections = [collection]
-    col = dst.collections[0]
-    col.name = f'ACT_{key}'
+    """Make the hidden actor ACT_<key> from one collection of a model file. Returns its root.
+
+    The first actor of a collection is appended from the file. Each later one is a copy of its objects that
+    shares the meshes, the materials, and the actions, which keeps the scene small and the build fast."""
+    source = _SOURCES.get((blend, collection))
+    if source is None:
+        before = set(bpy.data.objects)
+        with bpy.data.libraries.load(os.path.join(cfg.BLENDER_ROOT, blend), link=False) as (src, dst):
+            assert collection in src.collections, f'{blend} has no collection {collection}'
+            dst.collections = [collection]
+        col = dst.collections[0]
+        col.name = f'ACT_{key}'
+        new = list(set(bpy.data.objects) - before)
+        _SOURCES[(blend, collection)] = list(new)
+    else:
+        col = bpy.data.collections.new(f'ACT_{key}')
+        copies = {o: o.copy() for o in source}
+        for o, c in copies.items():
+            col.objects.link(c)
+            inverse = o.matrix_parent_inverse.copy()
+            c.parent = copies.get(o.parent)       # setting the parent resets the inverse matrix
+            c.matrix_parent_inverse = inverse
+        new = list(copies.values())
     ts.scene.collection.children.link(col)
-    new = list(set(bpy.data.objects) - before)
     for o in new:
         o['actor'] = key
         ts.tag(o, lot)
@@ -41,7 +57,7 @@ def put(root, target):
     """Hang the root on an empty so that the root stands at target. The keys on its location stay valid."""
     key = root['actor']
     place = bpy.data.objects.new(f'PLACE_{key}', None)
-    place.location = Vector(target) - root.matrix_world.translation
+    place.location = Vector(target) - root.location
     ACTORS[key]['collection'].objects.link(place)
     place['actor'] = key
     ts.tag(place, root['lot'])
@@ -60,7 +76,7 @@ def on_pad(blend, collection, key, lot, pad, **info):
     """Place an actor on a pad: its floor in the model file meets the floor of the town pad."""
     root = append_actor(blend, collection, key, lot, pad=pad, **info)
     target = pad_target(lot, pad)
-    target.z += root.matrix_world.translation.z - FILE_FLOOR[blend]
+    target.z += root.location.z - FILE_FLOOR[blend]
     put(root, target)
 
 
@@ -81,7 +97,7 @@ def build_actors(opts):
         lo, hi = ts.world_bounds([ts.find(lot, 'SM_Bay0_Surface')])
         for n, collection in cfg.STACKS.items():
             root = append_actor(cfg.PROPS_BLEND, collection, f'{lot}.SM_Bay0.stack{n}', lot, kind='stack', count=n)
-            put(root, ((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, root.matrix_world.translation.z))
+            put(root, ((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, root.location.z))
         dlo, dhi = ts.world_bounds([ts.find(lot, 'SM_Terminal_Display')])
         key = f'{lot}.SM_Terminal.badge'
         root = append_actor(cfg.PROPS_BLEND, 'COL_Prop_BackupBadge', key, lot, kind='badge')
@@ -89,7 +105,7 @@ def build_actors(opts):
         blo, bhi = ts.world_bounds(ACTORS[key]['objects'])
         target = Vector((dhi.x - 0.15, dlo.y - 0.12, dhi.z - 0.10))
         ACTORS[key]['target'] = tuple(target)
-        put(root, root.matrix_world.translation + target - (blo + bhi) / 2)
+        put(root, root.location + target - (blo + bhi) / 2)
     bpy.context.view_layer.update()
 
 
