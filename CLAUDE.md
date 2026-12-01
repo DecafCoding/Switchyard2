@@ -27,8 +27,9 @@ as current.
 
 ## Repository Location & Layout
 
-The repo lives at `/home/jason/repos/switchboard2`. No application code exists yet. The paths
-below are the plan from `docs/architecture.html` (decision `layout`). Phase 1 creates them.
+The repo lives at `/home/jason/repos/switchboard2`. Phase 1 created the solution, the app
+project with no page yet, the test project, the render scripts, and the map layers. The paths
+below are from `docs/architecture.html` (decision `layout`).
 
 ```
 src/Switchyard/            the one app project
@@ -103,7 +104,9 @@ database.
 - **The map is layered renders.** The page stacks images from `wwwroot/map/` by the layer list
   JSON. Layer and part names come from `docs/robot-hub-network.html`. Do not hand-edit render
   output. Change the script in `art/` and render again.
-- **Status colors are reserved.** Green, amber, and red mean station status only.
+- **Status colors are reserved.** Green, amber, and red mean station status only. There are two
+  approved exceptions on the map: red on the ball of the Nimbus tower means warm weather, and
+  the falling letters on a terminal display are green while a robot is at the station.
 
 ## Dependency Injection
 

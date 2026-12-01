@@ -153,4 +153,39 @@ public class LayerListTests
 
         Assert.Equal(new[] { "Agency", "Comet", "Hub", "News", "Nimbus", "Paradox" }, lots.Order());
     }
+
+    [Theory]
+    [InlineData("warm")]
+    [InlineData("cold")]
+    public void LayerList_WeatherBall_HasALightLayerForEachState(string state)
+    {
+        JsonElement layer = Layers.Single(l => Text(l, "id") == $"Nimbus.SM_WeatherBall.{state}");
+
+        Assert.Equal("weather_light", Text(layer, "kind"));
+        Assert.Equal("lighter", Text(layer, "blend"));
+    }
+
+    [Fact]
+    public void LayerList_Machines_HoldTheFountainLoopAndNoCraneLoop()
+    {
+        HashSet<string> ids = Layers.Select(layer => Text(layer, "id")).ToHashSet();
+        JsonElement fountain = Layers.Single(l => Text(l, "id") == "Park.Machine_Fountain.loop");
+
+        Assert.DoesNotContain("Comet.Machine_Crane.loop", ids);
+        Assert.Equal("source-over", Text(fountain, "blend"));
+        Assert.True(fountain.GetProperty("frames").GetInt32() > 1, "The fountain loop needs more than one frame.");
+        Assert.Contains(Root.GetProperty("lots").EnumerateArray(), lot => Text(lot, "id") == "Park");
+    }
+
+    [Theory]
+    [InlineData("Paradox", "SM_Marquee_Board")]
+    [InlineData("News", "SM_Marquee_LED")]
+    public void LayerList_Surfaces_HoldTheSignBoardAboveTheDoor(string lot, string part)
+    {
+        JsonElement board = Root.GetProperty("surfaces").EnumerateArray()
+            .Single(surface => Text(surface, "lot") == lot && Text(surface, "part") == part);
+
+        Assert.Equal(9, board.GetProperty("top").GetArrayLength());
+        Assert.Equal(9, board.GetProperty("bottom").GetArrayLength());
+    }
 }

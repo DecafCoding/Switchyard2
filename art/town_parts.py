@@ -1,14 +1,19 @@
-"""Parts that code controls: the status lamps, the light bars, and the station lights.
+"""Parts that code controls: the status lamps, the light bars, the station lights, and the weather ball.
 
 Each controlled part is one object with the part name of the map design and a material of its own. The
 changes happen only in the scene of this run. The model files stay as they are.
 """
 import bpy
 
+import numpy as np
+
 import town_config as cfg
 import town_scene as ts
+import town_water as water
 
 BEACONS, LIGHT_BARS, STATION_LIGHTS = {}, {}, {}      # lot -> object, lot -> object, lot -> [objects]
+WEATHER = {}                                          # 'ball' -> the dome of the weather bureau
+BOARDS = {}                                           # (lot, part) -> a board that code writes on
 RESET_HOOKS = []                                      # later stages add what reset_parts() must also undo
 BAR_OFF = (0.05, 0.05, 0.05, 1.0)
 
@@ -49,9 +54,41 @@ def set_station_light(ob, bright):
     emission(ob)[1].default_value = ob['base_strength'] * (cfg.LIGHTS['station_light_factor'] if bright else 1.0)
 
 
+def set_weather(ob, state):
+    """The weather ball in the color of a state, or dark with state None."""
+    if state is None:
+        set_lamp(ob, (1.0, 1.0, 1.0), 0.0)
+    else:
+        set_lamp(ob, cfg.LIGHTS['weather_' + state], cfg.LIGHTS['weather_ball'])
+
+
+def still_rigs():
+    """Take the animation off the rigs that the map keeps still. They stay in their pose of frame 1."""
+    ts.scene.frame_set(1)
+    bpy.context.view_layer.update()
+    for lot, rig in cfg.STILL_RIGS:
+        for ob in ts.children_deep(ts.find(lot, rig)):
+            if ob.animation_data:
+                ob.animation_data_clear()
+
+
+def blank_board(ob):
+    """A board for code text must be dark in the base picture. Put its light off when its texture is not black."""
+    mat = ob.data.materials[0]
+    lit = False
+    for node in mat.node_tree.nodes:
+        if node.type == 'TEX_IMAGE' and node.image and node.image.size[0]:
+            px = np.empty(node.image.size[0] * node.image.size[1] * 4, dtype=np.float32)
+            node.image.pixels.foreach_get(px)
+            lit = lit or float(px.reshape(-1, 4)[:, :3].max()) > 0.02
+    ob['blanked'] = lit
+    if lit:
+        own_material(ob, code_name(ob)).inputs['Emission Strength'].default_value = 0.0
+
+
 def reset_parts():
     """Put every controlled part back to the base state."""
-    for ob in list(BEACONS.values()) + list(LIGHT_BARS.values()):
+    for ob in list(BEACONS.values()) + list(LIGHT_BARS.values()) + list(WEATHER.values()):
         set_lamp(ob, (1.0, 1.0, 1.0), 0.0)
     for obs in STATION_LIGHTS.values():
         for ob in obs:
@@ -95,12 +132,23 @@ def build_parts(opts):
             assert power.default_value > 0, f"lot {lot}, part {ob['part']}: the light is off in the model"
             ob['base_strength'] = power.default_value
         STATION_LIGHTS[lot] = sorted(obs, key=lambda o: o['part'])
+    ball = cfg.WEATHER_BALL
+    ob = ts.find(ball['lot'], ball['source'])
+    ob['source'], ob['part'] = ball['source'], ball['part']
+    own_material(ob, code_name(ob))
+    WEATHER['ball'] = ob
+    for lot, part in cfg.BOARDS:
+        BOARDS[(lot, part)] = ts.find(lot, part)
+        blank_board(BOARDS[(lot, part)])
+    still_rigs()
+    water.build_water()
     reset_parts()
     bpy.context.view_layer.update()
 
 
 def controlled():
-    return list(BEACONS.values()) + list(LIGHT_BARS.values()) + [o for v in STATION_LIGHTS.values() for o in v]
+    return list(BEACONS.values()) + list(LIGHT_BARS.values()) + [o for v in STATION_LIGHTS.values() for o in v] + \
+        list(WEATHER.values())
 
 
 def check_parts(opts):
@@ -134,5 +182,11 @@ def check_parts(opts):
             for m in o.data.materials:
                 assert not (m and m.name.startswith('MAT_GlowRed')), \
                     f"lot {o.get('lot')}, part {o.get('part')}: still uses {m.name}"
-    for ob in list(BEACONS.values()) + list(LIGHT_BARS.values()):
+    for ob in list(BEACONS.values()) + list(LIGHT_BARS.values()) + list(WEATHER.values()):
         assert emission(ob)[1].default_value == 0.0, f"lot {ob['lot']}, part {ob['part']}: not off in the base state"
+    for lot, rig in cfg.STILL_RIGS:
+        for ob in ts.children_deep(ts.find(lot, rig)):
+            assert not (ob.animation_data and ob.animation_data.action), f'lot {lot}, part {rig}: still moves'
+    for (lot, part), ob in BOARDS.items():
+        assert ob.data.uv_layers.active, f'lot {lot}, part {part}: the board has no UV map'
+    water.check_water()
