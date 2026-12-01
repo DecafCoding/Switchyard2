@@ -25,12 +25,15 @@ NAMED_STATION_LIGHTS = {
     'Nimbus': [f'SM_StationLight_Gauge{i}' for i in range(5)],
     'Agency': [f'SM_StationLight_Slit{i}' for i in range(14)],
 }
-MACHINES = ('Nimbus.Machine_Anemometer', 'Nimbus.Machine_Vane', 'Comet.Machine_Crane', 'News.Machine_Dish',
-            'Paradox.Machine_Dish', 'Agency.Machine_DishA', 'Hub.Machine_Fan0', 'Hub.Machine_Fan1')
+MACHINES = ('Nimbus.Machine_Anemometer', 'Nimbus.Machine_Vane', 'News.Machine_Dish', 'Paradox.Machine_Dish',
+            'Agency.Machine_DishA', 'Hub.Machine_Fan0', 'Hub.Machine_Fan1', 'Park.Machine_Fountain')
+STILL = ('Comet.Machine_Crane',)                     # the crane of Comet Cargo does not move on the map
+WEATHER = ('Nimbus.SM_WeatherBall.warm', 'Nimbus.SM_WeatherBall.cold')
+BOARDS = (('Paradox', 'SM_Marquee_Board'), ('News', 'SM_Marquee_LED'))
 HUB_PADS = [f'SM_Pad{i}' for i in range(10)]
 PIECE_KINDS = ('LotFront', 'HubFront', 'Tee_NEW', 'Tee_ESW', 'Straight_NS')
 COUNTS = dict(wide_edges=27, wide_bends=8, thin_edges=21, thin_bends=12)
-GLOW_KINDS = ('status_lamp', 'light_bar', 'line')
+GLOW_KINDS = ('status_lamp', 'light_bar', 'line', 'weather_light')
 
 
 def file_rules(doc, mdir, fails):
@@ -107,8 +110,12 @@ def part_rules(doc, fails):
     for lot in ALL_LOTS:
         if (lot, 'SM_Terminal_Display') not in surfaces:
             fails.append(f'PART {lot}.SM_Terminal_Display is not a surface')
-    if ('Paradox', 'SM_Marquee_Board') not in surfaces:
-        fails.append('PART Paradox.SM_Marquee_Board is not a surface')
+    for s in doc['surfaces']:
+        if (s['lot'], s['part']) in BOARDS and not (len(s.get('top', [])) == 9 and len(s.get('bottom', [])) == 9):
+            fails.append(f"PART {s['lot']}.{s['part']} needs nine points for its top and its bottom edge")
+    for lot, part in BOARDS:
+        if (lot, part) not in surfaces:
+            fails.append(f'PART {lot}.{part} is not a surface')
     anchors = {(a['lot'], a['part']) for a in doc['anchors']}
     for lot, pad in [('Hub', p) for p in HUB_PADS] + [(lot, 'SM_Pad0') for lot in STATION_LOTS]:
         if (lot, pad) not in anchors:
@@ -132,6 +139,17 @@ def part_rules(doc, fails):
         need(f'{lot}.SM_Terminal.badge')
     for machine in MACHINES:
         need(f'{machine}.loop')
+    for machine in STILL:
+        if f'{machine}.loop' in ids:
+            fails.append(f'PART {machine}.loop must not be in the layer list')
+    for layer_id in WEATHER:
+        need(layer_id)
+    by_id = {e['id']: e for e in doc['layers']}
+    for layer_id in WEATHER:
+        if layer_id in by_id and (by_id[layer_id]['kind'], by_id[layer_id]['blend']) != ('weather_light', 'lighter'):
+            fails.append(f'PART {layer_id} must be a weather_light layer with the blend lighter')
+    if 'Park' not in {lot['id'] for lot in doc['lots']}:
+        fails.append('PART the lot Park is not in the lot list')
 
     lines = [e for e in doc['layers'] if e['kind'] == 'line']
     graph = doc['graph']

@@ -69,8 +69,34 @@ class GraphTests(unittest.TestCase):
 
     def test_route_from_bay_4_to_news_turns_at_both_middle_junctions(self):
         ids = town_graph.route('wide', 'P_Hub4', 'P_News')
-        self.assertIn('J_c7r5.SW', ids)
+        self.assertIn('J_c7r9.SW', ids)
         self.assertIn('J_c7r0.NE', ids)
+
+    def test_the_back_row_follows_the_layout_table(self):
+        import town_config as cfg
+        wide = town_graph.GRAPH['nodes']['wide']
+        self.assertEqual((cfg.UPPER, cfg.BACK, cfg.TOWN_Y), (9, 10, (0.0, 78.0)))
+        for lot in ('Hub', 'Paradox', 'Agency'):
+            self.assertEqual(cfg.LAYOUT[lot][3], cfg.BACK)
+        for lot in ('TwoBuildings', 'LowBuilding'):
+            self.assertEqual(cfg.OUTSIDE[lot][2], cfg.BACK)
+        self.assertAlmostEqual(wide['J_c7r9'][1], cfg.UPPER * cfg.G + 3.9)
+        self.assertAlmostEqual(wide['P_Hub0'][1], cfg.BACK * cfg.G + 2.0)
+        self.assertAlmostEqual(wide['P_Agency'][1], cfg.BACK * cfg.G + 1.0)
+        cross = next(e for e in town_graph.GRAPH['edges'] if e['width'] == 'wide' and e['id'] == 'J_c7r0-J_c7r9')
+        self.assertAlmostEqual(cross['length_m'], cfg.UPPER * cfg.G)
+
+    def test_the_new_layer_kinds_have_their_settings(self):
+        import town_config as cfg
+        self.assertIn('weather_light', cfg.MARGIN_M)
+        for state in cfg.WEATHER_BALL['states']:
+            self.assertIn('weather_' + state, cfg.LIGHTS)
+        self.assertEqual(cfg.LOTS['Comet']['machines'], {})
+        self.assertIn(('Comet', 'RIG_Crane_Pan'), cfg.STILL_RIGS)
+        self.assertIn(('News', 'SM_Marquee_LED'), cfg.BOARDS)
+        self.assertIn('Park', cfg.SCENERY_LOTS)
+        ids = [i for i, _ in cfg.CHECK_STATES['m3_robot_at_work']]
+        self.assertIn('Nimbus.SM_WeatherBall.cold', ids)
 
     def test_a_branch_holds_two_curves(self):
         for e in town_graph.GRAPH['edges']:

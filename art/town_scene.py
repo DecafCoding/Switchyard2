@@ -169,11 +169,12 @@ def lay_streets(filled):
 def lay_lawns(filled):
     """The five lawns of the accepted layout."""
     kit.col('COL_Lawns')
-    spans = [(1, 7, 4, 5),       # band behind the front row, left block
-             (8, 14, 4, 5),      # the same, right block
-             (7, 8, 6, 9),       # between the hub and Paradox Pictures
-             (0, 1, 6, 9),       # left of the hub
-             (14, 15, 6, 9)]     # right of the agency
+    band, back = (cfg.LOWER + 4, cfg.UPPER), (cfg.BACK, cfg.BACK + 3)
+    spans = [(1, 7, *band),      # band between the front row and Upper Street, left block
+             (8, 14, *band),     # the same, right block
+             (7, 8, *back),      # between the hub and Paradox Pictures
+             (0, 1, *back),      # left of the hub
+             (14, 15, *back)]    # right of the agency
     for i, (c0, c1, r0, r1) in enumerate(spans):
         ob = kit.box(f'SM_Lawn{i}', (c0 * G, c1 * G), (r0 * G, r1 * G), (0, kit.GRASS_Z), kit.M['grass'])
         tag(ob, 'Ground')

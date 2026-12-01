@@ -98,9 +98,10 @@
 </table>
 <p>Each of these later features is outside the MVP scope. A request for one goes to <code>dev-add-feature</code>.</p>
 
-<h3 class="decision" data-decision="map-camera" data-status="settled" data-reversible="cheap">Map camera: the view of the model renders</h3>
-<p>The town camera uses the same view as the model renders. It looks from the front left, 30 degrees to the side and 29 degrees down, with a perspective lens of 70 mm. It is moved back until the whole town fits.</p>
-<p>Reason: the user approved each model in this view. Each building shows its front wall, its sign, and its roof machines.</p>
+<h3 class="decision" data-decision="map-camera" data-status="amended" data-reversible="cheap">Map camera: square to the streets and low</h3>
+<p>The town camera looks from the front, square to the streets, 0 degrees to the side and 20 degrees down, with a perspective lens of 70 mm. It is moved back until the whole town fits.</p>
+<p>Reason: the user reviewed the first map on November 30, 2026, and chose this view from draft renders. The streets run level across the picture, and each building shows its front wall, its sign, and its terminal. The back row of lots stands 24 m farther back, so the front row does not hide the pads of the back row at this low angle. The layout is in <a href="robot-hub-network.html">robot-hub-network.html</a>, section "Town layout".</p>
+<p>First decision, November 28, 2026: the view of the model renders, from the front left, 30 degrees to the side and 29 degrees down. The reason was that the user approved each model in that view. The amendment of November 30, 2026 changed the two angles. The lens and the fit rule stay.</p>
 
 <h3 class="decision" data-decision="map-resolution" data-status="settled" data-reversible="cheap">Map resolution: 3840 by 2160</h3>
 <p>The town renders at 3840 by 2160 pixels. The map page scales the picture to the screen.</p>
@@ -335,7 +336,7 @@ docs/</code></pre>
 <h2 id="open">11. Open questions</h2>
 <table>
   <tr><th>Question</th><th>What settles it</th><th>Settle before</th></tr>
-  <tr><td>Do the map layers go in the normal Git history or in Git LFS? Git LFS is a Git add-on that stores large files outside the normal history.</td><td>Closed in phase 1. The first full render run gave 70.6 MB in 337 files, and the largest file has 10.2 MB. This is below 100 MB, so the map layers go in the normal Git history. Git LFS is not used.</td><td>Done</td></tr>
+  <tr><td>Do the map layers go in the normal Git history or in Git LFS? Git LFS is a Git add-on that stores large files outside the normal history.</td><td>Closed in phase 1. The first full render run gave 70.6 MB in 337 files, and the largest file has 10.2 MB. This is below 100 MB, so the map layers go in the normal Git history. Git LFS is not used. The render run of November 30, 2026, after the map review, gave 53.6 MB in 334 files, with the same result.</td><td>Done</td></tr>
   <tr><td><a href="design-system.html">design-system.html</a> still describes the circuit board map. Which parts change?</td><td>A pass with <code>dev-ui-update</code> for the map section. The three UI pages are not affected.</td><td><code>dev-create-prd</code></td></tr>
   <tr><td>Do cars and people stand still or move, and what do they look like?</td><td>A user decision, then <code>dev-add-feature</code> if they move. The MVP needs neither.</td><td>No date. Not in the MVP.</td></tr>
   <tr><td>Does the graphics hardware of the server reach 30 frames each second at 3840 by 2160?</td><td>A test of the map prototype on the server.</td><td>The end of milestone 1</td></tr>
@@ -348,6 +349,7 @@ docs/</code></pre>
 <p class="meta">November 28, 2026. The map has no source kiosks, so the text of <code>map-rendering</code> and <code>state-file</code> no longer names them. The open question about the hub pads is closed: each provider has one work bay. Both are in <a href="robot-hub-network.html">robot-hub-network.html</a>. No decision changed.</p>
 <p class="meta">November 28, 2026. The open question about the town layout is closed. The user accepted the layout from a draft render. It is in <a href="robot-hub-network.html">robot-hub-network.html</a>, section "Town layout". No decision changed.</p>
 <p class="meta">November 29, 2026. The open question on Git LFS is closed. The first full render run of phase 1 gave 70.6 MB in 337 files. The map layers go in the normal Git history, and Git LFS is not used. No decision changed.</p>
+<p class="meta">November 30, 2026. Amendment of <code>map-camera</code>. The town camera is square to the streets and low: 0 degrees to the side and 20 degrees down, in place of 30 degrees and 29 degrees. The cause: the user's review of the first map. The map layers were rendered again. <a href="robot-hub-network.html">robot-hub-network.html</a> holds the changed town layout and the new parts for code: the weather ball, the fountain water, and the sign board of Galaxy News. The crane of Comet Cargo has no layer. <code>map-rendering</code> and <code>map-resolution</code> did not change.</p>
 
 </body>
 </html>

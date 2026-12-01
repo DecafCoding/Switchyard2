@@ -17,9 +17,12 @@ import town_graph as graph
 import town_lines as lines
 import town_parts as parts
 import town_scene as ts
+import town_water as water
 
 PLAN = {}
-LOOP_END = {'machine': 241, 'work': 49, 'effect': 25}      # the first frame after each loop
+MIRRORED = ('robot', 'stack', 'effect')
+LOOP_END = {'machine': 241, 'work': 49, 'effect': 25,      # the first frame after each loop
+            'fountain': cfg.FOUNTAIN['loop_frames'] + 1}
 
 
 def canvas(mode):
@@ -44,7 +47,12 @@ def rects(bounds, kind, size):
     """(rect, emitter_rect) of world bounds: with the margin of the kind, and with no margin."""
     lo, hi = bounds
     m = cfg.MARGIN_M[kind]
-    grown = corners(lo - Vector((m, m, 0)), hi + Vector((m, m, m)))
+    # The dark glass of the street slots mirrors a robot, a stack, or an effect that stands near it. At the low
+    # camera the mirror picture shows below the part, so the box of these kinds also reaches that far down.
+    mirror = (hi.z - lo.z) + 0.1 if kind in MIRRORED else 0.0
+    # A machine stands on a roof. Its moving shadow falls on the roof below it, so its box also reaches down.
+    down = max(mirror, cfg.MACHINE_DOWN_M if kind == 'machine' else 0.0)
+    grown = corners(lo - Vector((m, m, down)), hi + Vector((m, m, m)))
     return pixel_box(grown, size), pixel_box(corners(lo, hi), size)
 
 
@@ -113,6 +121,39 @@ def board_edges(ob, count=9):
     return out
 
 
+def hidden_from_camera():
+    """Report each pad, display, board, and status lamp that another object hides from the camera.
+
+    Five points of a pad and one point of each other part are tested with a ray from the camera. The
+    result is a report for the person who reviews the picture. It fails no check."""
+    scene = ts.scene
+    cam = scene.camera.matrix_world.translation
+    dg = bpy.context.evaluated_depsgraph_get()
+    targets = []
+    for lot, pads in [('Hub', cfg.HUB_PADS_OUT + cfg.HUB_PADS_IN)] + [(lot, ['SM_Pad0']) for lot in cfg.STATION_LOTS]:
+        for pad in pads:
+            c = actors.pad_target(lot, pad) + Vector((0, 0, 0.06))
+            targets.append((lot, pad, [c + Vector(d) for d in ((0, 0, 0), (1.2, 0, 0), (-1.2, 0, 0), (0, 1.2, 0), (0, -1.2, 0))]))
+    singles = [(lot, 'SM_Terminal_Display') for lot in cfg.LOTS] + list(cfg.BOARDS) + \
+        [(lot, 'SM_Beacon') for lot in cfg.STATION_LOTS]
+    for lot, part in singles:
+        lo, hi = ts.world_bounds([ts.find(lot, part)])
+        targets.append((lot, part, [(lo + hi) / 2]))
+    out = []
+    for lot, part, points in targets:
+        blockers = []
+        for p in points:
+            ray = p - cam
+            hit, _, _, _, ob, _ = scene.ray_cast(dg, cam, ray.normalized(), distance=ray.length - 0.3)
+            if hit and not ob.original.get('part', '').startswith(part):
+                blockers.append(f"{ob.original.get('lot')}/{ob.original.get('part')}")
+        if blockers:
+            out.append(dict(lot=lot, part=part, hidden_points=len(blockers), points=len(points),
+                            by=sorted(set(blockers))))
+            print(f"OCCLUDED {lot}.{part} {len(blockers)}/{len(points)} by {', '.join(sorted(set(blockers)))}", flush=True)
+    return out
+
+
 def region_ids(entries):
     """Layers with the same rectangle share one region, so their off crop renders one time."""
     seen = {}
@@ -147,6 +188,10 @@ def build_plan(opts):
         for ob in parts.STATION_LIGHTS[lot]:
             add(f"{lot}.{ob['part']}.bright", lot, ob['part'], 'station_light', 'bright', 'lighter',
                 ts.world_bounds([ob]))
+    ball = parts.WEATHER['ball']
+    for state in cfg.WEATHER_BALL['states']:
+        add(f"{ball['lot']}.{ball['part']}.{state}", ball['lot'], ball['part'], 'weather_light', state, 'lighter',
+            ts.world_bounds([ball]))
     for width in ('wide', 'thin'):
         for item in graph.items(width):
             ob = lines.STRIPS[(width, item['id'])]
@@ -184,8 +229,12 @@ def build_plan(opts):
             bounds = bounds_over_frames(objs, range(1, 241, 30))
             add(f'{lot}.Machine_{key}.loop', lot, f'Machine_{key}', 'machine', 'loop', 'source-over', bounds, frames,
                 fps, rigs=list(rigs))
-    order = {k: i for i, k in enumerate(('status_lamp', 'light_bar', 'station_light', 'line', 'effect', 'robot',
-                                         'stack', 'badge', 'machine'))}
+    fountain = cfg.FOUNTAIN
+    frames, fps = frames_of('fountain', mode)
+    add(f"{fountain['lot']}.Machine_{fountain['key']}.loop", fountain['lot'], f"Machine_{fountain['key']}", 'machine',
+        'loop', 'source-over', water.water_bounds(), frames, fps, rigs=[])
+    order = {k: i for i, k in enumerate(('status_lamp', 'light_bar', 'station_light', 'weather_light', 'line',
+                                         'effect', 'robot', 'stack', 'badge', 'machine'))}
     entries.sort(key=lambda e: (order[e['kind']], e['id']))
     region_ids(entries)
 
@@ -197,7 +246,8 @@ def build_plan(opts):
     bends = [dict(id=b['id'], width=b['width'], node=b['node'], arms=b['arms']) for b in graph.GRAPH['bends']]
     surfaces = [dict(lot=lot, part='SM_Terminal_Display', quad=display_quad(ts.find(lot, 'SM_Terminal_Display')))
                 for lot in cfg.LOTS]
-    surfaces.append(dict(lot='Paradox', part='SM_Marquee_Board', **board_edges(ts.find('Paradox', 'SM_Marquee_Board'))))
+    for (lot, part), board in parts.BOARDS.items():
+        surfaces.append(dict(lot=lot, part=part, **board_edges(board)))
     anchors = []
     for lot, pads in [('Hub', cfg.HUB_PADS_OUT + cfg.HUB_PADS_IN)] + [(lot, ['SM_Pad0']) for lot in cfg.STATION_LOTS]:
         for pad in pads:
@@ -207,6 +257,7 @@ def build_plan(opts):
             nx, ny = ts.to_pixel(c + Vector((0, 1, 0)))
             anchors.append(dict(lot=lot, part=pad, x=round(x, 1), y=round(y, 1),
                                 east=[round(ex - x, 2), round(ey - y, 2)], north=[round(nx - x, 2), round(ny - y, 2)]))
+    occluded = hidden_from_camera()
     settings = dict(mode=cfg.MODES[mode], lights=cfg.LIGHTS, dusk=cfg.DUSK, camera=cfg.CAMERA, fit=ts.FIT)
     spec = json.dumps(dict(entries=sorted(entries, key=lambda e: e['id']), settings=settings), sort_keys=True)
     PLAN.clear()
@@ -215,10 +266,11 @@ def build_plan(opts):
         canvas=dict(width=size[0], height=size[1]),
         camera=dict(azimuth=cfg.CAMERA['az'], elevation=cfg.CAMERA['el'], lens=cfg.CAMERA['lens'],
                     distance=ts.FIT['distance'], target=ts.FIT['target']),
-        lots=[dict(id=lot, station=info['station'], name=info['name']) for lot, info in cfg.LOTS.items()],
+        lots=[dict(id=lot, station=info['station'], name=info['name'])
+              for lot, info in {**cfg.LOTS, **cfg.SCENERY_LOTS}.items()],
         providers=[dict(id=p, robot=r) for p, r in cfg.PROVIDERS],
         layers=entries, graph=dict(nodes=nodes, edges=edges, bends=bends), routes=graph.routes(),
-        surfaces=surfaces, anchors=anchors)
+        surfaces=surfaces, anchors=anchors, occluded=occluded)
     path = os.path.join(cfg.out_dir(mode), 'plan.json')
     with open(path + '.tmp', 'w') as f:
         json.dump(PLAN, f, indent=1)
@@ -242,6 +294,10 @@ def check_plan(opts):
         count[k] = count.get(k, 0) + 1
     lights = sum(len(v) for v in parts.STATION_LIGHTS.values())
     want = {'status_lamp': 15, 'light_bar': 15, 'line.wide': 70, 'line.thin': 33, 'effect': 9, 'robot': 115,
-            'stack': 16, 'badge': 4, 'machine': 8, 'station_light': lights}
+            'stack': 16, 'badge': 4, 'machine': sum(len(v['machines']) for v in cfg.LOTS.values()) + 1,
+            'station_light': lights, 'weather_light': len(cfg.WEATHER_BALL['states'])}
     assert count == want, f'wrong layer counts: {count}, need {want}'
-    assert len(PLAN['anchors']) == 15 and len(PLAN['surfaces']) == 7, 'need 15 anchors and 7 surfaces'
+    assert len(PLAN['anchors']) == 15 and len(PLAN['surfaces']) == 6 + len(cfg.BOARDS), 'need 15 anchors and 8 surfaces'
+    for s in PLAN['surfaces']:                           # each surface faces the camera: its top lies above its bottom
+        low, high = (s['quad'][0], s['quad'][3]) if 'quad' in s else (s['bottom'][0], s['top'][0])
+        assert high[1] < low[1] - 1, f"lot {s['lot']}, part {s['part']}: the surface does not face the camera"

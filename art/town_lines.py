@@ -21,7 +21,9 @@ sp = ts.sp
 kit = ts.kit
 STRIPS = {}                    # (width, id) -> object
 PARK_Z = -0.6                  # a strip that is off waits inside the road slab, dark and out of sight
-Z0, Z1 = sp.RZ + 0.026, sp.RZ + 0.028
+# The glass of a street piece is a stack of paths, each 1.2 mm above the one before, up to 38 mm above the road
+# on the hub front. A strip lies above the highest of them and below the top of the steel bars at 45 mm.
+Z0, Z1 = sp.RZ + 0.0385, sp.RZ + 0.040
 STEP = 0.5                     # meters between the points of a center line
 
 

@@ -18,6 +18,7 @@ import town_config as cfg
 import town_lines as lines
 import town_parts as parts
 import town_scene as ts
+import town_water as water
 
 _undo = []                     # what the last apply() changed, as functions that put it back
 RESULT = {}
@@ -68,6 +69,10 @@ def set_state(entry):
         ob = (parts.BEACONS if kind == 'status_lamp' else parts.LIGHT_BARS)[lot]
         parts.set_lamp(ob, cfg.LIGHTS[entry['state']], cfg.LIGHTS['beacon' if kind == 'status_lamp' else 'light_bar'])
         _undo.append(lambda: parts.set_lamp(ob, (1.0, 1.0, 1.0), 0.0))
+    elif kind == 'weather_light':
+        ob = parts.WEATHER['ball']
+        parts.set_weather(ob, entry['state'])
+        _undo.append(lambda: parts.set_weather(ob, None))
     elif kind == 'station_light':
         ob = next(o for o in parts.STATION_LIGHTS[lot] if o['part'] == entry['part'])
         parts.set_station_light(ob, True)
@@ -97,24 +102,46 @@ def apply(entry, frame):
     set_state(entry)
 
 
-def machine_curves():
-    """The animation curves of the machines of the town: every animated object of a lot that is no actor."""
-    for o in ts.scene.objects:
-        if o.get('lot') in cfg.LAYOUT and 'actor' not in o and o.animation_data and o.animation_data.action:
+def curves_of(objects):
+    for o in objects:
+        if o.animation_data and o.animation_data.action:
             for layer in o.animation_data.action.layers:
                 for strip in layer.strips:
                     for bag in strip.channelbags:
                         yield from bag.fcurves
 
 
-def freeze_machines(frozen):
-    """Hold the machines in their pose of frame 1, or let them move with the frame again.
+def machine_objects(entry=None):
+    """The animated objects of one machine layer, or of every machine of the town."""
+    if entry is None:
+        return [o for o in ts.scene.objects if o.get('lot') in cfg.LAYOUT and 'actor' not in o]
+    if entry['lot'] == cfg.FOUNTAIN['lot']:
+        return list(water.WATER)
+    objects = []
+    for rig in entry['rigs']:
+        objects += ts.children_deep(ts.find(entry['lot'], rig))
+    return objects
+
+
+def freeze_machines(moving=None):
+    """Hold every machine in its pose of frame 1, except the one machine of the layer `moving`.
 
     A robot at work and a transport effect use later frames of the scene. Without this, the dish that turns
-    behind them would become a part of their layer."""
+    behind them would become a part of their layer. In the same way, a machine loop holds only its own
+    machine, and not the one that turns next to it."""
     ts.scene.frame_set(1)
-    for fc in machine_curves():
-        fc.mute = frozen
+    for fc in curves_of(machine_objects()):
+        fc.mute = True
+    if moving is not None:
+        for fc in curves_of(machine_objects(moving)):
+            fc.mute = False
+    ts.scene.frame_set(1)
+
+
+def release_machines():
+    ts.scene.frame_set(1)
+    for fc in curves_of(machine_objects()):
+        fc.mute = False
     ts.scene.frame_set(1)
 
 
@@ -192,16 +219,16 @@ def run_render(opts):
     count = len(jobs) - len(todo)
     RESULT.update(total=len(jobs), done=count, partial=False)
     print(f'RENDER START {count}/{len(jobs)}', flush=True)       # a pass that dies leaves this as the last line
-    frozen = False
+    held = 'none'                                               # which machine moves: none yet, '' or a layer id
     for rel, rect, entry, frame in todo:
         if limit is not None and time.time() - opts['start'] > limit:
             RESULT['partial'] = True
             break
-        moving = entry is not None and entry['kind'] == 'machine'
-        if frozen == moving:
+        moving = entry['id'] if entry is not None and entry['kind'] == 'machine' else ''
+        if held != moving:
             base_state(1)
-            frozen = not moving
-            freeze_machines(frozen)
+            held = moving
+            freeze_machines(entry if moving else None)
         if entry is None:
             base_state(1)
         else:
@@ -212,7 +239,7 @@ def run_render(opts):
         count += 1
         RESULT['done'] = count
     base_state()
-    freeze_machines(False)
+    release_machines()
     if RESULT['partial']:
         print(f"RENDER PARTIAL {RESULT['done']}/{RESULT['total']}", flush=True)
     else:

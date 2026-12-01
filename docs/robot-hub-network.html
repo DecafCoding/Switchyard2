@@ -85,6 +85,7 @@
 <p>Map design and model descriptions for Blender. Status on November 27, 2026.</p>
 
 <p class="note"><b>Changed on November 27, 2026.</b> The theme is a high-tech town, in place of the circuit board. Each station is a town building on its own lot. The first two models are made: Paradox Pictures for the video station and Galaxy News for the news room. They set the look of all other models. Part 2 was written again to match them. The view is from the front left. The sign of a station is the terminal on its lot. A line marked <b>Proposed</b> is a proposal of this update, and the user has not decided it. The list is in <a href="#open">Open items</a>.</p>
+<p class="note"><b>Changed on November 30, 2026.</b> The user reviewed the first map and decided eight changes. The camera is square to the streets and low. The back row of lots stands 24 m farther back. The crane of Comet Cargo stands still. The ball of the Nimbus tower shows the weather. The park fountain has running water. Headlines scroll across the sign above the door of Galaxy News, and movie titles across the sign of Paradox Pictures. The terminal of a lot shows falling green letters while a robot is at the station. The sections <a href="#layout">Town layout</a>, <a href="#review">Changes from the map review</a>, and the view rule hold the details.</p>
 <p class="note"><b>Earlier changes.</b> November 23, 2026: the view became low top-down, Blender became the art tool, and station lights, the sign rows, and the countdown bar were added. The view and the circuit board of that day are now out of date. The behavior rules of that day stay.</p>
 
 <p class="part">Part 1: Design</p>
@@ -99,7 +100,7 @@
 <p><b>Names.</b> The network is everything together: the stations, the robot hub, the robots, and the lines. The map is the screen that shows the network.</p>
 <p>The map is a small town. Each station is one building on its own lot, and streets join the lots. The network stays a network: each line follows a street, so the flow between stations stays easy to see.</p>
 <p><b>Theme.</b> The theme is a high-tech town in the style of old science fiction: rounded buildings of riveted metal plates, large signs with raised letters, rows of bulbs, satellite dishes, and antenna masts. Each building is a business with its own name and one paint color. A station must look like a place that a robot can go to. The town is a city where robots, cars, and people live together. The user decided this on November 28, 2026. So the streets are asphalt roads with painted lines and crosswalks, the parking bays are for cars, and the town has lawns and trees.</p>
-<p><b>View.</b> The camera is in front of each building and above it, and the lot runs from the front left of the picture to the back right. You see the front wall, the right side wall, and the roof. Put the details of a building on these three faces. Each model has the same angle, scale, and light. The town has one camera: 30 degrees to the left of the front, 29 degrees down, and a 70 mm lens with perspective. This is the view of the model renders. The map shows layered renders of the whole town from this camera. The architecture interview settled both on November 28, 2026. See <a href="architecture.html">docs/architecture.html</a>.</p>
+<p><b>View.</b> The camera is in front of each building and above it, and the lot runs from the front left of the picture to the back right. You see the front wall, the right side wall, and the roof. Put the details of a building on these three faces. Each model has the same angle, scale, and light. The model renders use a camera 30 degrees to the left of the front and 29 degrees down, with a 70 mm lens with perspective. The town has one camera of its own: square to the streets, 0 degrees to the side and 20 degrees down, with the same lens. The user chose it on November 30, 2026, from draft renders, in place of the view of the model renders. In the town picture you see the front wall and the roof of each building. The map shows layered renders of the whole town from this camera. See <a href="architecture.html">docs/architecture.html</a>, decision <code>map-camera</code>.</p>
 <p><b>Lots and streets.</b> Every station stands on a lot of the same size. The building is at the back of the lot, and the front of the lot has a transport pad, a terminal, and two parking bays. The front edge of the lot meets a street. Streets run in a grid. Lots with no station hold plain buildings, a small park, or a parking area, so the town looks complete and the stations stand out.</p>
 <p><b>Lines.</b> A line is a strip of light set into the street. There are two widths. A thin strip is a data line. It joins a source to a station, or a station to the digest station. A wide strip is a robot line. It joins the robot hub to a station. Each station has its own robot line. Robot lines share the one wide strip of a street. The user decided this on November 28, 2026. Code lights only the part between the robot hub and the station, so a pulse or a lit line always ends at one station. When two stations on one street have a robot at work at the same time, the part that they share is lit for both. Data lines can join into one strip on the way to the digest station, because all results go to the same place. Each station lot has two conduit slots in its deck. The left slot runs from the front edge into the transport pad, so a robot line ends at the pad where the robot forms. The right slot runs from the front edge to the sidewalk. The left slot takes the robot line and the right slot takes the data lines. <b>Proposed.</b></p>
 
@@ -127,7 +128,7 @@
 <li><b>Stack.</b> Items that wait are stacked in the parking bays of the lot. A tall stack shows a queue before you read a number. There are four stack sizes. 1 item shows one crate. 2 or 3 items show the short stack. 4 to 9 items show the medium stack. 10 or more items show the tall stack. No stack shows when nothing waits. Bay 01 holds the stack. Bay 02 is kept for a later use.</li>
 <li><b>Countdown.</b> A straight bar of light at the bottom of the terminal shows the time until the next run. The bar is full after a run, and it becomes shorter from the right end. It does not blink, so it looks different from the station lights.</li>
 </ul>
-<p><b>Business sign.</b> The large sign on a building shows the name of the business, not the name of the station. Some buildings also have a marquee board made of small lights, or poster frames. Code can write a short text on a marquee board and can change a poster picture. <b>Proposed:</b> the marquee board of a station shows the title of its newest item.</p>
+<p><b>Business sign.</b> The large sign on a building shows the name of the business, not the name of the station. Some buildings also have a marquee board made of small lights, or poster frames. Code can write a short text on a marquee board and can change a poster picture. The marquee board of a station shows the title of its newest item. On the map, the text scrolls across the sign above the door: headlines on Galaxy News and movie titles on Paradox Pictures. Code draws the text. The user decided this on November 30, 2026.</p>
 <p>The first set has five stations.</p>
 <table>
 <tr><th>Station</th><th>Building</th><th>Paint color</th><th>State</th></tr>
@@ -201,7 +202,7 @@
 <tr><td>Morning list with no report text on the Briefing page</td><td>Both models failed at the digest station. Plain code built the digest. The station sections keep their summaries</td></tr>
 <tr><td>Notice at the top of the Briefing page</td><td>A station is red. The notice links to the Status page</td></tr>
 </table>
-<p><b>Red paint and red light.</b> Paradox Pictures has red paint, and red is also a status color. A status color shows only as a light in three fixed places: the status lamp, the terminal, and a line. The red status lamp blinks. Status colors are never a paint color on new models, and the small red lamps on the first two models become white or blue. See <a href="#reference">Reference models</a>.</p>
+<p><b>Red paint and red light.</b> Paradox Pictures has red paint, and red is also a status color. A status color shows only as a light in three fixed places: the status lamp, the terminal, and a line. The red status lamp blinks. The user approved two exceptions on November 30, 2026. Red on the ball of the Nimbus tower means warm weather, and it does not mean a failed run. The falling letters on a terminal display are green, and they mean that a robot is at the station. Status colors are never a paint color on new models, and the small red lamps on the first two models become white or blue. See <a href="#reference">Reference models</a>.</p>
 
 <h2 id="sequence">Run sequence</h2>
 <p>One run of the news room has six steps. The news room has three sources.</p>
@@ -239,24 +240,35 @@
 <tr><td>Comet Cargo</td><td>4</td><td>1</td><td>3 by 3</td><td>Lower Street</td></tr>
 <tr><td>Galaxy News</td><td>8</td><td>1</td><td>3 by 3</td><td>Lower Street</td></tr>
 <tr><td>Park, a filler lot</td><td>11</td><td>1</td><td>3 by 3</td><td>Lower Street</td></tr>
-<tr><td>Atomic Robot Works</td><td>1</td><td>6</td><td>6 by 3</td><td>Upper Street</td></tr>
-<tr><td>Paradox Pictures</td><td>8</td><td>6</td><td>3 by 3</td><td>Upper Street</td></tr>
-<tr><td>Intelligence Agency</td><td>11</td><td>6</td><td>3 by 3</td><td>Upper Street</td></tr>
+<tr><td>Atomic Robot Works</td><td>1</td><td>10</td><td>6 by 3</td><td>Upper Street</td></tr>
+<tr><td>Paradox Pictures</td><td>8</td><td>10</td><td>3 by 3</td><td>Upper Street</td></tr>
+<tr><td>Intelligence Agency</td><td>11</td><td>10</td><td>3 by 3</td><td>Upper Street</td></tr>
 </table>
 <ul>
-<li><b>Streets.</b> Lower Street is row 0. Upper Street is row 5. Three streets run from the front to the back in columns 0, 7, and 14, from row 0 to row 5.</li>
-<li><b>Lawns.</b> A lawn band fills row 4, between the back of the front lots and Upper Street. It keeps the lines of Upper Street in view. Lawns also fill columns 0, 7, and 14 in rows 6 to 8.</li>
-<li><b>Low buildings in front.</b> The camera looks from the front left to the back right, so the two lowest stations and the park are in the front row.</li>
+<li><b>Streets.</b> Lower Street is row 0. Upper Street is row 9. Three streets run from the front to the back in columns 0, 7, and 14, from row 0 to row 9.</li>
+<li><b>Lawns.</b> A lawn band fills rows 4 to 8, between the back of the front lots and Upper Street. It keeps the lines of Upper Street and the pads of the back row in view. Lawns also fill columns 0, 7, and 14 in rows 10 to 12.</li>
+<li><b>Low buildings in front.</b> The camera looks from the front to the back, so the two lowest stations and the park are in the front row.</li>
+<li><b>Changed on November 30, 2026.</b> The town is now 13 squares deep. The back row moved from row 6 to row 10 and Upper Street from row 5 to row 9, which is 24 m. The cause is the low camera of 20 degrees: with the first layout, the front row hid the pads of the back row. The two outside lots of the back row moved with it. The render scripts in <code>art/</code> hold the layout table now. The draft script below still has the first layout.</li>
 <li><b>Script.</b> <code>/mnt/storage/Blender/town/scripts/build.py</code> places the models from one table and renders the town. The draft render is <code>/mnt/storage/Blender/town/renders/town.png</code>.</li>
 </ul>
 <p><b>Outside the town.</b> The ground is grass to the edge of the picture. The streets continue off the picture at the four corners of the street ring. The four filler lots that the town does not use stand along the outside of those streets: the low building, the two buildings, the yard, and the grass lot. The camera is moved back until the whole town and its masts fit with a small margin. The user decided this on November 28, 2026.</p>
 
 <h2 id="open">Open items</h2>
 <p>This update proposed the first eight items. The user decides each one.</p>
+<h2 id="review">Changes from the map review</h2>
+<p>The user reviewed the first map on November 30, 2026. These rules are settled. The render scripts in <code>art/</code> make each change in the scene of a run. No model file changed.</p>
+<ul>
+<li><b>Still crane.</b> The crane arm of Comet Cargo does not move on the map. It stands in its pose of frame 1 in the base picture and has no layer. Comet Cargo has no moving machine on the map.</li>
+<li><b>Weather ball.</b> The ball on the tower of Nimbus Weather Bureau shows the weather. It glows red when the weather is warm and blue when it is cold. It blinks when the chance of precipitation is above 40 percent. Code blinks the layer. The limits for warm and cold come from the configuration. The part name is <code>SM_WeatherBall</code>, which is the object <code>SM_Dome</code> of the model. It has two light layers, <code>warm</code> and <code>cold</code>.</li>
+<li><b>Fountain water.</b> The fountain of the park has running water: a jet, drops that fall into the bowl, streams from the bowl into the basin, and ripples. It is one loop of 2 seconds, <code>Park.Machine_Fountain.loop</code>, that plays like a machine loop. It has no meaning.</li>
+<li><b>Scrolling signs.</b> Headlines scroll across the sign above the door of Galaxy News, on the board <code>SM_Marquee_LED</code>. Movie titles scroll across the sign above the door of Paradox Pictures, on the board <code>SM_Marquee_Board</code>. Both boards are dark and blank in the base picture, and code draws the text.</li>
+<li><b>Falling letters.</b> While a robot is at a station, the terminal of the lot shows falling green letters. Code draws them on <code>SM_Terminal_Display</code>. The sign rows come back when the robot leaves.</li>
+<li><b>Two exceptions to the status color rule.</b> Red on the weather ball means warm weather. Green falling letters mean a robot at the station. Green, amber, and red mean station status in every other place.</li>
+</ul>
 <p class="note"><b>Settled on November 28, 2026.</b> The status light is the lamp at the top of the tallest mast, and the light bar of the terminal shows the same color. The marquee board of a station shows the title of its newest item, and code draws that text. The light is dusk. The map has no source kiosks. Each provider has one work bay at the hub. The ground outside the town is grass, and the streets run off the picture.</p>
 <ol>
 <li>The building, the name, and the paint color of the GitHub station, the weather station, the digest station, and the robot hub.</li>
-<li>The one camera. Settled on November 28, 2026: 30 degrees to the left of the front, 29 degrees down, a 70 mm lens with perspective.</li>
+<li>The one camera. Settled on November 28, 2026: 30 degrees to the left of the front, 29 degrees down, a 70 mm lens with perspective. Changed on November 30, 2026: square to the streets, 0 degrees to the side and 20 degrees down, with the same lens.</li>
 <li>The place of the status light. The proposal: the lamp at the top of the tallest mast, and the light bar of the terminal.</li>
 <li>Lines as strips of light in the street, with the left conduit slot of a lot for the robot line and the right slot for data lines.</li>
 <li>A source as a street kiosk. Settled on November 28, 2026: the map has no kiosks.</li>
@@ -292,7 +304,7 @@
 <p><b>Models made from the reference models.</b> Four more models were made on November 27, 2026, each from a mockup image in its folder and from the shared kit. The picture <code>/mnt/storage/Blender/shared/town-overview.jpg</code> shows all six.</p>
 <table>
 <tr><th>Model</th><th>Station</th><th>Folder</th><th>Parts for code</th></tr>
-<tr><td>Comet Cargo</td><td>GitHub station</td><td><code>/mnt/storage/Blender/comet-cargo/</code></td><td><code>SM_Beacon</code>, <code>SM_StationLight_Hatch0</code> to <code>4</code>, <code>RIG_Crane_Pan</code></td></tr>
+<tr><td>Comet Cargo</td><td>GitHub station</td><td><code>/mnt/storage/Blender/comet-cargo/</code></td><td><code>SM_Beacon</code>, <code>SM_StationLight_Hatch0</code> to <code>4</code>. <code>RIG_Crane_Pan</code> stands still on the map</td></tr>
 <tr><td>Nimbus Weather Bureau</td><td>Weather station</td><td><code>/mnt/storage/Blender/nimbus-weather/</code></td><td><code>SM_Beacon</code>, <code>SM_StationLight_Gauge0</code> to <code>4</code>, <code>RIG_Anemometer</code>, <code>RIG_Vane</code></td></tr>
 <tr><td>Intelligence Agency</td><td>Digest station</td><td><code>/mnt/storage/Blender/intelligence-agency/</code></td><td><code>SM_Beacon</code>, <code>SM_StationLight_Slit0</code> to <code>13</code>, the panel lights <code>SM_StationLight_Panel*</code>, <code>RIG_DishA_Pan</code>, <code>RIG_DishA_Tilt</code></td></tr>
 <tr><td>Atomic Robot Works</td><td>Robot hub</td><td><code>/mnt/storage/Blender/atomic-robot-works/</code></td><td><code>SM_Pad0</code> to <code>4</code> outside and <code>SM_Pad5</code> to <code>9</code> inside, from left to right. <code>RIG_Fan0</code>, <code>RIG_Fan1</code>. No status lamp</td></tr>
@@ -323,7 +335,7 @@
 <ul>
 <li>Name one lamp <code>SM_Beacon</code> on each building and give it a white glass material, so that code can set the status color. On Paradox Pictures it is <code>SM_Spire_Beacon</code>.</li>
 <li>Change the other red lamps to white or blue: the dish feed and the cabinet lamps.</li>
-<li>Give Galaxy News a board for code text. Its marquee has a strip for a "motion sign" with a fixed pattern. Paradox Pictures has the board <code>SM_Marquee_Board</code> with the texture <code>marquee_led.png</code>.</li>
+<li>Give Galaxy News a board for code text. Its marquee has the strip <code>SM_Marquee_LED</code>, a curved board of unlit small lights. The layer list gives its outline, and code draws the headlines on it. Paradox Pictures has the board <code>SM_Marquee_Board</code> with the texture <code>marquee_led.png</code>.</li>
 <li>Give both models one camera and one render size.</li>
 </ul>
 
@@ -354,7 +366,8 @@
 <tr><td>Transport effect, in and out</td><td>Blender. Made animation</td><td>O2</td></tr>
 <tr><td>Backup badge</td><td>Blender. Made</td><td>O3</td></tr>
 <tr><td>Transport pad, terminal, parking bays, status lamp</td><td>Part of each lot and building. See <a href="#lot">Standard lot</a></td><td>None</td></tr>
-<tr><td>Terminal text, countdown bar, marquee text, source icons, provider symbols</td><td>Code</td><td>None</td></tr>
+<tr><td>Terminal text, falling letters, countdown bar, marquee text, headline text, source icons, provider symbols</td><td>Code</td><td>None</td></tr>
+<tr><td>Weather ball in red and blue, fountain water</td><td>Render scripts in <code>art/</code>, as layers</td><td>None</td></tr>
 <tr><td>Pulse, moving strip, solid line, status colors, station lights</td><td>Code</td><td>None</td></tr>
 </table>
 
@@ -433,13 +446,13 @@ One broadcast news office on a square paved lot with rounded corners. A building
 <p>The building uses simple shapes for code and releases, not the GitHub logo. A release is a sealed parcel. The roof pipe that splits and joins again is the shape of a branch and a merge.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
 One small parcel depot on a square paved lot with rounded corners. A wide, low building of warm gray-beige metal plates with teal paint bands and rounded corners. Two large roll-up doors at the front, one of them half open with warm light and shelves of sealed metal parcels inside. A short loading dock with a striped cream edge in front of the doors. Above the doors, a long rounded teal sign with the raised cream letters COMET CARGO and a small comet shape with a curved tail. A row of round parcel hatches with blue rim lights along the front wall. On the roof, a metal pipe that splits into three branches and joins again, a small crane arm on a turning base, and a thin mast with one lamp at its top. A rack of sealed parcel crates along the right side wall. In front of the building: a sidewalk with street lamps and planters, two numbered parking bays, one round transport pad with blue arcs, and a wide blank screen on two legs behind the pad.</pre></div>
-<p>Moving machine: the crane arm turns. Station lights: the rim lights of the hatches.</p>
+<p>Moving machine: the crane arm turns in the model. On the map it stands still. The user decided this on November 30, 2026. Station lights: the rim lights of the hatches.</p>
 
 <h3>B4. Weather station: Nimbus Weather Bureau</h3>
 <p>No robot goes to this station, but the lot keeps the pad so that all lots match and a robot can be added later.</p>
 <div class="prompt"><pre>[STYLE BLOCK]
 One small weather bureau on a square paved lot with rounded corners. A compact building of warm gray-beige metal plates with ivory white paint and rounded corners. A large white radar dome on a short round tower at the right back corner. A curved front wall with a band of windows and warm light inside, where round dials and a wall map show. Above the entrance, a rounded ivory sign with the raised cream letters NIMBUS on a dark panel and the smaller letters WEATHER BUREAU, and a small cloud shape. On the roof, a spinning cup anemometer and a wind vane on a thin mast with one lamp at its top, a white box with slatted sides on four legs, and a small dish. A row of round gauge windows with blue rim lights along the front wall. In front of the building: a sidewalk with street lamps and planters, two numbered parking bays, one round transport pad with blue arcs, and a wide blank screen on two legs behind the pad.</pre></div>
-<p>Moving machine: the anemometer and the wind vane. Station lights: the rim lights of the gauges.</p>
+<p>Moving machine: the anemometer and the wind vane. Station lights: the rim lights of the gauges. The radar dome is the weather ball of the map: code lights it red for warm weather and blue for cold weather.</p>
 
 <h3>B5. Digest station: Intelligence Agency</h3>
 <p>The digest is an intelligence briefing. Galaxy News gathers news from outside, and the Intelligence Agency makes the briefing from the results of all stations. All data lines end here, so it is the tallest station building. It must look different from Galaxy News: Galaxy News is open, with a large newsroom window, and the Intelligence Agency is closed, with slit windows and a seal. The seal is made up and is not the seal of a real agency.</p>
